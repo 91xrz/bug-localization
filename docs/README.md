@@ -4,6 +4,16 @@
 
 历史记录保留各自实验日期、候选协议与指标，不将 BM25 融合、旧 RRF 或旧 Max C3 作为当前完整方法。文档中的 `results/` 等链接指向本地资产，需要另行准备。
 
+## 近期实验（2026-11-24—30）
+
+- [近一周实验汇总：主要结果、结论与下周优先级](experiment-summary-20261130.md)
+- [Bench4BL系数与归一化结果](bench4bl-coefficient-results-20261125.md)
+- [新ABC后接8B：固定500条](ab-newc-8b500-20261125.md)
+- [Astra开发100条](astra-dev100-20261128.md)与[教师500条数据](astra-teacher500-20261128.md)
+- [8B头部重排蒸馏](head-distillation-20261128.md)、[Astra蒸馏](astra-distillation-20261128.md)与[学生容量诊断](astra-student-capacity-analysis-20261128.md)
+- [4B基座、仅标签训练与Astra蒸馏对照](distillation-4b-20261129.md)
+- [BeetleBox500结果](beetlebox500-results-20261128.md)与[低分原因诊断](beetlebox500-failure-analysis-20261129.md)
+
 ## 主线方法与使用
 
 - [A+B+C：当前文件级缺陷定位方法](main-method.md)

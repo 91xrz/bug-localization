@@ -2,7 +2,7 @@
 
 面向文件级缺陷定位的 **A+B+C 方法**：A 使用原始缺陷报告进行语义检索，B 生成功能推测并独立检索，合并两路候选后，由 C 使用真实代码证据与初排分数完成重排。输入为缺陷报告和修复前源码，输出为候选文件排名。
 
-[方法定义](docs/main-method.md) · [文档索引](docs/README.md) · [项目结构](docs/project-layout.md) · [最新系数验证](docs/multidata-coefficient-results-20261125.md)
+[方法定义](docs/main-method.md) · [文档索引](docs/README.md) · [项目结构](docs/project-layout.md) · [近一周实验汇总](docs/experiment-summary-20261130.md) · [多数据集系数验证](docs/multidata-coefficient-results-20261125.md)
 
 ## A+B+C 主线
 
