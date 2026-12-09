@@ -61,6 +61,8 @@ BLAZE 的公开权重是编码器，训练程序另有两套残差适配器，�
 
 ### 2.5 Agentless
 
+**当前状态：2026-12-05已按用户要求暂停。** 已实现目录定位、无关目录过滤、作者512-token表示的向量检索及两路合并；本地适配使用Qwen3-8B Q4_K_M与Qwen3-Embedding-0.6B。六项目冒烟已完成2条成功、0条失败，另4条待完成，SWE全量2,294条尚未启动，不能据此报告完整实验成绩。自动续跑已禁用；仅在用户明确要求恢复后，改用GPU生成及GPU嵌入，并完成六条冒烟与独立核验，才可进入全量。模型、候选和输出长度适配及实际进度见[专题记录](agentless-full-swe-20261205.md)，暂停状态见[运行记录](../results/agentless/PAUSED_BY_USER.json)。
+
 - **论文：** *Agentless: Demystifying LLM-based Software Engineering Agents*，FSE 2025。[DOI](https://doi.org/10.1145/3715754)。
 - **作者源码与产物：** [OpenAutoCoder/Agentless](https://github.com/OpenAutoCoder/Agentless)，MIT；作者发布 SWE-bench Lite / Verified 的完整运行产物。官方 GPT/Claude 配置依赖闭源模型，代码开放不等于原实验全开放。
 - **论文数据与任务：** SWE-bench Lite、SWE-bench Verified；完整系统同时包含定位和修复。当前项目只研究文件定位，应提取其定位阶段，不能把修复成功率与 MAP@10 并列作为相同任务指标。

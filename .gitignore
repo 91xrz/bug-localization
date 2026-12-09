@@ -9,6 +9,10 @@
 /.build/
 /.runtime/
 
+# Local research notes and retired documentation; keep public docs focused.
+/.local/
+/docs/archive/
+
 # Python environments and generated caches.
 .venv/
 venv/

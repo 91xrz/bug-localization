@@ -68,7 +68,7 @@ python scripts/retrieval/run_multiview.py --config configs/experiments/bench4bl_
 python scripts/retrieval/run_multiview.py --config configs/experiments/bench4bl_multiview.json --run
 ```
 
-已有BM25、AST批次也可继续用 `fuse_rankings.py` 或 `vote_rankings.py`，保持两端选择清单一致；核心融合与评价无需另写。模块2说明见 [多视角报告查询](report-multiview.md)。
+已有BM25、AST批次也可继续用 `fuse_rankings.py` 或 `vote_rankings.py`，保持两端选择清单一致；核心融合与评价无需另写。上述多视角命令属于历史对照，当前A+B+C方法与输入边界见[方法说明](main-method.md)。
 
 ## 验证记录（2026-10-26）
 

@@ -1,6 +1,6 @@
 # C3 四组补充实验结果
 
-全部评分、独立核验、配对统计和端到端计时已完成。方案与选样规则见 [实验说明](c3-supplement-experiments.md)。
+全部评分、独立核验、配对统计和端到端计时已完成。2026-11-12 冻结的选样、统计与恢复规则已并入本文的[冻结协议与复现](#冻结协议与复现)。本页 C3 指历史混合候选、混合选块与逐块 Max 重排，不等同于后续联合证据／先验融合。
 
 ## 1. 2×2 消融：收益更偏向选块，但不确定性仍大
 
@@ -60,3 +60,32 @@ C3 平均额外耗时 7.004 秒，约为 A 的 2.98 倍。准确率收益尚未�
 - LCA 外部验证：`results/c3_supplement/20261112_lca_py_holdout/`。
 - 重采样区间与共同成功子集敏感性：`results/c3_supplement/20261112_robust_intervals.json`。
 - 端到端 54 次请求原始记录：`results/c3_supplement/20261112_end_to_end/samples.json`。
+
+## 冻结协议与复现
+
+**候选与选块。** 原文候选为 Top-50；混合候选先取推测 Top-40，再由原文去重补足 50。原文选块取 Top-3；混合选块先保留原文 Top-1，再按推测相似度去重补足至最多 3 块。重排查询、模型、文件 Max 聚合及平局规则固定。A/A3/C1/C3 分别对应原文候选＋原文选块、原文候选＋混合选块、混合候选＋原文选块、混合候选＋混合选块；C2 仅作辅助对照。新增 A3 使用原 500 条清单，第 308 条推测失败按零计入，A 因无推测依赖仍按原文结果计分，不能把这部分差别解释成纯选块质量。
+
+**配对与统计校正。** 逐报告核对数据行、项目、issue、提交、报告哈希和标签哈希。MAP@10 为主指标，MRR@10、Top-1/5/10、MeanRecall@10 为辅助指标；配对 bootstrap 和双侧符号随机化各 20,000 次。召回主效应为 `[(C1−A)+(C3−A3)]/2`，选块主效应为 `[(A3−A)+(C3−C1)]/2`，交互效应为 `C3−C1−A3+A`。早期历史分析的 Holm 校正族是 3 对比 × 6 指标，保存在 `results/c3_supplement/20261112_existing_statistics/paired_statistics.json`；最终 2×2 分析使用 48 项校正，不能混用早期 p 值。置信区间未作多重校正，旧数据上的分析仍属探索性。最终主表采用补算的项目整体重采样区间，并保留按报告区间及 499 条共同成功子集敏感性，原项目内分层区间不作为新项目推广依据。
+
+**LCA 身份与排除。** 冻结清单为 `configs/experiments/selections/c3_lca_py_holdout_seed20261112.json`，附历史清单哈希及排除理由。对原 50 条核查历史清单、规范化正文（折叠空白、统一大小写）、项目、真实 issue 编号、修复前提交和推测缓存，预先排除 textualize/rich #2197、stevenblack/hosts #107、netbox-community/netbox #9895，剩余 47 条全部保留，不按结果换样。LCA 的 `issue_id` 是数据行 ID，身份交叉核对使用 `issue_url` 中的真实编号。只比较冻结 A/C3，不在 LCA 上选策略；沿用 body-only 查询、Python 过滤、编码器、AST64、生成提示／预算及重排设置，不另加标题，源码取作者指定的 PR base SHA。内部目录 `new320` 是复用流水线的旧名称，实际样本数为 47。
+
+**成本边界。** 连续请求基准在 47 条中按固定种子预选 9 条，A/C3 交替顺序、各重复三次；每次重新生成推测并绕过查询向量缓存，记录 tokens、峰值显存及含失败的设备小时。全量外部验证的 `costs.json` 另记各阶段在线时间之和、缓存命中和准备成本，不能替代连续墙钟测量。设备小时不是 GPU 运算利用时间；没有能耗测量时不能推算实际电费。
+
+**实现哈希与恢复。** 历史冻结后 BM25 溢出处理曾更新；补充流程从 Git 恢复历史哈希对应文件，通过 AST 比较确认仅 `analyze_query` 与 BM25 的 `run` 变化，指标和语义输入准备函数未变，将兼容依据记入新协议，未修改旧冻结文件。其他历史文件的哈希变化仍拒绝。按相同输出目录恢复时，协议、实现和输入哈希必须一致，每条结果保存断点与哈希；`status.json` 记录实际进度，完整审计通过后才生成最终统计。
+
+| 工作 | 入口 |
+| --- | --- |
+| 2×2／LCA 流水线 | `scripts/experiments/run_c3_supplement.py --mode factorial`／`--mode holdout` |
+| 配对统计 | `scripts/analysis/analyze_c3_supplement.py` |
+| 连续请求计时 | `scripts/experiments/benchmark_c3_end_to_end.py` |
+| 项目／报告重采样补算 | `scripts/analysis/analyze_c3_uncertainty.py` |
+| 从已存评分修复汇总 | `scripts/experiments/finalize_c3_supplement.py`，见下方命令 |
+
+历史运行会话为 `irbl-c3-factorial-500`（GPU 0）、`irbl-c3-lca-holdout` 和 `irbl-c3-latency`（GPU 1，计时在外部验证完成后执行）；这是当时记录，不代表服务仍在运行。缺少 `missing_gold` 的汇总恢复不重跑模型，只从标签与完整候选重建覆盖字段，保留原始记录，写入 `samples_with_coverage.json` 与包含脚本／原始记录哈希的 `postprocessing_recovery.json`：
+
+```bash
+.venv/bin/python scripts/experiments/finalize_c3_supplement.py --mode factorial --output results/c3_supplement/20261112_factorial500
+.venv/bin/python scripts/experiments/finalize_c3_supplement.py --mode holdout --output results/c3_supplement/20261112_lca_py_holdout
+```
+
+`scripts/analysis/report_c3_supplement.py` 可在三组运行完成后从原始产物生成本地结果表 `results/c3_supplement/report.md`；本页的冻结协议和公开说明独立维护，重新生成报告不会覆盖它们。

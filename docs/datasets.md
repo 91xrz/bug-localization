@@ -1,5 +1,7 @@
 # 本地数据与评测口径
 
+按论文实际采用情况选择数据集，见[已下载数据集的选型建议（2026-12-03）](dataset-selection-20261203.md)，其中补充BugLocator、LCA、GHRB的本地范围，以及SWE格式化版与官方Lite／Verified的区别。
+
 仓库不包含数据集和模型。当前已接入的数据使用 Hugging Face `save_to_disk` 格式，放在项目根目录的 `datasets/`：
 
 ```text
@@ -32,6 +34,35 @@ datasets/
 
 此数据使用独立Java候选配置和现有Java AST路线；下载脚本只准备原始数据，转换入口为 `scripts/datasets/prepare_bench4bl.py`。无需安装作者旧环境。Windows对包内安全的文档符号链接可能保存为内容副本；转换记录保存在下载状态中，原TAR保持不变。
 
+## GHRB来源与准备口径
+
+[GHRB官方仓库](https://github.com/coinse/GHRB)固定提交为`49729ca84ef96a5921eab9f189afc3cad7c82128`。按`verified_bug/*.json`有效清单导出134条缺陷、16个Java项目；废弃的`checkstyle_checkstyle-10857`不计入，未采用陈旧派生表中的135条。浅克隆保留该版本全部文件，不代表完整Git历史；`ghrb_formatted/test`中的`test`仅为评价语料目录名，不构成预先划定的训练／测试集。
+
+| 本地位置 | 内容 |
+| --- | --- |
+| `datasets/GHRB/` | 原始元数据、生产／测试补丁和工具；347个普通跟踪文件生成SHA256清单 |
+| `datasets/GHRB_acquisition/` | 133份不同issue的原始页面、提取正文、来源和下载校验、转换审计、`compatibility_check.json` |
+| `datasets/ghrb_formatted/` | 本项目HF格式的134条完整记录 |
+| `repos/` | 未施加补丁的修复前源码快照；当前134条对应129个快照 |
+
+本机`datasets`、`repos`符号链接指向`/data/xrz/bug-localization/`对应目录。官方仓库未包含其元数据引用的`bug_report_all/`正文或完整项目源码，单独clone不等于准备完成。采集仅提取元数据指定GitHub issue的原始标题和Markdown正文，保存页面SHA256；`body`已包含标题，查询只读`body`，不加入评论、PR描述、提交消息、测试信息或补丁。正文为下载时版本，未自动恢复到修复前编辑历史；部分issue创建于2021年9月之前，不能据收集日期推断模型未见过。
+
+- **标签：** 生产补丁的修改前路径，共622个文件实例（619 Java、3 XML），不混入测试补丁。保留70个修复中新建文件及`added_file`标记，它们来自OpenAPI Generator #20887和Nacos #10755，在修复前源码不可召回；仅Java候选也不能覆盖3个XML标签。OpenAPI的一条补丁含331个标签，不据补丁大小删样本或按模型结果缩小AP分母。
+- **身份和去重：** 134条对应133份issue；`sslcontext-kickstart-197`与`-217`共用issue 196，仍是两条缺陷。为避免通用选择器按`(repo_name, issue_id)`误删，适配`issue_id`为GHRB缺陷键，真实编号另存`original_issue_number`。划分数据时须把相同issue及相同／近重复正文分在同一侧。
+- **报告和源码仓库：** `jackson-core-923`和`jackson-databind-3418`的issue属于其他仓库，查询按元数据issue URL，源码按PR仓库获取，不能强求相同。更名／迁移按已核验别名表处理；issue重定向不自动证明源码仓库映射，快照身份和SHA检查不能放宽。
+- **修复前源码：** 使用原始`buggy_commit`，不施加生产或测试补丁。作者CLI默认buggy检出还会施加新增测试补丁，本项目不沿用这一行为，避免引入修复过程中新增的信息；需要运行测试时另建隔离目录。
+
+准备与CPU输入检查入口：
+
+```bash
+.venv/bin/python scripts/datasets/prepare_ghrb.py
+.venv/bin/python scripts/datasets/check_ghrb_compatibility.py
+```
+
+准备脚本拒绝覆盖已有输出，复跑指定新的`--output`目录；正文缓存经校验复用，失败不得导出悄悄缩小的集合。基础检索配置为`configs/retrieval/ghrb/bm25.json`及`vector.json`，默认Gson一条，用于功能检查，不是完整A+B+C实验配置。
+
+旧兼容性报告“完整AB/C不能直接切换”仅描述2026-11-24首次下载时状态：当时只完成Gson217个Java文件、1,655块的CPU检查，未运行模型，也未下载全量源码。后续多语言结构、独立入口和源码适配已经推进；当前129个快照、外部复现执行与**仅成功样本的最新计分规则**以[GHRB外部实验](ghrb-external-20261203.md)为准。历史系数实验的冻结划分和全分母结果仍按[原结果协议](multidata-coefficient-results-20261125.md)解释，不追溯改分。
+
 ## 本项目当前数据版本
 
 | 数据集 | 划分 | 记录数 | 原始下载元数据中的 HF 修订 |
@@ -41,6 +72,7 @@ datasets/
 | SWE-bench 格式化版 | test | 2,294 | `dffcc648c8b2fda4b0056fa67f841e8aaabb0a92` |
 | Ye 派生版，内部名 `apache_bugs` | train | 22,709 | `b40a330ed5d54bbd0329878674ec2e892ab7c694` |
 | Bench4BL，本地作者发布版本适配 | test（评价语料） | 9,459 | 本地51包中的46个现代项目；精确tag/SHA与文件映射见转换审计 |
+| GHRB，本地报告补全适配 | test（评价语料） | 134 | 官方Git提交`49729ca84ef96a5921eab9f189afc3cad7c82128`；正文采集版本见下载审计 |
 
 这些条数描述本项目使用的版本。远端数据可能变化，复现实验时应记录来源与修订。
 

@@ -1,6 +1,20 @@
 # SWE 全量融合与重排（2026-11-19）
 
-输出目录：`results/reranking_full/20261119_swe2294_gpu0`。全量 2,294 条，原样沿用 `results/recall_full/20261118_swe2294_v2/selection.json` 的顺序和样本身份；不筛选失败样本。独立保存原 500 条开发集和其余 1,794 条汇总，后者不宣称为独立盲测。
+三组实验已于 **2026-11-20 完成，双卡续跑后的独立核验通过**。输出目录：`results/reranking_full/20261119_swe2294_gpu0`。全量 2,294 条，原样沿用 `results/recall_full/20261118_swe2294_v2/selection.json` 的顺序和样本身份；不筛选失败样本。独立保存原 500 条开发集和其余 1,794 条汇总，后者不宣称为独立盲测。
+
+## 已完成结果
+
+| 方法 | 成功／总数 | MAP@10 | MRR@10 | Top1 | Top10 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| F B40＋A 补足候选池＋等权 RRF | 2293/2294 | 0.553833 | 0.615268 | 46.86% | 88.58% |
+| R0 原报告召回＋Max 重排 | 2294/2294 | 0.640234 | 0.708037 | 59.20% | 91.59% |
+| FULL B40＋A 补足／RRF＋双路选块＋Max 重排 | 2293/2294 | 0.643471 | 0.712520 | 59.72% | 92.07% |
+
+F/FULL 各有同一条 H0 上游失败，按零计入全部 2,294 条；R0 全部成功。**本页 `FULL` 专指 B40＋A 补足／RRF＋双路选块＋逐块 Max，不含联合文档 u 或初排先验融合。** 结构分数初排＋Max／联合证据／先验的[历史 500 条](ab-structure-newc500.md)与[12 月 2 日全量 raw 对照](c-bounded-full-swe-20261202.md)分别记录；精确名称与历史键对应见[技术方案对照](method-variants.md)。
+
+来源：[F 汇总](../results/reranking_full/20261119_swe2294_gpu0/F/summary.json)、[R0 汇总](../results/reranking_full/20261119_swe2294_gpu0/R0/summary.json)、[FULL 汇总](../results/reranking_full/20261119_swe2294_gpu0/FULL/summary.json)、[独立核验](../results/reranking_full/20261119_swe2294_gpu0/dual_resume/verification.json)。核验确认每组均含 2,294 条独立记录、旧结果保持不变、模型身份一致，并复算指标及逐例证据、Max 和同分排序。
+
+以下保留冻结流程及历史运行、续跑步骤；其中资源分配和会话名描述当时的执行设置，不表示任务仍在运行。
 
 ## 三组实验
 
@@ -14,7 +28,7 @@ R0、FULL 均使用原报告作为重排查询：从 S0 已保存的 embedding_t
 
 使用本地 Qwen3-Reranker-0.6B，一次加载，两组实验顺序推理。batch_size=16、max_tokens=1536、BF16、官方 yes/no logit 分数，与原 500 条实验一致。启动时比对模型文件哈希、torch/transformers 版本、GPU 型号及提示词身份。
 
-## 流式执行与资源
+## 历史流式执行与资源
 
 仅用物理 GPU 0（`CUDA_VISIBLE_DEVICES=0`），CPU 检索和 GPU 1 IGSIL 可同时运行。逐条读取已经完成的 S0/H0 检查点，复用候选清单、源码片段和检索分数，不重建索引、不重新编码。R0 不等待 H0；F/FULL 等待两路结果。已就绪样本处理完后，每 30 秒检查新结果。模型推理期间显存和利用率会随批次变化。
 
@@ -22,7 +36,7 @@ H0 上游失败只影响 F/FULL，仍继续运行 R0。依赖失败计入总分�
 
 逐条保存结果和校验和，原始检索结果不改写。完成全部样本前不发布最终主指标；`metrics_successful_only` 是当前成功子集的临时指标。每条重排结果通过独立的片段、Max 聚合、同分顺序检查；FULL 还核验候选池和 RRF 顺序。
 
-## 启动、检查与续跑
+## 历史复现步骤：启动、检查与续跑
 
 ```bash
 .venv/bin/python scripts/experiments/run_reranker_full.py prepare \
@@ -38,7 +52,7 @@ CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=8 TOKENIZERS_PARALLELISM=false \
 
 验证：`test_reranker_full.py` 覆盖假设失败隔离、原报告查询约束、40+10 候选池、完整流式运行、续跑不重复评分和源文件损坏检测；`test_chunk_ablation.py` 验证混合片段去重与独立审计。
 
-## 2026-11-20 双卡续跑
+## 2026-11-20 历史双卡续跑
 
 上游全量检索与独立核验已完成。用户授权恢复原报告重排及融合/完整方法，并使用两张 GPU。新增入口 `scripts/experiments/resume_reranker_full_dual.py` 保持原冻结入口及科学配置不变，从原目录继续写入尚未完成的样本。
 

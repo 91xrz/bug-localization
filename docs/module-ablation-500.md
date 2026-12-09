@@ -29,7 +29,7 @@
 - [完整 CSV](../results/module_ablation/20261114_ABC500/comparison.csv)：含 500、原 180、新增 320。
 - [分项目指标](../results/module_ablation/20261114_ABC500/project_summary.json)。
 - [核验记录](../results/module_ablation/20261114_ABC500/verification.json)、[来源哈希](../results/module_ablation/20261114_ABC500/source_hashes.json)。
-- [小批融合方案与诊断](fusion-pilot45.md)。
+- [历史融合探索结论](experiment-overview.md#已结束的早期探索)。
 
 复现时需指定一个不存在的新输出目录：
 

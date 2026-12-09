@@ -2,7 +2,7 @@
 
 2026-11-20：已接入 GenLoc 的完整检索与五工具探索流程，正在执行六项目小批。完成状态以 [summary.json](../results/genloc/pilot6-v3-20261120/summary.json) 和独立审计 [verification.json](../results/genloc/pilot6-v3-20261120/verification.json) 为准。本轮为单种子开发冒烟实验，不能作为完整基准或原论文分数的复现。
 
-前置材料核查见 [GenLoc 复现评估](genloc-reproduction-assessment.md)。作者代码固定为 `92e4dd4aea0b35f31b80f160e1f59e643a81a71d`，直接调用作者方法解析、五个探索函数和路径恢复算法；作者源码保持原样，通过 SHA256 核对。
+作者代码固定为 `92e4dd4aea0b35f31b80f160e1f59e643a81a71d`，直接调用作者方法解析、五个探索函数和路径恢复算法；作者源码保持原样，通过 SHA256 核对。前置材料核查中仍适用的结论见[复现边界与源码核查](#复现边界与源码核查)。
 
 本地方案为 **GenLoc-local：Qwen3-8B BF16 + CodeXEmbed-400M**。检索保留方法体拼接、cl100k_base 300-token 零重叠分块、块前路径、Top-300 块去重后至多 50 个文件。模型可以搜索整个共同候选池、读取方法签名及方法体、根据结果继续调用工具；调用不限定在初始候选内。
 
@@ -84,3 +84,19 @@ OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 \
 现有 [reserve_swe_official_round3.py](../scripts/datasets/reserve_swe_official_round3.py) 记录官方 Lite revision `b0dde1093fe417d83b7184254edf8199c1f0dff5`，可作获取版本的参考；它为训练排除而做的多条件并集匹配不能直接当作严格的一对一评测清单。参考 CSV 在 `.runtime/external-baselines/rrl/bug_localization/datasets/swe_dataset.csv`。
 
 建议后续先冻结官方 Lite 300 条，统一报告、源码、gold 和候选过滤后运行现有方法。与 GenLoc 原论文成绩作文献对照时仍需列出本地模型与 GPT-4o-mini、候选过滤及输出规则的差异；这 300 条也不能称为此前未接触的新盲测集。
+
+## 复现边界与源码核查
+
+采用论文 *Towards Explorative IRBL: Combining Semantic Retrieval with LLM-driven Iterative Code Exploration* 的[arXiv v3](https://arxiv.org/html/2508.00253v3)及[固定作者代码](https://github.com/seal-hub/Towards-Explorative-IRBL/tree/92e4dd4aea0b35f31b80f160e1f59e643a81a71d)，正式会议为[ISSTA 2026](https://conf.researchr.org/details/issta-2026/issta-2026-research-papers/60/Towards-Explorative-IRBL-Combining-Semantic-Retrieval-with-LLM-driven-Iterative-Code)。本地实现不需训练专用权重或执行项目测试，但必须实际运行初始候选获取、文件名搜索、方法名搜索、签名读取、方法体读取五工具；探索范围为整个允许的修复前源码集合，不能缩为初始Top-50。
+
+作者默认使用GPT-4o-mini和text-embedding-3-small；论文CodeXEmbed 400M替换实验仅在GHRB进行，生成模型仍为GPT，且未给出确切checkpoint。因而本页Qwen3-8B＋CodeXEmbed配置属于本地模型适配，不能宣称复现原论文权重与分数。作者发布代码中的GTE分支也不是CodeXEmbed。作者[配置说明](https://github.com/seal-hub/Towards-Explorative-IRBL/blob/92e4dd4aea0b35f31b80f160e1f59e643a81a71d/docs/implementation-and-default-configurations.md)给出温度1.0和三次运行均值；本轮仅一次小批，若扩展则三次分别计分再求均值／标准差，不取命中并集。提示词“最多10轮”与发布代码第9次请求强制回答有差异，一轮还可能含多个工具调用；本轮采用上表的代码规则。
+
+固定版本源码核查还确认以下边界：
+
+- 原代码对校正前路径去重，校正后可能重复；构造用例得到重复`pkg/a.py`并使作者评分器输出MAP@10=2。适配在最终校正后去重，再使用共同评分器。这不证明论文已发布成绩受影响。
+- 原始扫描会过滤任意层`test*`目录及无函数文件，增量路径判断却只检查整个路径开头；本地按精确历史快照冻结共同文件池，并保留测试和无函数文件的明确状态。
+- 作者按8191 tokens切分长报告，但仅使用第一段做初始检索；方法解析字典以不含类名的签名为键，同签名可能覆盖。直接复用作者解析时应披露此行为，改变表示或正文覆盖需单列变体。
+- 作者线程结果未全部消费、部分后处理异常会跳过样本；本地以冻结清单保存每条状态和失败，统一评价分母，不能只统计产出文件。
+- `tools`、`tool_choice`、结构化`tool_calls`与JSON Schema需要真实接口验证；单改服务地址或复用普通文本生成接口不能证明工具流程跑通。依赖、云端配置和本地后端应分开冻结，代码表示／tokenizer变化时重建向量，不复用AST64缓存冒充作者300-token检索。
+
+上述检查来自2026-11-20固定版本审查；完整历史记录留本地归档。正式比较仍须记录源码／报告身份、候选外发现、工具有效率、上下文峰值、调用与token成本，且原论文数字和本地适配结果分表。作者云端平均47.7秒／bug不能用来预估本机耗时，应分别实测建索引和推理成本。

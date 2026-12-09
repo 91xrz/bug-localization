@@ -287,8 +287,6 @@ python scripts/retrieval/run_vector_batch.py --help
 | `configs/retrieval/bm25.json` | 数据集、split、ES 地址、候选扩展名、BM25 参数及 top_k |
 | `configs/retrieval/vector.json` | 模型、device、batch size、512/64 token 预算、固定块 400、AST 1500 字符、聚合及路线 |
 | `configs/retrieval/ast96.json` | 既有报告多视角实验使用的 AST96 对照：1500 字符、512/96 tokens；[结论与限制](chunking-conclusions.md) |
-| `configs/experiments/report_multiview.json` | 模块2：LLM 一次抽取、q0/q1/q2 三视角查询及加权 RRF；[运行流程与限制](report-multiview.md) |
-| `configs/experiments/report_multiview_crossproject.json` | 模块2跨项目复核：Seaborn 22条、Flask 11条、pytest 11条；[固定协议与结果](report-multiview-crossproject.md) |
 | `configs/retrieval/comparison.json` | 基础/语义配置路径、仓库过滤、44 条、@10 |
 
 `gpu_count` 指定使用前几块可见 CUDA 设备；`embedding_batch_size` 是所有设备合计的批次。只用一块卡时将 `gpu_count` 改为 1；显存不足时降低批次。批次和设备数量纳入向量缓存身份，变化后会重新编码，数值可能存在细微差异。ES 索引和报告处理仍可能让 GPU 等待，利用率不一定始终满载。不要随意修改分块长度、模型精度或评测 K。综合入口没有 `--device` 或 `--routes` 参数，需修改它引用的 vector JSON。使用已有 `selection.json` 时，语义入口支持 `--selection`，不能与 `--limit/--repository` 混用。

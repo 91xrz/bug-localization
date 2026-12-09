@@ -20,7 +20,8 @@ def main():
     old = read_json(PROJECT / 'results/chunk_ablation_reranking/20261112_C2_C3_500/final_summary.json')['cohorts']['all500']['methods']
     mixed = read_json(PROJECT / 'results/mixed_recall_reranking/20261111_CD_500/final_summary.json')['cohorts']['all500']['methods']
     cells = {'A': mixed['A'], 'A3': read_json(factorial / 'A3/summary.json'), 'C1': old['C1'], 'C3': old['C3']}
-    lines = ['# C3 四组补充实验结果', '', '全部评分、独立核验、配对统计和端到端计时已完成。方案与选样规则见 [实验说明](c3-supplement-experiments.md)。', '',
+    protocol = PROJECT / 'docs/c3-supplement-results.md'
+    lines = ['# C3 四组补充实验结果', '', f'全部评分、独立核验、配对统计和端到端计时已完成。方案与选样规则见[冻结协议与复现](<{protocol}#冻结协议与复现>)。', '',
         '## 1. 2×2 消融：收益更偏向选块，但不确定性仍大', '',
         '| 候选召回 | 原文选块 | 混合选块 |', '|---|---:|---:|',
         f"| 原文 Top-50 | A：{cells['A']['metrics']['MAP@10']:.6f} | A3：{cells['A3']['metrics']['MAP@10']:.6f} |",
@@ -60,7 +61,8 @@ def main():
         '- LCA 外部验证：`results/c3_supplement/20261112_lca_py_holdout/`。',
         '- 重采样区间与共同成功子集敏感性：`results/c3_supplement/20261112_robust_intervals.json`。',
         '- 端到端 54 次请求原始记录：`results/c3_supplement/20261112_end_to_end/samples.json`。']
-    path = PROJECT / 'docs/c3-supplement-results.md'; path.write_text('\n'.join(lines) + '\n')
+    path = root / 'report.md'
+    path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
     print(path)
 
 if __name__ == '__main__':

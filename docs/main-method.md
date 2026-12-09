@@ -1,6 +1,8 @@
-# A+B+C：当前文件级缺陷定位方法
+# A+B+C：结构分数初排、双路选块与三项证据融合
 
 项目主线由原报告语义检索 A、功能推测语义检索 B 和代码证据重排 C 组成。本页作为首页、论文说明与实验入口的共同方法定义；各次实验的冻结输入、实现哈希和成绩仍以对应协议为准。
+
+本页参照方法的技术名称是 **结构分数初排＋双路选块＋Max／联合证据／初排先验重排**：使用 Qwen3-Reranker-0.6B 的原始 logit，按 `.75z+.25u+4p` 只调整 Max 前十。“A+B+C”只表示三个阶段，不能唯一确定候选、模型和公式；“完整”也不表示全量数据。历史新/旧 AB、C1/C2/C3、FULL、生成式 8B 和有界融合的逐项对应见[技术方案与历史名称对照](method-variants.md)。
 
 ## 输入、输出与流程
 
@@ -35,7 +37,7 @@ BM25 是词面对照，历史 BM25＋AST RRF 见[旧融合实验](hybrid-retriev
 
 A 使用原报告正文，B 使用仅由报告生成的功能描述。生成阶段不读取仓库目录、源码或修复补丁；两路随后检索同一修复前代码表示。基础表示采用 Qwen3-Embedding-0.6B 与 AST64，代码块初始预算 1,500 字符、结构前缀最多 64 tokens，总编码预算 512 tokens。细节见[语义检索](semantic-retrieval.md)。
 
-功能推测提供另一条候选与选块信号，其文本不直接加入 C 的报告查询。历史报告增强、直接功能推测和模型设置须按[功能推测实验](report-hypothesis-crossproject180.md)及各次冻结协议区分。
+功能推测提供另一条候选与选块信号，其文本不直接加入 C 的报告查询。历史报告增强、直接功能推测和模型设置须按[功能推测协议](direct-report-hypothesis.md#历史180条对照协议)及各次冻结协议区分。
 
 ## A+B：候选合并与结构初排
 
@@ -47,23 +49,23 @@ p(f) = α N(A(f)) + (1 - α) N(B(f)) + γ E(f)
 参照参数：α = 0.5，γ = 0.5
 ```
 
-不足 50 个文件时使用末位分数作为归一化下界；全同分时归一化结果为零。`E` 衡量报告中的名称、路径与修复前源码声明的匹配，在候选并集内计算 IDF。初排同分时依次使用 B 名次、A 名次与文件路径。
+不足 50 个文件时使用末位分数作为归一化下界；全同分时归一化结果为零。`E∈[0,1]` 衡量报告中的名称、路径与修复前源码声明的匹配，在候选并集内计算 IDF。因此参照参数下 `p∈[0,1.5]`，它不是概率。初排同分时依次使用 B 名次、A 名次与文件路径。
 
 结构实现有两个需要明确区分的版本：
 
 | 版本 | 用途与结果边界 |
 | --- | --- |
 | `ab_structure_v1` | 已登记的初排版本，使用原 Python 轻量声明扫描；2,294 条初排和 2026-11-23 完整 500 条组合采用此版本 |
-| `structure_ast_v2` | 基于 Tree-sitter 的多语言结构特征；2026-11-24—25 GHRB/SWE 系数实验采用此版本，不能直接套用旧版成绩 |
+| `structure_ast_v2` | 基于 Tree-sitter 的多语言结构特征；GHRB/SWE 系数实验、Bench4BL 和 BeetleBox 采用此版本，不能直接套用 v1 成绩 |
 
-初排注册与校验见 [current-baseline.md](current-baseline.md)，新版结构定义见[多语言结构匹配](multilingual-structural-matching.md)。
+初排注册与校验见 [current-baseline.md](current-baseline.md)，AST 结构提取定义见[多语言结构匹配](multilingual-structural-matching.md)。历史 B40＋A 补足候选池先保留 B 前 40，再沿 A 去重补至 50，后续 F/FULL 在池内采用 RRF60；它与此处“在 A50∪B50 中按 p 选 50”是不同的候选构造。
 
 ## C：联合代码证据与初排先验
 
-对每个候选文件，先选 A 最相关的代码块，再按 B 的块排名去重补足到最多 3 块。使用原报告在既有语义编码预算内可见的文本作为 C 查询。
+对每个候选文件，先选 A 最相关的代码块，再按 B 的块排名去重补足到最多 3 块。这称为“双路选块”，也就是历史 C3 的选块规则。C3 当时的评分仅为逐块 Max，不含下面的联合/先验融合。C 查询使用原报告在既有语义编码预算内可见的文本，去除编码指令包装；它受编码预算限制，不保证包含完整报告，也不包含 B 生成的推测。
 
-1. 使用 Qwen3-Reranker-0.6B 分别对报告—代码块评分，取最大 logit `z(f)`，得到 50 个文件的 Max C 初排。
-2. 将同文件的已选块按冻结顺序组成联合文档，用同一模型得到文件级 logit `u(f)`。联合输入上限为 4,096 tokens，批次为 8。
+1. 使用 Qwen3-Reranker-0.6B 分别对报告—代码块评分，单块分数为 `logit(yes)−logit(no)`，取文件内最大值 `z(f)`，对最多 50 个文件排序得到 Max 排名。逐块输入上限为 1,536 tokens，批次为 16，BF16。
+2. 将同文件的已选块按 `chunk_id` 排序，连同文件路径与片段标记组成联合文档，用同一模型得到文件级 logit 差 `u(f)`。联合输入上限为 4,096 tokens，批次为 8。这里是单文件内多块联合评分，不是生成模型对多个文件输出排列。
 3. 对 **Max C 初排前十**计算组合分数并排序，第十一名及之后保持原顺序：
 
 ```text
@@ -74,19 +76,25 @@ s(f) = (1 - β) z(f) + β u(f) + λ p(f)
 
 这里的前十是 Max C 的前十，不是 A+B 初排的前十。联合文档不包含标签、补丁、功能推测或检索分数；`p` 在模型外参与组合。C 同分沿用进入该阶段前的次序，具体实现与校验见[完整组合实验](ab-structure-newc500.md)。
 
-最后一步保持前十集合，因此不会相对同一 Max C 排名改变 Top10 命中率，但会改变 Top1、MRR 和 MAP。它不能保证每条报告都改善。直接 8B、0.6B→8B、Agent、LoRA 和调整全部 50 个文件属于独立对照或扩展，不与本参照流程混报。
+历史“原 C／旧 C”指只按 `z` 排序的**逐块 Max 重排**；“新 C”指这里的**Max＋联合证据＋初排先验重排（原始 logit，前十）**。z/u 没有固定上下界，保存的 sigmoid 概率不参与该公式。历史“仅初排先验”消融为 `z+4p`，“仅联合证据”消融为 `.75z+.25u`，不能省略实际系数。
+
+最后一步保持前十集合，因此不会相对同一 Max 排名改变 Top10 命中率，但会改变 Top1、MRR 和 MAP。更换为 Qwen3-Reranker-4B/8B 时，各模型重新决定自己的 Max 前十，模型之间的 Top10 可以不同；这与追加 Qwen3-8B 生成式头部排序不同。中心截断 T=12、逐项 min-max 和调整全部 50 个文件也属于单独的融合变体，定义见[技术对照](method-variants.md)。
 
 ## 已有证据
 
 | 范围 | 方案 | MAP@10 | 解释 |
 | --- | --- | ---: | --- |
 | SWE 全量 2,294 条 | `ab_structure_v1` 初排 | 0.621854 | 只评价 A+B，含开发数据 |
-| SWE 固定 500 条 | 新 AB＋原 Max C | 0.648499 | 相同新候选的 C 对照 |
-| SWE 固定 500 条 | 新 AB＋联合证据/初排先验 C | 0.691051 | 完整 A+B+C；Top1 66.0%、Top10 93.2% |
+| SWE 固定 500 条 | 结构初排 v1＋双路选块＋0.6B Max | 0.648499 | 相同结构候选的评分对照 |
+| SWE 固定 500 条 | 结构初排 v1＋双路选块＋0.6B raw 三项融合 | 0.691051 | 只重排 Max 前十；Top1 66.0%、Top10 93.2% |
+| SWE 全量 2,294 条 | 结构初排 v1＋双路选块＋0.6B raw 三项融合 | 0.687220 | 12 月 2 日全量完成，缓存核验与缺失评分补算 |
+| SWE 全量 2,294 条 | 同候选与选块，4B／8B raw 三项融合 | 0.741035／0.748016 | 各模型产生自己的 Max 前十；12 月 3 日完成 |
 | GHRB 项目验证 78 条 | 多语言结构＋参照系数 | 0.550241 | 新结构版本下的跨数据集参照 |
 | SWE 项目验证 279 条 | 多语言结构＋参照系数 | 0.693319 | 同次系数实验的历史 SWE 项目留出 |
 
-完整 500 条中 499 条成功、1 条既有失败计零。相对旧池＋新版 C，换用新 AB 候选仅增加 0.000879 MAP，未显著；不能把全部收益归因于候选更换。详见[完整组合](ab-structure-newc500.md)与[机制分析](c-evidence-prior500-mechanism.md)。
+历史 500 条中 499 条成功、1 条既有失败计零。相对“B40＋A 补足池＋同一 raw 三项融合”，结构分数选池仅增加 0.000879 MAP，未显著；不能把全部收益归因于候选更换。详见[500 条配对组合](ab-structure-newc500.md)与[机制分析](c-evidence-prior500-mechanism.md)。
+
+全量结果来源为 [0.6B raw／有界融合对照](c-bounded-full-swe-20261202.md)和 [4B／8B 容量对照](reranker-capacity-full-20261202.md)。各模型均保留 1 条上游失败；0.6B 与大模型评分来自不同运行批次，表中跨批差值为描述性比较。中心截断 T=12 的全量 MAP 为 0.687438，属于独立变体，不替换 raw 的 0.687220，也未自动变更冻结基线。
 
 多数据集系数验证未找到跨 GHRB/SWE 一致更优的统一系数；参照中的 `λ=4` 有历史依据，但不是已证明的最优值。新结构版本、验证集和评分来源与历史 500 条不同，不能跨表拼接成绩。选择规则、统计区间和限制见[最新结论](multidata-coefficient-results-20261125.md)。
 
@@ -99,9 +107,11 @@ s(f) = (1 - β) z(f) + β u(f) + λ p(f)
 | A 原报告检索 | `scripts/retrieval/run_vector_batch.py` | 本地数据、修复前源码、Embedding 模型与 ES；默认基础对照范围不等于完整 500 条 |
 | B 功能推测与检索 | `scripts/experiments/run_direct_hypothesis.py`；[流程](direct-report-hypothesis.md) | 报告生成模型服务、共享检索配置与对应样本清单 |
 | A+B 固定初排重放 | `scripts/retrieval/run_current_baseline.py`；[注册说明](current-baseline.md) | 已审计的 A/B 排名和结构特征；不执行 C |
-| 新 AB＋Max C 配对评分 | `scripts/experiments/run_ab_structure_c500.py`；[协议](ab-structure-c500.md) | 冻结 500 条、已保存 A/B 检索结果、初排研究产物和 Reranker |
-| 新 AB＋新版 C 完整组合 | `scripts/experiments/run_ab_structure_newc500.py`；[配置](../configs/experiments/ab_structure_newc500.json) | 上一步的配对 Max 分数、旧联合评分及其独立审计产物；校验后复用并补齐新文件评分 |
-| 多数据集结构与系数验证 | `scripts/experiments/run_multidata_coefficients.py`；[协议](multidata-coefficient-experiment-20261124.md) | GHRB/SWE 数据、源码、A/B 排名和对应阶段模型 |
+| 两种候选池＋逐块 Max 配对评分 | `scripts/experiments/run_ab_structure_c500.py`；[协议](ab-structure-c500.md) | 冻结 500 条、已保存 A/B 检索结果、初排研究产物和 Reranker |
+| 结构初排＋raw 三项融合，500 条 | `scripts/experiments/run_ab_structure_newc500.py`；[配置](../configs/experiments/ab_structure_newc500.json) | 上一步的配对 Max 分数、已存联合评分及独立审计产物；校验后复用并补齐新文件评分 |
+| 结构初排＋0.6B raw／有界融合，全量 | `scripts/experiments/run_bounded_c_full_swe.py`；[协议](c-bounded-full-swe-20261202.md) | 全量 A/B、结构初排、历史 500 条及可核验评分缓存 |
+| 结构初排＋4B／8B raw 三项融合，全量 | `scripts/experiments/run_reranker_capacity_full.py`；[协议](reranker-capacity-full-20261202.md) | 对应模型的容量 500 条缓存及全量输入；每模型补算其余 1,794 条 |
+| 多数据集结构与系数验证 | `scripts/experiments/run_multidata_coefficients.py`；[协议](multidata-coefficient-results-20261125.md#冻结协议与复现) | GHRB/SWE 数据、源码、A/B 排名和对应阶段模型 |
 
 先检查已登记的 A+B 子阶段和完整组合入口：
 
