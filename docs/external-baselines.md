@@ -53,6 +53,10 @@ BLAZE 的公开权重是编码器，训练程序另有两套残差适配器，�
 
 ### 2.4 LocAgent
 
+**2026-12-11：SWE全量2,294条已启动。** 使用同一作者7B-CL Q4/32k协议，GPU1全层推理，每例两条轨迹，新增断点恢复及逐例独立审计。完整跑分尚未结束，实时状态见[全量运行记录](locagent-full-swe-20261211.md)。
+
+**2026-12-09：作者7B-CL本地适配冒烟已完成。** Q4_K_M、32k上下文，2条Requests实例的4条独立轨迹均完成，20次工具调用无错误；文件Top1命中1/2。该小样本用于功能验证，非论文成绩复现，详见[适配与结果记录](locagent-7b-smoke.md)。
+
 - **论文：** *LocAgent: Graph-Guided LLM Agents for Code Localization*，ACL 2025。[正式论文](https://aclanthology.org/2025.acl-long.426/)。
 - **作者源码与权重：** [gersteinlab/LocAgent](https://github.com/gersteinlab/LocAgent)，Apache-2.0；[Qwen2.5-Coder-7B-CL](https://huggingface.co/czlll/Qwen2.5-Coder-7B-CL)、[Qwen2.5-Coder-32B-CL](https://huggingface.co/czlll/Qwen2.5-Coder-32B-CL)权重公开。7B 模型卡标 MIT；32B 模型卡的明确许可及完整训练材料尚待核实，不能由代码许可代推模型许可。
 - **论文数据：** SWE-bench Lite、LocBench。LocBench 的任务构造和标注不能直接视为本地 SWE、BeetleBox 或 LCA 的另一份同分布测试集。
@@ -61,7 +65,7 @@ BLAZE 的公开权重是编码器，训练程序另有两套残差适配器，�
 
 ### 2.5 Agentless
 
-**当前状态：2026-12-05已按用户要求暂停。** 已实现目录定位、无关目录过滤、作者512-token表示的向量检索及两路合并；本地适配使用Qwen3-8B Q4_K_M与Qwen3-Embedding-0.6B。六项目冒烟已完成2条成功、0条失败，另4条待完成，SWE全量2,294条尚未启动，不能据此报告完整实验成绩。自动续跑已禁用；仅在用户明确要求恢复后，改用GPU生成及GPU嵌入，并完成六条冒烟与独立核验，才可进入全量。模型、候选和输出长度适配及实际进度见[专题记录](agentless-full-swe-20261205.md)，暂停状态见[运行记录](../results/agentless/PAUSED_BY_USER.json)。
+**2026-12-09：GPU冒烟6/6及独立核验通过，SWE全量2,294条运行中。** 完整文件级定位使用Qwen3-8B Q4_K_M在GPU0全层推理，Qwen3-Embedding-0.6B在GPU1运行；另核验普通CUDA注意力及F16 KV，避免CPU算子回退。历史CPU预测与暂停记录保留，不混入本轮成绩。适配协议和最新状态见[专题记录](agentless-full-swe-20261205.md)。
 
 - **论文：** *Agentless: Demystifying LLM-based Software Engineering Agents*，FSE 2025。[DOI](https://doi.org/10.1145/3715754)。
 - **作者源码与产物：** [OpenAutoCoder/Agentless](https://github.com/OpenAutoCoder/Agentless)，MIT；作者发布 SWE-bench Lite / Verified 的完整运行产物。官方 GPT/Claude 配置依赖闭源模型，代码开放不等于原实验全开放。
@@ -86,7 +90,7 @@ BLAZE 的公开权重是编码器，训练程序另有两套残差适配器，�
 | IGSIL / CoSIL | [ASE 2025 会议页面](https://conf.researchr.org/details/ase-2025/ase-2025-papers/110/Issue-Localization-via-LLM-Driven-Iterative-Code-Graph-Searching)、[新版作者仓库](https://github.com/ZhonghaoJiang/CoSIL)、[v3 预印本](https://arxiv.org/html/2503.22424v3) | SWE Lite/Verified 与本地 SWE 任务接近；论文也报告 7B，已有本地同系列权重。源码许可、实际运行和论文对应代码 commit 仍待核查。 |
 | KEPT | [FSE 2025 会议页面](https://conf.researchr.org/details/fse-2025/fse-2025-research-papers/27/A-Knowledge-Enhanced-Large-Language-Model-for-Bug-Localization)、[公开材料仓库](https://github.com/keptmodel/KEPT) | 论文使用项目文档与历史代码构建知识图谱，七个项目、6,000 多条报告；仓库 README 指向 Google Drive 的模型与数据包，许可及下载可用性未核实。迁移到 SWE 当前快照需重建时间安全的项目知识图谱、核验训练和评价划分，工程量高。仓库 README 标题与最终论文标题不同，需进一步核验版本对应。 |
 | OrcaLoca | [ICML 2025 正式论文](https://proceedings.mlr.press/v267/yu25x.html)、[作者仓库，MIT](https://github.com/fishmingyu/OrcaLoca) | 使用 SWE-bench Lite、Python 代码图及 LLM 代理；论文主要实验使用 Claude 3.5 Sonnet，仓库说明 Docker 和模型 API。改用本地开放模型须说明替换，与原论文条件不同；文件级输出与统一 @10 排名需核验。 |
-| LocAgent | [ACL 2025 正式论文](https://aclanthology.org/2025.acl-long.426/)、[作者仓库，Apache-2.0](https://github.com/gersteinlab/LocAgent)、[作者 7B 权重](https://huggingface.co/czlll/Qwen2.5-Coder-7B-CL) | 有作者发布的 7B 专用权重和许可证明确的源码，适合在严格开放许可要求下优先审查；建图和代理运行仍未试跑，专用权重尚需下载、核验。7B 与论文某些 32B 主结果要区分。 |
+| LocAgent | [ACL 2025 正式论文](https://aclanthology.org/2025.acl-long.426/)、[作者仓库，Apache-2.0](https://github.com/gersteinlab/LocAgent)、[作者 7B 权重](https://huggingface.co/czlll/Qwen2.5-Coder-7B-CL) | 作者7B权重已下载核验，原代码图和代理工具已实际跑通；本地Q4/32k的两例四轨迹功能冒烟完成、文件Top1命中1/2。尚未进行完整274条评测，量化和上下文差异见[记录](locagent-7b-smoke.md)。 |
 
 以上排序针对本项目的 SWE Python 文件级任务及本机资源，不是实测速度或准确率排序。新方法应在固定同一份报告、修复前 SHA、候选文件与允许的报告字段后，输出可检查的文件排名；无法提供完整前十排名时不得把未排序集合伪装成 MAP@10。500 条此前参与方法开发，不能称为独立盲测。
 

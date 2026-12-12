@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / 'src'))
-from bug_localization.genloc_runtime import LocalToolGenerator
+from bug_localization.genloc_runtime import LocalToolGenerator, SampleFailure
 
 
 TOOL = {'type': 'function', 'function': {'name': 'search_file', 'parameters': {
@@ -102,6 +102,64 @@ class RuntimeTests(unittest.TestCase):
             generator.calls = 9
             with self.assertRaisesRegex(ValueError, 'budget exceeded'):
                 generator.complete([], [TOOL], 'none')
+
+    def test_service_failure_is_preserved_then_retried_with_same_seed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            generator = self.generator(folder)
+            with patch.object(generator, '_count_payload_tokens', return_value=(5, 'prompt')), \
+                 patch('bug_localization.genloc_runtime.request_json', side_effect=OSError('connection refused')):
+                with self.assertRaises(OSError):
+                    generator.complete([], [TOOL], 'required')
+            path = Path(folder) / 'call_001.json'
+            failed = json.loads(path.read_text())
+            self.assertEqual(failed['failure_kind'], 'infrastructure')
+            generator.start_case(folder)
+            with patch.object(generator, '_count_payload_tokens', return_value=(5, 'prompt')), \
+                 patch('bug_localization.genloc_runtime.request_json', return_value=self.reply()):
+                generator.complete([], [TOOL], 'required')
+            archived = Path(folder) / 'request_attempts/call_001/001.json'
+            self.assertEqual(json.loads(archived.read_text()), failed)
+            self.assertEqual(json.loads(path.read_text())['seed'], failed['seed'])
+
+    def test_completed_model_failure_is_never_retried(self):
+        with tempfile.TemporaryDirectory() as folder:
+            generator = self.generator(folder)
+            with patch.object(generator, '_count_payload_tokens', return_value=(5, 'prompt')), \
+                 patch('bug_localization.genloc_runtime.request_json', return_value=self.reply(finish='length')) as request:
+                with self.assertRaises(SampleFailure):
+                    generator.complete([], [TOOL], 'required')
+                generator.start_case(folder)
+                with self.assertRaises(SampleFailure):
+                    generator.complete([], [TOOL], 'required')
+                self.assertEqual(request.call_count, 1)
+            self.assertFalse((Path(folder) / 'request_attempts').exists())
+
+    def test_interrupted_running_call_is_preserved_before_resume(self):
+        with tempfile.TemporaryDirectory() as folder:
+            generator = self.generator(folder)
+            with patch.object(generator, '_count_payload_tokens', return_value=(5, 'prompt')), \
+                 patch('bug_localization.genloc_runtime.request_json', side_effect=KeyboardInterrupt):
+                with self.assertRaises(KeyboardInterrupt):
+                    generator.complete([], [TOOL], 'required')
+            path = Path(folder) / 'call_001.json'
+            interrupted = json.loads(path.read_text())
+            self.assertEqual(interrupted['status'], 'running')
+            generator.start_case(folder)
+            with patch.object(generator, '_count_payload_tokens', return_value=(5, 'prompt')), \
+                 patch('bug_localization.genloc_runtime.request_json', return_value=self.reply()):
+                generator.complete([], [TOOL], 'required')
+            self.assertEqual(json.loads((Path(folder) / 'request_attempts/call_001/001.json').read_text()), interrupted)
+            self.assertEqual(json.loads(path.read_text())['request_sha256'], interrupted['request_sha256'])
+
+    def test_prompt_token_mismatch_remains_infrastructure_error(self):
+        with tempfile.TemporaryDirectory() as folder:
+            generator = self.generator(folder)
+            with patch.object(generator, '_count_payload_tokens', return_value=(5, 'prompt')), \
+                 patch('bug_localization.genloc_runtime.request_json', return_value=self.reply(prompt_tokens=6)):
+                with self.assertRaises(ValueError) as caught:
+                    generator.complete([], [TOOL], 'required')
+                self.assertNotIsInstance(caught.exception, SampleFailure)
+            self.assertEqual(json.loads((Path(folder) / 'call_001.json').read_text())['failure_kind'], 'infrastructure')
 
 
 if __name__ == '__main__':

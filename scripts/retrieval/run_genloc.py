@@ -1,4 +1,4 @@
-"""Run the frozen GenLoc local-model development pilot (at most 50 reports)."""
+"""Run GenLoc local-model evaluation against a frozen selection manifest."""
 import argparse
 import json
 from pathlib import Path
@@ -23,8 +23,10 @@ def main():
         folder, summary = result
         print('Results:', folder)
         print(json.dumps(summary, ensure_ascii=False, indent=2))
-        if summary['failed_samples'] or summary['pending_samples']:
-            raise SystemExit(1)
+        if summary['pending_samples']:
+            raise SystemExit(2)
+        if summary['failed_samples']:
+            raise SystemExit(3)
 
 
 if __name__ == '__main__':

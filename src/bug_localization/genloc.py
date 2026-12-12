@@ -1,4 +1,4 @@
-"""Audited GenLoc local-model pilot on the shared, pre-fix Python file pool."""
+"""Audited GenLoc local-model evaluation on the shared, pre-fix Python file pool."""
 from datetime import datetime, timezone, timedelta
 import fcntl
 import json
@@ -6,11 +6,25 @@ from pathlib import Path
 import time
 import traceback
 
-from .batch import aggregate_results, write_checkpoints, write_json
+from .batch import aggregate_results, write_checkpoints
 from .bm25 import collect_files, prepare_report, ranking_metrics, validate_config
 from .embeddings import digest
+from .genloc_runtime import SampleFailure
 from .snapshot import get_snapshot, sha256_file
 from .vector import select_reports
+
+
+def write_json(path, value):
+    """Persist model-derived JSON, preserving lone surrogates as JSON escapes.
+
+    Ordinary UTF-8 output is byte-identical to the shared checkpoint writer.
+    Model JSON can quote a source literal containing the U+D83D code unit;
+    escaping that code unit retains the response instead of losing audit data.
+    """
+    temporary = path.with_suffix(path.suffix + '.tmp')
+    rendered = json.dumps(value, ensure_ascii=False, indent=2) + '\n'
+    temporary.write_bytes(rendered.encode('utf-8', errors='backslashreplace'))
+    temporary.replace(path)
 
 
 def shortlist(chunks, scores, chunk_limit=300, file_limit=50):
@@ -76,10 +90,10 @@ def explore(query, file_data, candidates, author, generator, case, config):
         calls = assistant.get('tool_calls') or []
         if calls:
             if choice == 'none':
-                raise ValueError('Model called a tool in the forced final iteration')
+                raise SampleFailure('Model called a tool in the forced final iteration')
             ids = [call.get('id') for call in calls]
             if any(not isinstance(i, str) or not i for i in ids) or len(set(ids)) != len(ids):
-                raise ValueError('Tool call IDs must be unique, nonempty strings')
+                raise SampleFailure('Tool call IDs must be unique, nonempty strings')
             messages.append(assistant)
             for call in calls:
                 start = time.monotonic()
@@ -108,14 +122,21 @@ def explore(query, file_data, candidates, author, generator, case, config):
             write_json(case / 'conversation.json', messages)
             continue
         if choice == 'required':
-            raise ValueError('First iteration must perform an actual tool call')
+            raise SampleFailure('First iteration must perform an actual tool call')
         raw = assistant.get('content')
         if not isinstance(raw, str) or not raw.strip():
-            raise ValueError('Empty final response')
+            raise SampleFailure('Empty final response')
         write_json(case / 'final_raw.json', {'content': raw, 'iteration': iteration})
-        ranking, normalization = normalize_ranking(raw, file_data, author=author)
+        try:
+            ranking, normalization = normalize_ranking(raw, file_data, author=author)
+        except ValueError as error:
+            if isinstance(error, json.JSONDecodeError) or str(error).startswith((
+                    'Invalid or empty GenLoc final response', 'Invalid GenLoc final ranked-list entry',
+                    'GenLoc final ranking contains no valid candidate file')):
+                raise SampleFailure(str(error)) from error
+            raise
         if not ranking:
-            raise ValueError('No valid file remained after author path recovery')
+            raise SampleFailure('No valid file remained after author path recovery')
         messages.append(assistant)
         write_json(case / 'conversation.json', messages)
         write_json(case / 'normalization.json', normalization)
@@ -124,7 +145,7 @@ def explore(query, file_data, candidates, author, generator, case, config):
                 'method_body_calls': sum(e['name'] == 'get_method_body' for e in events),
                 'ranking_outside_initial_candidates': [p for p in ranking if p not in candidates],
                 'normalization': normalization}
-    raise ValueError('Exploration exhausted the iteration budget without final output')
+    raise SampleFailure('Exploration exhausted the iteration budget without final output')
 
 
 def localize(query, documents, author, generator, embedder, case, config):
@@ -134,12 +155,17 @@ def localize(query, documents, author, generator, embedder, case, config):
     write_json(case / 'file_data.json', file_data)
     chunks = build_chunks(file_data, chunk_tokens=config['chunk_tokens'])
     if not chunks:
-        raise ValueError('No method-body chunks in the candidate snapshot')
+        raise SampleFailure('No method-body chunks in the candidate snapshot')
     write_json(case / 'chunks.json', chunks)
-    vectors = embedder.encode([c['embedding_text'] for c in chunks])
-    document_audit = embedder.last_audit
-    query_text, query_audit = first_query_chunk(query)
-    vector, model_query_audit = embedder.query(query_text)
+    try:
+        vectors = embedder.encode([c['embedding_text'] for c in chunks])
+        document_audit = embedder.last_audit
+        query_text, query_audit = first_query_chunk(query)
+        vector, model_query_audit = embedder.query(query_text)
+    except ValueError as error:
+        if str(error).startswith('CodeXEmbed input exceeds'):
+            raise SampleFailure(str(error)) from error
+        raise
     candidates, top_chunks = shortlist(chunks, vectors @ vector,
                                        config['retrieval_chunk_limit'], config['candidate_limit'])
     retrieval = {'candidates': candidates, 'top_chunks': top_chunks,
@@ -162,19 +188,49 @@ def localize(query, documents, author, generator, embedder, case, config):
     return result
 
 
+def completed_records(folder, selected):
+    """Validate all terminal cases before replacing any aggregate checkpoint."""
+    records = []
+    for position, sample in enumerate(selected, 1):
+        terminal = folder / 'cases' / f'{position:04d}' / 'record.json'
+        if not terminal.exists():
+            continue
+        row = sample['report']
+        expected = {'position': position, 'dataset_row': sample['dataset_row'],
+                    'repository': row['repo_name'], 'issue_id': row['issue_id'],
+                    'before_fix_sha': row['before_fix_sha']}
+        record = json.loads(terminal.read_text())
+        if any(record.get(key) != value for key, value in expected.items()):
+            raise ValueError('Resume sample mismatch')
+        if record.get('status') not in ('ok', 'failed'):
+            raise ValueError('Resume record is not a terminal success or failure')
+        if record['status'] == 'ok':
+            result = (folder / record['result_file']).resolve()
+            if result != terminal.with_name('result.json').resolve():
+                raise ValueError('Resume result path differs from its case')
+            if sha256_file(result) != record['result_sha256']:
+                raise ValueError('Result checksum mismatch')
+        records.append(record)
+    return records
+
+
 def run(project, config, output, *, check_only=False):
     from .genloc_tools import AuthorCode
     base = json.loads((project / config['base_config']).read_text())
     validate_config(base)
     if base['dataset'] != 'swe_bench_formatted' or base['query_fields'] != ['body'] or base['extensions'] != ['.py'] or base['top_k'] != 10:
-        raise ValueError('GenLoc pilot requires shared SWE/Python/body-only/@10 inputs')
+        raise ValueError('GenLoc requires shared SWE/Python/body-only/@10 inputs')
     if config['max_iterations'] != 9 or config['max_calls'] != 9:
-        raise ValueError('This pilot freezes the author-code nine-request stopping policy')
+        raise ValueError('GenLoc freezes the author-code nine-request stopping policy')
     if config.get('final_output_transport') != 'native-tools-first-call-data-example-v3':
-        raise ValueError('Use the v3 pilot configuration for explicit first-call tool transport')
+        raise ValueError('Use the v3 protocol for explicit first-call tool transport')
     if (config['chunk_tokens'], config['retrieval_chunk_limit'], config['candidate_limit']) != (300, 300, 50):
-        raise ValueError('This pilot freezes author 300-token/300-chunk/50-file retrieval')
-    selected, selection = select_reports(project, config, base, max_samples=50)
+        raise ValueError('GenLoc freezes author 300-token/300-chunk/50-file retrieval')
+    failure_limit = config.get('stop_after_failures', 2)
+    if type(failure_limit) is not int or failure_limit < 0:
+        raise ValueError('stop_after_failures must be a nonnegative integer; zero disables early stopping')
+    selected, selection = select_reports(project, config, base,
+                                          max_samples=config.get('max_samples', 50))
     original_selection = json.loads((project / config['selection_manifest']).read_text())
     selection['selection_rule'] = original_selection['selection_rule']
     author = AuthorCode(project / config['author_checkout'])
@@ -200,10 +256,14 @@ def run(project, config, output, *, check_only=False):
                     'implementation': {p: sha256_file(Path(__file__).with_name(p)) for p in modules}}
         provenance = {'identity': identity, 'identity_sha256': digest(identity),
                       'variant': 'GenLoc-local Qwen3-8B BF16 + CodeXEmbed-400M; common Python pool; exact cosine',
-                      'scope': 'six-project development smoke test; one seed, not paper-score reproduction'}
+                      'scope': config.get('purpose', 'frozen local-model evaluation; not paper-score reproduction')}
         if (folder / 'provenance.json').exists():
             if json.loads((folder / 'provenance.json').read_text())['identity'] != identity:
                 raise ValueError('Resume identity mismatch; use a new output directory')
+            if json.loads((folder / 'selection.json').read_text()) != selection:
+                raise ValueError('Resume frozen selection mismatch')
+            if json.loads((folder / 'effective_config.json').read_text()) != {'genloc': config, 'base': base}:
+                raise ValueError('Resume effective configuration mismatch')
         else:
             provenance['created_at'] = datetime.now(timezone(timedelta(hours=8))).isoformat()
             write_json(folder / 'provenance.json', provenance)
@@ -216,9 +276,11 @@ def run(project, config, output, *, check_only=False):
                 if sha256_file(source) != checksum:
                     raise ValueError('Adapter implementation changed during startup')
                 (frozen_source / name).write_bytes(source.read_bytes())
-        records = []
+        records = completed_records(folder, selected)
+        completed_positions = {record['position'] for record in records}
 
         def checkpoint():
+            records.sort(key=lambda record: record['position'])
             summary = aggregate_results(records, 10, len(selected))
             if summary['status'] == 'completed' and summary['failed_samples']:
                 summary['status'] = 'completed_with_failures'
@@ -234,22 +296,18 @@ def run(project, config, output, *, check_only=False):
 
         summary = checkpoint()
         for position, sample in enumerate(selected, 1):
+            if position in completed_positions:
+                continue
             row = sample['report']
             case = folder / 'cases' / f'{position:04d}'
             case.mkdir(parents=True, exist_ok=True)
             entry = {'position': position, 'dataset_row': sample['dataset_row'], 'repository': row['repo_name'],
                      'issue_id': row['issue_id'], 'before_fix_sha': row['before_fix_sha']}
             terminal = case / 'record.json'
-            if terminal.exists():
-                record = json.loads(terminal.read_text())
-                if any(record.get(k) != v for k, v in entry.items()):
-                    raise ValueError('Resume sample mismatch')
-                if record['status'] == 'ok' and sha256_file(folder / record['result_file']) != record['result_sha256']:
-                    raise ValueError('Result checksum mismatch')
-                records.append(record)
-                summary = checkpoint()
-                continue
             print(f'[{position}/{len(selected)}] GenLoc {row["repo_name"]} #{row["issue_id"]}', flush=True)
+            write_json(folder / 'progress.json', {**entry, 'status': 'running',
+                       'completed': len(records), 'selected': len(selected),
+                       'updated_at': datetime.now(timezone.utc).isoformat()})
             started = time.monotonic()
             record = dict(entry)
             generator.start_case(case)
@@ -279,22 +337,35 @@ def run(project, config, output, *, check_only=False):
                               result_file=(case / 'result.json').relative_to(folder).as_posix(),
                               result_sha256=sha256_file(case / 'result.json'))
                 print('  final ranking:', result['ranking'], flush=True)
-            except Exception as error:
+            except SampleFailure as error:
                 record.update(status='failed', error_type=type(error).__name__, error=str(error))
                 if gold and (case / 'retrieval.json').exists():
                     initial = json.loads((case / 'retrieval.json').read_text())['initial_ranking']
                     record['initial_metrics'] = ranking_metrics(initial, gold, 10)
                 write_json(case / 'error.json', {**record, 'traceback': traceback.format_exc()})
                 print('  FAILED:', type(error).__name__, str(error), flush=True)
+            except Exception as error:
+                write_json(folder / 'infrastructure_error.json', {**entry,
+                           'error_type': type(error).__name__, 'error': str(error),
+                           'traceback': traceback.format_exc(),
+                           'updated_at': datetime.now(timezone.utc).isoformat()})
+                summary['status'] = 'blocked_infrastructure'
+                write_checkpoints(folder, records, summary)
+                write_json(folder / 'progress.json', {**entry, 'status': 'blocked_infrastructure',
+                           'completed': len(records), 'selected': len(selected),
+                           'updated_at': datetime.now(timezone.utc).isoformat()})
+                raise
             record.update(elapsed_seconds=time.monotonic() - started, model_calls=generator.calls)
             write_json(terminal, record)
             records.append(record)
             summary = checkpoint()
-            limit = config.get('stop_after_failures', 2)
-            if limit and summary['pending_samples'] and len(records) >= limit and all(r['status'] == 'failed' for r in records[-limit:]):
+            if (failure_limit and summary['pending_samples'] and len(records) >= failure_limit
+                    and all(r['status'] == 'failed' for r in records[-failure_limit:])):
                 summary['status'] = 'stopped_after_consecutive_failures'
                 write_checkpoints(folder, records, summary)
                 break
+        write_json(folder / 'progress.json', {'status': summary['status'], 'completed': len(records),
+                   'selected': len(selected), 'updated_at': datetime.now(timezone.utc).isoformat()})
         return folder, summary
     finally:
         if embedder is not None:

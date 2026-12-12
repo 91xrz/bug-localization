@@ -96,6 +96,10 @@ def audit_calls(case, query, file_data, candidates, author, config, generation_i
     require(len(calls) == record["model_calls"] <= config["max_calls"], "Model call count/budget differs")
     expected_paths = [case / f"call_{i:03d}.json" for i in range(1, len(calls) + 1)]
     require(calls == expected_paths, "Model call sequence has gaps")
+    attempts_root = case / "request_attempts"
+    if attempts_root.exists():
+        require(all(path.is_dir() and path.name in {call.stem for call in calls}
+                    for path in attempts_root.iterdir()), "Retry archive has an unknown model call")
     messages = exploration_messages(query, author)
     toolbox = Toolbox(file_data, candidates, author=author)
     events = read(case / "tool_calls.json") if (case / "tool_calls.json").exists() else []
@@ -134,6 +138,26 @@ def audit_calls(case, query, file_data, candidates, author, config, generation_i
                 "name": "genloc_ranked_files", "strict": True, "schema": schema}}
         require(payload == expected_payload,
                 "Actual inference payload/model/schema/decoding differs from the frozen policy")
+        attempts = sorted((attempts_root / path.stem).glob("*.json"))
+        require([attempt.name for attempt in attempts] ==
+                [f"{i:03d}.json" for i in range(1, len(attempts) + 1)],
+                "Infrastructure retry archive sequence has gaps")
+        for attempt in attempts:
+            archived = read(attempt)
+            require(archived["request"] == request
+                    and archived["request_sha256"] == saved["request_sha256"]
+                    and archived["payload"] == payload and archived["seed"] == seed,
+                    "Infrastructure retry changed the frozen request")
+            require(archived["status"] == "running" or
+                    (archived["status"] == "failed" and archived.get("failure_kind") == "infrastructure"),
+                    "A completed model answer or sample failure was retried")
+            usage["archived_infrastructure_attempts"] += 1
+            for field in ("input_tokens", "output_tokens", "elapsed_seconds"):
+                if field in archived:
+                    require(isinstance(archived[field], (int, float))
+                            and math.isfinite(archived[field]) and archived[field] >= 0,
+                            "Invalid archived infrastructure attempt cost")
+                    usage["archived_infrastructure_" + field] += archived[field]
         require(isinstance(saved.get("elapsed_seconds"), (int, float))
                 and math.isfinite(saved["elapsed_seconds"]) and saved["elapsed_seconds"] >= 0,
                 "Invalid recorded inference time")
@@ -152,6 +176,8 @@ def audit_calls(case, query, file_data, candidates, author, config, generation_i
                         "Server total token usage is inconsistent")
         if saved["status"] == "failed":
             require(record["status"] == "failed" and iteration == len(calls), "Failed inference silently retried or counted successful")
+            require(saved.get("failure_kind", "sample") == "sample",
+                    "Infrastructure failure was counted as a failed sample")
             break
         require(saved["status"] == "ok", "Unfinished inference record")
         require(saved["input_tokens"] + config["max_new_tokens"] <= config["max_context_tokens"],
@@ -210,6 +236,47 @@ def audit_calls(case, query, file_data, candidates, author, config, generation_i
     return {"ranking": final_ranking, "usage": usage, "events": events}
 
 
+def audit_implementation_amendments(project, folder, provenance):
+    """Verify the recorded serialization repair without relabeling old evidence."""
+    verified = []
+    for amendment in provenance.get("implementation_amendments", []):
+        require(amendment["id"] == "unicode_json_20261211", "Unknown implementation amendment")
+        receipt_path = folder / amendment["receipt"]
+        previous_path = folder / amendment["previous_provenance"]
+        require(sha256_file(receipt_path) == amendment["receipt_sha256"], "Amendment receipt changed")
+        require(sha256_file(previous_path) == amendment["previous_provenance_sha256"], "Original provenance changed")
+        receipt, previous = read(receipt_path), read(previous_path)
+        require(previous["identity_sha256"] == digest(previous["identity"])
+                == receipt["previous_identity_sha256"], "Previous identity checksum differs")
+        require(receipt["module"] == "genloc.py"
+                and receipt["old_sha256"] == "4cea432a5e18f8ddf98a3d4b57fa73b6690fe5299a727231420dc36d124f8ad5"
+                and receipt["new_sha256"] == "a190a1f131687376f1ffff72339ef93ca15390f1bfba5e21afcb9607297031cb",
+                "Amendment is not the reviewed JSON serialization fix")
+        require(previous["identity"]["implementation"]["genloc.py"] == receipt["old_sha256"],
+                "Previous implementation does not match repair")
+        previous["identity"]["implementation"]["genloc.py"] = receipt["new_sha256"]
+        require(previous["identity"] == provenance["identity"], "Amendment changed inference protocol or model identity")
+        require(receipt["effective_identity_sha256"] == provenance["identity_sha256"], "Amendment target identity differs")
+        require(sha256_file(receipt_path.parent / "genloc.before.py") == receipt["old_sha256"],
+                "Original implementation archive differs")
+        for relative, checksum in {**receipt["preserved_files_sha256"], **receipt["cached_calls_sha256"]}.items():
+            require(sha256_file(folder / relative) == checksum, "Pre-repair result/request changed: " + relative)
+        preservation_path = folder / amendment["preservation_manifest"]
+        require(sha256_file(preservation_path) == amendment["preservation_manifest_sha256"],
+                "Preservation inventory changed")
+        preservation = read(preservation_path)
+        for relative, checksum in preservation["terminal_artifacts_sha256"].items():
+            require(sha256_file(folder / relative) == checksum, "Pre-repair terminal artifact changed: " + relative)
+        for relative, checksum in preservation["archived_artifacts_sha256"].items():
+            require(sha256_file(receipt_path.parent / relative) == checksum, "Repair archive changed: " + relative)
+        for name, checksum in provenance["identity"]["implementation"].items():
+            require(sha256_file(folder / "implementation" / name) == checksum,
+                    "Effective frozen implementation differs: " + name)
+        verified.append({"id": amendment["id"], "terminal_records_preserved": receipt["terminal_records_preserved"],
+                         "cached_calls_preserved": len(receipt["cached_calls_sha256"]), "status": "passed"})
+    return verified
+
+
 def audit(project, folder):
     project, folder = Path(project).resolve(), Path(folder).resolve()
     config_file = read(folder / "effective_config.json")
@@ -228,10 +295,12 @@ def audit(project, folder):
             and server_manifest["gguf_sha256"] == identity["generation"]["model_sha256"]
             and server_manifest["source_files_sha256"] == identity["generation"]["source_files_sha256"],
             "Pinned generation server/model manifest differs")
-    selected, selection = select_reports(project, config, base, max_samples=50)
+    selected, selection = select_reports(project, config, base,
+                                         max_samples=config.get("max_samples", 50))
     selection["selection_rule"] = read(project / config["selection_manifest"])["selection_rule"]
     require(read(folder / "selection.json") == selection
             and selection["selection_sha256"] == identity["selection_sha256"], "Frozen selection differs")
+    amendments = audit_implementation_amendments(project, folder, provenance)
     records, summary = read(folder / "samples.json"), read(folder / "summary.json")
     require(len(records) <= len(selected), "Extra samples appeared in run")
     usage, counts = Counter(), Counter()
@@ -351,7 +420,7 @@ def audit(project, folder):
                                "source-only replay of tool results and model message histories",
                                "corrected unique final paths and all per-case/aggregate metrics",
                                "failed samples retained in the primary denominator"],
-              "audit_inference_calls": 0}
+              "audit_inference_calls": 0, "implementation_amendments": amendments}
     write_json(folder / "verification.json", result)
     return result
 
