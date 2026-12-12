@@ -1,0 +1,12 @@
+# Extra packages only; use --target .runtime/dreamloc-deps --no-deps with .venv.
+# Reuses this project's NumPy, PyTorch and datasets without changing them.
+gensim==4.4.0
+scipy==1.17.1
+scikit-learn==1.8.0
+lizard==1.21.0
+inflection==0.5.1
+smart_open==7.5.0
+joblib==1.5.3
+threadpoolctl==3.6.0
+wrapt==2.0.1
+pathspec==0.12.1

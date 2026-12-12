@@ -2,11 +2,11 @@
 
 面向文件级缺陷定位的 **A+B+C 方法**：A 使用原始缺陷报告进行语义检索，B 生成功能推测并独立检索，合并两路候选后，由 C 使用真实代码证据与初排分数完成重排。输入为缺陷报告和修复前源码，输出为候选文件排名。
 
-[方法定义](docs/main-method.md) · [技术方案与历史名称对照](docs/method-variants.md) · [实验总览](docs/experiment-overview.md) · [文档索引](docs/README.md) · [项目结构](docs/project-layout.md)
+[方法定义](docs/main-method.md) · [技术方案与历史名称对照](docs/method-variants.md) · [实验总览](docs/experiment-overview.md) · [论文材料清单](docs/paper-materials.md) · [文档索引](docs/README.md) · [项目结构](docs/project-layout.md)
 
 参照方案的具体名称为 **结构分数初排＋双路选块＋Max／联合证据／初排先验重排（0.6B，原始 logit，Max 前十）**。A+B+C 只说明阶段；结果需另注明结构版本、模型和样本范围。历史“新 C／旧 C”“FULL”等名称的精确含义见上方技术对照。
 
-**近期进展（2026-12-09核对）：** C阶段后续实验已默认采用[完整蒸馏0.6B冻结版](docs/frozen-distilled-baseline-20261204.md)，保留原始0.6B和仅Max蒸馏对照；同一测试1,294条的MAP由0.691513提升至0.732448，Top1由66.461%提升至72.604%。四款B生成器替换和GHRB三个外部基线已完成，Agentless仍按用户要求暂停。最新结果、评价口径及待补实验统一见[实验总览](docs/experiment-overview.md)，下方日期记录保留各自历史范围。
+**近期进展（2026-12-12材料核对）：** C阶段后续实验已默认采用[完整蒸馏0.6B冻结版](docs/frozen-distilled-baseline-20261204.md)，保留原始0.6B和仅Max蒸馏对照；同一测试1,294条的MAP由0.691513提升至0.732448，Top1由66.461%提升至72.604%。四款B生成器替换和GHRB三个外部基线已完成；Agentless全量推理已结束但独立审计中止，尚未验收；GenLoc按seed42、43两次汇总计划收尾，LocAgent全量仍在进行。最新结果、评价口径及待补实验统一见[实验总览](docs/experiment-overview.md)，下方日期记录保留各自历史范围。
 
 ## A+B+C 主线
 
@@ -55,8 +55,10 @@ BM25 作为传统词面对照；BM25＋AST 的 RRF 融合、B40＋A 补足候选
 ```bash
 source .venv/bin/activate
 python -m pip check
-python -B -m unittest discover -s tests -v
+PYTHONPATH=src python -B -m unittest discover -s tests -p 'test_frozen_distilled_baseline.py' -v
 ```
+
+上方测试命令检查冻结C的输入、排名和完整性。完整测试按[材料清单中的独立进程方式](docs/paper-materials.md#提交前检查)运行，避免不同外部方法的依赖相互影响。
 
 新环境的依赖入口为 [requirements.txt](requirements.txt)。数据、模型、源码快照、运行结果与缓存不随 Git 分发；语义检索需要本地模型及对应检索服务，历史实验重放还需要指定的原始结果。
 
@@ -77,6 +79,7 @@ python -B -m unittest discover -s tests -v
 | 数据集与标签口径 | [SWE 与 GHRB 数据口径](docs/datasets.md)、[Bench4BL](docs/bench4bl.md)、[LCA](docs/lca.md) |
 | 当前方法与机制 | [A+B+C](docs/main-method.md)、[联合证据＋初排先验](docs/c-evidence-prior500.md)、[机制分析](docs/c-evidence-prior500-mechanism.md) |
 | 消融与外部对照 | [模块消融](docs/module-ablation-500.md)、[固定 RRF 消融](docs/module-ablation-rrf500.md)、[外部基线](docs/external-baselines.md) |
+| 论文材料与提交范围 | [材料清单：正文证据、复现入口与本地资产](docs/paper-materials.md) |
 | 论文组织与研究边界 | [论文大纲](docs/paper-outline.md)、[最新跨数据集结论](docs/multidata-coefficient-results-20261125.md) |
 | 实验结论与历史取舍 | [文档索引](docs/README.md)、[实验总览](docs/experiment-overview.md) |
 

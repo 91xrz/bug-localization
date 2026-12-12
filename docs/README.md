@@ -1,6 +1,6 @@
 # 文档索引
 
-项目主线为 **A 原报告语义检索＋B 功能推测语义检索＋C 代码证据重排**。整理日期：2026-12-09。先读[实验总览](experiment-overview.md)了解近期结果、当前冻结方案与待补范围，再读[方法变体定义](method-variants.md)、[方法流程](main-method.md)和下方专题报告；返回[项目首页](../README.md)。
+项目主线为 **A 原报告语义检索＋B 功能推测语义检索＋C 代码证据重排**。整理日期：2026-12-12。先读[实验总览](experiment-overview.md)了解近期结果、当前冻结方案与待补范围，再读[方法变体定义](method-variants.md)、[方法流程](main-method.md)和下方专题报告；返回[项目首页](../README.md)。
 
 历史记录保留各自实验日期、候选协议、实验键与指标。本文采用“B40＋A补足候选池／RRF初排”“结构分数初排”“逐块Max重排”“Max＋联合证据＋初排先验重排”等技术名称，后者还须注明原始logit或有界融合、重排范围及模型尺寸。`FULL`、`C3`等历史键按对应实验解释。文档中的 `results/` 等链接指向本地资产，需要另行准备。
 
@@ -8,11 +8,12 @@
 
 | 要了解的内容 | 入口 |
 | --- | --- |
+| 论文写作与实验材料归档 | [论文材料清单：正文证据、复现文件与本地资产](paper-materials.md) |
 | 已完成实验、关键结果与取舍 | [实验总览：按研究路线归纳](experiment-overview.md) |
 | 后续蒸馏／C重排实验默认起点与两个对照 | [完整蒸馏0.6B冻结包、输入合同和预测归档（12/4）](frozen-distilled-baseline-20261204.md) |
 | 12月3—4日完成的两阶段分差蒸馏 | [Max分差蒸馏](max-margin-distillation-20261203.md)、[固定Max后的联合分差蒸馏](joint-margin-distillation-20261204.md)；测试1,294条完整蒸馏MAP 0.732448、Top1 72.604% |
 | 12月6—7日完成的四款B生成器替换 | [Mistral／Qwen Coder](b-generator-swap-20261204.md)、[Gemma／Qwen通用版](b-generator-additional-20261205.md)；均完成全量流程，按测试共同成功样本比较 |
-| 外部基线当前状态 | [GHRB三个方法已完成134条](ghrb-external-20261203.md)；[Bench4BL仅冒烟](bench4bl-external-20261203.md)；[Agentless GPU冒烟6/6及核验通过，SWE全量运行中](agentless-full-swe-20261205.md) |
+| 外部基线当前状态 | [GHRB三个方法已完成134条](ghrb-external-20261203.md)；[Bench4BL仅冒烟](bench4bl-external-20261203.md)；[Agentless全量推理完成、独立审计中止，待验收](agentless-full-swe-20261205.md) |
 | LocAgent 作者7B本地适配 | [SWE全量2294条已启动（12/11）](locagent-full-swe-20261211.md)；[7B-CL Q4／32k冒烟：2例4轨迹完成](locagent-7b-smoke.md) |
 | 各方法的技术定义与版本边界 | [方法变体定义](method-variants.md)、[A+B+C 方法流程](main-method.md)、[结构初排 ab_structure_v1 注册](current-baseline.md) |
 | 12月1日结束的训练探索 | [4B训练信号](distillation-4b-signal-20261201.md)、[单文件教师缩小版对照](pointwise-teacher-pilot-20261201.md) |
@@ -119,8 +120,8 @@
 - [IGSIL 文件级全量评测（2026-11-18）](igsil-full-swe.md)
 - [BLAgent 复现与对比](blagent-baseline.md)
 - [GenLoc 本地模型小批实现](genloc-pilot.md)
-- [GenLoc SWE全量三次实验：2,294条×3种子（12/9启动）](genloc-full-swe-20261209.md)
-- [Agentless完整文件级定位：GPU冒烟及核验通过，SWE全量运行中](agentless-full-swe-20261205.md)
+- [GenLoc SWE全量：seed42已审计，seed43收尾后结束，seed44取消](genloc-full-swe-20261209.md)
+- [Agentless完整文件级定位：GPU全量推理完成，独立审计待通过](agentless-full-swe-20261205.md)
 
 ## 历史结论与文档维护
 

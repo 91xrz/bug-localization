@@ -70,6 +70,8 @@ references/           原始参考代码及来源说明
 - [requirements.txt](../requirements.txt)：完整环境直接依赖，引用 `configs/environment/requirements-base.txt`。
 - `configs/environment/requirements.lock.txt`：原 Windows 环境记录，不是当前服务器的完整锁文件。
 - [current.json](../configs/baselines/current.json)：只登记 A+B 初排，不能据此将主线描述为只有 A+B。
+- [current_reranking.json](../configs/baselines/current_reranking.json)：登记完整蒸馏0.6B的C阶段冻结包及原始／仅Max对照；使用说明见[冻结版本](frozen-distilled-baseline-20261204.md)。
+- [论文材料清单](paper-materials.md)：按论文用途关联结果报告、冻结配置、实现、审计与测试，并标明需要单独备份的本地资产。
 - [ab_structure_newc500.json](../configs/experiments/ab_structure_newc500.json)：完整 500 条 A+B+C 组合的来源与 C 参数。
 - `configs/experiments/selections/`：固定样本身份与顺序，用于配对评价。
 - [方法定义](main-method.md)：当前流程与各实现版本的成绩边界。
@@ -88,6 +90,6 @@ references/           原始参考代码及来源说明
 | `.venv/`、`.runtime/` | 本机环境、推理服务和 ES 运行文件 |
 | `.local/docs-archive/` | 按整理时间保存旧文档、原路径清单和清理前恢复包 |
 
-这些目录由 `.gitignore` 排除，需单独准备和备份。文档指向它们的链接仅在资产齐备的本地环境可用。`references/` 内被 Git 跟踪的参考代码和 `docs/figures/` 文档图表随仓库保留。
+这些目录由 `.gitignore` 排除，需单独准备和备份。`tests/` 中的测试源码和夹具随仓库保留，只有测试缓存被忽略。文档指向它们的链接仅在资产齐备的本地环境可用。`references/` 内被 Git 跟踪的参考代码和 `docs/figures/` 文档图表随仓库保留。
 
 新增实验的运行日志和自动报告优先写入 `results/`；对读者有用的结论及冻结协议更新现有专题页。只有独立的方法、复现协议或重要结果需要新增公开文档，避免为每次试验再建日期汇总。旧草稿不再移入随仓库发布的归档目录。

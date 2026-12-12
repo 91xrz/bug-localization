@@ -1,0 +1,12 @@
+{
+  "id": "full_distilled_0p6b_20261204_v1",
+  "definition": "configs/baselines/full_distilled_0p6b_20261204_v1.json",
+  "definition_sha256": "4b82c8accae9bc02f0030d82693d31042caeb0e28721266203d0efcb20d471b8",
+  "default_variant": "full_distilled",
+  "required_controls": [
+    "original_0p6b",
+    "max_only"
+  ],
+  "entrypoint": "scripts/experiments/run_current_reranking.py",
+  "scope": "Prepared-AB-candidate C reranking and subsequent distillation experiments; initial-ranking registry remains separate."
+}

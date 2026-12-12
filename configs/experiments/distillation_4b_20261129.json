@@ -1,0 +1,33 @@
+{
+  "source_dataset": "results/astra_reranking/20261128_teacher500_v1/distillation_dataset",
+  "teacher_run": "results/astra_reranking/20261128_teacher500_v1",
+  "reference_06b": "results/head_distillation/20261128_astra_v1",
+  "reference_original": "results/head_distillation/20261128_v1",
+  "output": "results/head_distillation/20261129_4b_v1",
+  "model_path": "models/Qwen3-Reranker-4B",
+  "input_tokens": 4096,
+  "microbatch_tokens": 4096,
+  "preflight_profile": "batch4096",
+  "inference_microbatch_tokens": 4096,
+  "gradient_checkpointing": true,
+  "gradient_method": "replay_checkpointed_report",
+  "rank": 8,
+  "alpha": 16,
+  "learning_rate": 0.00002,
+  "epochs": 2,
+  "accumulate_reports": 4,
+  "seed": 20261128,
+  "teacher_weight": 0.5,
+  "protection_weight": 0.25,
+  "fusion_weights": [0.0, 0.25, 0.5, 0.75, 1.0],
+  "trials": [
+    {"name": "supervised_4b", "arm": "supervised", "gpu": 0},
+    {"name": "astra_guarded_4b", "arm": "distill_guarded", "gpu": 1}
+  ],
+  "data_policy": "Same500 teacher reports,333 train/167 development;312 eligible training groups; identical report, candidate/code, gold and teacher ranks. Retain failures and recall misses in evaluation.",
+  "training_policy": "Fresh4B base per arm; matched seeds,report order,Q/V LoRA rank,learning rate,epochs and effective report batch to the0.6B studies. Activation checkpointing and smaller microbatches control memory without truncating additional text.",
+  "selection_policy": "Development only: require MAP and Top1 each at least newABC when possible, maximize their mean, then MAP, smaller student weight and earlier epoch. Report untrained4B, supervised4B and Astra-distilled4B separately.",
+  "evaluation_policy": "Freeze model/checkpoint/fusion choices before historical77 transfer evaluation. These3 projects are disjoint from training/development but have already been observed; not a new blind test. Also report76 unique-body sensitivity.",
+  "statistics": "Co-primary selected distilled4B versus newABC, Astra0.6B, supervised4B and untrained4B for MAP and Top1;5000 paired within-project bootstrap/randomization, Holm across8 tests; exact3-project sign sensitivity.",
+  "scope": "Head reranking only; preserve existingABC Top10 membership/tail and score fusion. No new paid teacher calls. Inference timing excludes model load and cached upstreamABC."
+}

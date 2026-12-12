@@ -1,0 +1,49 @@
+{
+  "selection": "configs/experiments/selections/crossproject_500_seed20261111.json",
+  "prepared_run": "results/ab_structure_c/20261123_fixed500",
+  "reference_run": "results/ab_structure_newc/20261123_fixed500",
+  "output": "results/reranker_capacity/20261202_fixed500",
+  "reranker_config": "configs/retrieval/reranker.json",
+  "arms": {
+    "0.6B": {
+      "model_path": "models/Qwen3-Reranker-0.6B",
+      "chunk_batch_size": 16,
+      "joint_batch_size": 8
+    },
+    "4B": {
+      "model_path": "models/Qwen3-Reranker-4B",
+      "chunk_batch_size": 8,
+      "joint_batch_size": 4
+    },
+    "8B": {
+      "model_path": "models/Qwen3-Reranker-8B",
+      "chunk_batch_size": 4,
+      "joint_batch_size": 2
+    }
+  },
+  "chunk_max_tokens": 1536,
+  "joint_max_tokens": 4096,
+  "packet_weight": 0.25,
+  "prior_weight": 4.0,
+  "head": 10,
+  "primary": "ABC",
+  "primary_contrasts": [
+    [
+      "8B",
+      "0.6B"
+    ],
+    [
+      "4B",
+      "0.6B"
+    ],
+    [
+      "8B",
+      "4B"
+    ]
+  ],
+  "protocol": "Frozen new AB50, original query and selected source chunks. Each model freshly scores every selected chunk and the10 file packets in its own freshly computed Max Top10. Each model determines its own Max Top10, then reorders only its own Top10 by 0.75z+0.25u+4p; preserve remaining Max tail. No retuning, training, generation, added head-stage or quantization.",
+  "failure_policy": "Retain all500 reports and upstream failure as zero. Integrity/infrastructure failures stop; resume only validated immutable per-report checkpoints.",
+  "statistics": "Co-primary MAP@10 and Top1: Holm across3 arm contrasts times2 outcomes (6 tests). 5000 within-project paired report bootstrap/randomization plus project-cluster bootstrap and exact project-sign sensitivity. MRR,Top5,Top10,Recall10 andHit50 are secondary descriptive outcomes. Historical500 already observed, not a new blind test.",
+  "timing_scope": "Fresh C scoring only, synchronized CUDA, excludes model loading, input preparation, A/B and evaluation. Model-specific batches recorded; same inputs and BF16 SDPA. Report component times and peak allocated/reserved GPU memory.",
+  "joint_policy": "Score only each model's own Max Top10 packets; unused tail joint scores omitted. All50 packets are preserved and checksum-validated. This exactly computes the frozen head10 formula."
+}
