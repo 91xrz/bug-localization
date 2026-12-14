@@ -14,7 +14,7 @@ R = PROJECT / 'results'
 def read(path):
     return json.loads(path.read_text(encoding='utf-8'))
 
-def compare(run, output):
+def compare(run, output, baseline_path=None):
     run, output = Path(run), Path(output)
     selection = read(PROJECT / 'configs/experiments/selections/crossproject_500_seed20261111.json')
     actual = read(run / 'selection.json')
@@ -23,11 +23,11 @@ def compare(run, output):
     records = read(run / 'samples.json')
     if len(records) != 500:
         raise ValueError('IGSIL run is not complete')
-    baseline = read(R / 'external_comparison/20261116_blaze_rrl_500/comparison.json')
+    baseline = read(Path(baseline_path) if baseline_path else
+                    R / 'external_comparison/rrl_project500/comparison.json')
     if baseline['selection_sha256'] != selection['selection_sha256']:
         raise ValueError('Comparison baseline selection differs')
     controls = {
-        'BLAZE RRF': read(R / 'blaze-repair-20261116/merged500/blaze_rrf/samples.json'),
         'C3': read(R / 'chunk_ablation_reranking/20261112_C2_C3_500/C3/samples.json'),
         'RRL': read(R / 'rrl/crossproject500-cpu-retry-20261116/samples.json') +
                read(R / 'rrl/crossproject500-gpu1-remaining-20261116/samples.json')}
@@ -81,5 +81,6 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--run', required=True, type=Path)
     p.add_argument('--output', required=True, type=Path)
+    p.add_argument('--baseline', type=Path, help='RRL/project comparison.json from compare_external_baselines500.py')
     a = p.parse_args()
-    compare(a.run, a.output)
+    compare(a.run, a.output, a.baseline)

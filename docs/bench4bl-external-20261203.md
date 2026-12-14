@@ -4,7 +4,7 @@
 
 **冒烟结果：2026-12-03已完成。** RRL、IGSIL／CoSIL、BLAgent各3／3成功，均无失败或待处理；三种方法的共同输入、完整标签、候选源码、逐条排名及@5／@10指标独立核验通过。BLAgent另通过模型调用、工具使用与EAR排列审计。测试服务已退出，未启动或排队全量；本项目C阶段容量／蒸馏实验也未启动。结果见[九次运行的共同核验](../results/bench4bl_external/20261203_v1/smoke_audit_rrl_igsil_blagent.json)。这仅证明小批流程可执行，不构成完整数据集性能结论。
 
-2026-12-03按用户决定，先在Bench4BL上验证已有正式论文复现版，**本项目A+B+C的0.6B／4B／8B容量实验暂缓，待C阶段蒸馏及评分方案确定后再运行**。本轮不运行BLAZE，也不追加本项目的生成式多文件／头部重排；GenLoc仍只有6条先导验证，不自动扩为正式复现。
+2026-12-03按用户决定，先在Bench4BL上验证已有正式论文复现版，**本项目A+B+C的0.6B／4B／8B容量实验暂缓，待C阶段蒸馏及评分方案确定后再运行**。本轮不运行BLAZE，也不追加本项目的生成式多文件／头部重排；GenLoc的SWE全量双种子现已完成，状态见[全量结果](genloc-full-swe-20261209.md)。
 
 ## 方法及固定设置
 
@@ -16,7 +16,7 @@
 
 这些是**历史模型替换版加明确Java适配**，不是原论文模型配置／原论文成绩的原样复现。IGSIL与BLAgent的历史入口和作者源码不覆盖，新建独立适配层。BLAgent内置EAR属于这篇论文的完整定位流程，区别于暂缓的本项目C阶段及其生成式扩展。
 
-详见[RRL协议](rrl-full-bench4bl-20261203.md)、[IGSIL协议](igsil-full-bench4bl-20261203.md)、[BLAgent Java冒烟协议](blagent-bench4bl-smoke-20261203.md)。BLAgent使用[独立配置](../configs/experiments/blagent_bench4bl_full_20261203.json)和[独立入口](../scripts/experiments/run_blagent_bench4bl.py)。
+详见[RRL协议](bench4bl-external-20261203.md)、[IGSIL协议](bench4bl-external-20261203.md)、[BLAgent Java冒烟协议](bench4bl-external-20261203.md)。BLAgent使用[独立配置](../configs/experiments/blagent_bench4bl_full_20261203.json)和[独立入口](../scripts/experiments/run_blagent_bench4bl.py)。
 
 ## 共同数据协议
 

@@ -1,0 +1,29 @@
+{
+  "base_config": "configs/retrieval/ghrb/bm25.json",
+  "selection_manifest": "results/ghrb_external/20261203_v1/selection.json",
+  "smoke_selection_manifest": "results/ghrb_external/20261203_v1/smoke_selection.json",
+  "author_checkout": ".runtime/external-baselines/agentless-code",
+  "generation_model": "models/Agentless-Qwen3-8B-Q4_K_M/Qwen3-8B-Q4_K_M.gguf",
+  "inference_endpoint": "http://127.0.0.1:8105",
+  "server_manifest": "results/agentless/setup_ghrb_20261214/server_manifest.json",
+  "max_context_tokens": 32768,
+  "request_timeout": 1800,
+  "seed": 42,
+  "embedding": {
+    "model_path": "models/Qwen3-Embedding-0.6B",
+    "device": "cuda:1",
+    "dtype": "bfloat16",
+    "max_tokens": 8192,
+    "embedding_batch_size": 2,
+    "query_instruction": "Given a bug report, retrieve source code that contains the bug and needs to be modified to fix it.",
+    "cache_dir": "cache/agentless_embeddings"
+  },
+  "chunk_tokens": 512,
+  "chunk_overlap": 0,
+  "retrieval_chunk_limit": 100,
+  "combine_top_n": 3,
+  "source_policy": "GHRB unpatched buggy Java source; common Java pool includes tests and non-method files",
+  "output_policy": "author two top3 routes, count merge with stable ties, at most six unique files, no padding",
+  "failure_policy": "model/context failures scored zero over full denominator; infrastructure errors stop with pending reports",
+  "purpose": "GHRB 134-report Java adaptation of Agentless using local Qwen3-8B Q4_K_M and Qwen3-Embedding-0.6B"
+}

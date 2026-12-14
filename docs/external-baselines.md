@@ -1,10 +1,12 @@
 # 外部论文对比基线
 
-2026 年 11 月 15 日筛选了 9 篇论文，记录其公开材料、数据集、适配成本和推荐顺序。2026 年 12 月 12 日核对的八种方法成绩见[本地 SWE 实测](#5-本地-swe-实测)。
+<!-- agentless-acceptance-20261214 -->
 
-**11 月 15 日已接入 BLAZE、RRL 和 IGSIL。** 三篇适配版已在相同固定 500 条清单上完成运行，BLAZE 三路线各成功 500 条，RRL 成功 455 条、IGSIL 文件级成功 498 条；与项目方法的结果分别见 [BLAZE/RRL 对比](external-comparison-500.md)与 [IGSIL 对比](igsil-baseline.md)。本页的“复现难度”是材料审查后的判断，不代表已复现论文分数。
+2026 年 11 月 15 日筛选了 9 篇论文，记录其公开材料、数据集、适配成本和推荐顺序。2026 年 12 月 14 日补充 Agentless 验收并移除已退役基线对比，保留方法的成绩见[本地 SWE 实测](#5-本地-swe-实测)。
 
-BLAZE 的公开权重是编码器，训练程序另有两套残差适配器，发布权重中没有这些参数。因此当前实验命名为 **BLAZE released encoder / author-demo adaptation**，沿用作者公开演示的推理方式；不能称训练全流程或原论文数字的完整复现。RRL 最小测试使用本地 Qwen2.5-Coder-7B Q4_K_M 与 llama.cpp，已完成作者代理流程；与论文 30B/32B、Ollama 配置的差异见 [RRL 接入记录](rrl-baseline.md)。
+**RRL 和 IGSIL 已完成固定 500 条评测。** 两种适配版使用相同清单，RRL 成功 455 条、IGSIL 文件级成功 498 条；与项目方法的结果分别见 [RRL 对比](external-comparison-500.md)与 [IGSIL 对比](igsil-baseline.md)。本页的“复现难度”是材料审查后的判断，不代表已复现论文分数。
+
+BLAZE 保留为相关工作与数据来源；其专用实现、配置、测试和本地对比已移除，历史记录见[归档说明](blaze-archive.md)。RRL 最小测试使用本地 Qwen2.5-Coder-7B Q4_K_M 与 llama.cpp，已完成作者代理流程；与论文 30B/32B、Ollama 配置的差异见[本页RRL协议](#22-rrl)。
 
 ## 1 筛选标准与推荐顺序
 
@@ -12,27 +14,27 @@ BLAZE 的公开权重是编码器，训练程序另有两套残差适配器，�
 
 | 优先级 | 论文 | 公开材料与当前结论 | 主要适用范围 | 复现难度 |
 | --- | --- | --- | --- | --- |
-| 实测第一项 | BLAZE，TSE 2025 | 源码和发布编码器可用；Zenodo 包 CC BY 4.0、HF 模型 MIT；训练适配器未随权重发布 | SWE 格式化版、BeetleBox；Ye 需核对版本与划分 | 中：先完成发布编码器适配；已固定模型并验证新旧依赖下编码一致 |
-| 实测第二项 | RRL，BoatSE 2026 | Apache-2.0 源码；使用可本地部署的 Qwen 模型与 Ollama；本机已跑通 7B 适配版单条测试 | SWE-bench Lite、LCA，与报告改写设计直接相关 | 中高：30B/32B 模型和多轮代理带来显存、时延与过程复现成本 |
+| 相关工作／数据来源 | BLAZE，TSE 2025 | 保留论文、数据来源和共享分块算法出处；本地专用实现已退役 | SWE 格式化版、BeetleBox；Ye 需核对版本与划分 | 不再列入实测或补全计划 |
+| 已接入 | RRL，BoatSE 2026 | Apache-2.0 源码；使用可本地部署的 Qwen 模型与 Ollama；本机已跑通 7B 适配版单条测试 | SWE-bench Lite、LCA，与报告改写设计直接相关 | 中高：30B/32B 模型和多轮代理带来显存、时延与过程复现成本 |
 | SWE 相关工作 | BLAgent，2026，TOSEM 已接收 | 作者源码与本地模型配置公开；未确认仓库 LICENSE | SWE-bench Lite，双路检索与代理重排 | 高：完整代理流程和大模型成本；许可需补核 |
 | SWE 相关工作 | LocAgent，ACL 2025 | Apache-2.0 源码，专用模型权重公开；训练材料完整性及 32B 权重许可待核 | SWE-bench Lite、LocBench | 中高：需建代码图、运行代理、对齐文件级输出 |
 | Bench4BL 相关工作 | BRaIn，ICPC 2025 | 源码、步骤和本地模型方案公开；未确认许可证 | Bench4BL 的作者筛选子集 | 中：Java 数据接近，但反馈、提示词选择与时间划分需复核 |
 | Java 经典参考 | BLUiR，ASE 2013 | Bench4BL 提供修改后的源码和可执行文件；明确源码许可未确认 | Java Bench4BL | 中：Eclipse JDT、Indri 5.6 和旧 Java 环境；Python 需额外适配 |
 | SWE 相关工作 | Agentless，FSE 2025 | MIT 源码及运行产物公开；官方 GPT/Claude 配置不能算全开放模型方案 | SWE-bench Lite、Verified 的定位阶段 | 中高：需抽取定位阶段并明确模型替换的实验身份 |
-| 实测第三项 | IGSIL / CoSIL，ASE 2025 | 作者源码公开；许可证待核；本地 7B 文件级适配在 500 条上成功 498 条 | SWE-bench Lite、Verified，报告文件及函数级指标 | 中高：文件级 Top-5 适配已完成，函数级阶段未运行 |
+| 已接入 | IGSIL / CoSIL，ASE 2025 | 作者源码公开；许可证待核；本地 7B 文件级适配在 500 条上成功 498 条 | SWE-bench Lite、Verified，报告文件及函数级指标 | 中高：文件级 Top-5 适配已完成，函数级阶段未运行 |
 | LCA 相关工作 | Retrieval-Oriented Code Representations，2026 预印本 | Apache-2.0 源码；发布材料尚未下载试跑 | LCA、SWE-bench Verified | 中高：代码摘要生成、索引和检索/融合重排的完整成本待实测 |
 
 其余论文优先按数据集对齐：SWE 侧引用 BLAgent、LocAgent、Agentless、CoSIL；LCA 侧补充 Retrieval-Oriented Code Representations；Bench4BL/Java 侧补充 BRaIn、BLUiR。这里不把“未开源”“源码可见但许可未核实”“原配置使用闭源模型”混为一谈。参考论文的原始分数单列，只有样本、源码版本和指标均对齐后，才能进入同一实测表。
 
 ## 2 论文与公开材料
 
-### 2.1 BLAZE
+### 2.1 BLAZE（相关工作与数据来源）
 
 - **论文：** *Cross-Language and Cross-Project Bug Localization via Dynamic Chunking and Hard Example Learning*，IEEE Transactions on Software Engineering，2025。[DOI](https://doi.org/10.1109/TSE.2025.3579574)。
 - **作者材料：** [Zenodo 发布包](https://zenodo.org/records/15122980)包含源码、数据、训练和推理程序及约 440 MB 的权重；发布包标 CC BY 4.0。[Hugging Face 模型](https://huggingface.co/bug-localization/BLAZE)标 MIT。两处许可分别按对应资产记录，不推断为全部第三方依赖的许可。
 - **论文数据：** BeetleBox、SWE-bench 和 Ye 数据。当前本机使用 [BLAZE 格式化 SWE-bench](https://huggingface.co/datasets/Partha117/swe_bench_formatted)；BeetleBox 已执行本地完全重复记录去重；Ye 的版本、筛选和提交映射仍有未解决差异，见 [数据说明](datasets.md)。
-- **可比性：** 同为报告到文件排名的语义检索，适合检验当前双路语义召回和证据重排相对外部检索系统的效果。作者实现实际使用 CodeSage-small 相关模型与旧依赖，不能用 Qwen 替换编码器后仍称完整 BLAZE。
-- **难度与接入：** 中。需要核对动态分块、作者模型、训练或推理权重、块到文件聚合及数据过滤。已有 `references/blaze/` 只保存用户提供的分块/转换参考代码；当前项目的动态块适配不能代替完整 BLAZE。第一项接入的具体状态见 [BLAZE 基线接入](blaze-baseline.md)。
+- **研究背景：** 报告到文件的语义检索与动态分块。公开编码器缺少训练程序中的残差适配器，不能将本地编码器适配等同于论文完整流程。
+- **保留范围：** `references/blaze/processor.py` 仍用于共享动态分块的边界回归测试，并保留作者与许可说明。专用模型、检索、实验和转换脚本已移除；本地历史结果仅作[归档追溯](blaze-archive.md)，不进入正文或附录的效果表。
 
 ### 2.2 RRL
 
@@ -41,7 +43,7 @@ BLAZE 的公开权重是编码器，训练程序另有两套残差适配器，�
 - **论文数据：** SWE-bench Lite、LCA 150 条。Lite 与本地 SWE 格式化版 2,294 条并非同一评价清单；LCA 需按语言、行 ID、issue 与提交核对。当前本机 LCA 为 Java、Python、Kotlin 各 50 条测试报告，见 [LCA 数据说明](lca.md)。
 - **可比性：** 报告改写、检索再定位，与本项目功能假设生成和后续重排形成近期方法对照；检索表示与代理检查方式和当前双路 dense 检索不同。
 - **难度：** 中高。除数据适配外，还要固定大模型、提示词、迭代停止条件和调用预算。用更小模型运行应单列为模型替换变体，不能直接当作原论文设置。
-- **可执行材料与下一步：** 已核查作者 [README](https://github.com/gencau/boatse-query-reformulation/blob/50903acf3d6124514ff4f4c179cfd67a3e8ea414/README.md) 和 Apache-2.0 LICENSE，冻结源码版本 `50903acf3d6124514ff4f4c179cfd67a3e8ea414`。作者测试环境为 Python 3.11、Ollama 0.11.10，BM25 部分依赖 Pyserini；仓库提供 CSV 数据、模型配置、运行日志和指标脚本。查询抽取后 BM25 的入口为 `extract_lca.py` / `extract_swe.py` 与 `run_bm25_extracted*.py`，代理入口为 `agent_workflow_defined_set.py`。先按本地 LCA 的实例和 base SHA 校对作者 CSV，再恢复完整对应流程；不能只跑其中一个普通 BM25 就称 RRL 完整系统。现已在当前 SWE 格式化版 Requests #1142 跑通 7B 适配版：12 次模型调用、6 个实际查看文件、1 次格式纠正，自检后正确文件排名第 2；详见 [RRL 接入记录](rrl-baseline.md)。这不代表作者 30B/32B 配置或完整基准的复现。
+- **可执行材料与下一步：** 已核查作者 [README](https://github.com/gencau/boatse-query-reformulation/blob/50903acf3d6124514ff4f4c179cfd67a3e8ea414/README.md) 和 Apache-2.0 LICENSE，冻结源码版本 `50903acf3d6124514ff4f4c179cfd67a3e8ea414`。作者测试环境为 Python 3.11、Ollama 0.11.10，BM25 部分依赖 Pyserini；仓库提供 CSV 数据、模型配置、运行日志和指标脚本。查询抽取后 BM25 的入口为 `extract_lca.py` / `extract_swe.py` 与 `run_bm25_extracted*.py`，代理入口为 `agent_workflow_defined_set.py`。先按本地 LCA 的实例和 base SHA 校对作者 CSV，再恢复完整对应流程；不能只跑其中一个普通 BM25 就称 RRL 完整系统。现已在当前 SWE 格式化版 Requests #1142 跑通 7B 适配版：12 次模型调用、6 个实际查看文件、1 次格式纠正，自检后正确文件排名第 2；详见[本页RRL协议](#22-rrl)。这不代表作者 30B/32B 配置或完整基准的复现。
 
 ### 2.3 BLAgent
 
@@ -53,9 +55,9 @@ BLAZE 的公开权重是编码器，训练程序另有两套残差适配器，�
 
 ### 2.4 LocAgent
 
-**2026-12-11：SWE全量2,294条已启动。** 使用同一作者7B-CL Q4/32k协议，GPU1全层推理，每例两条轨迹，新增断点恢复及逐例独立审计。完整跑分尚未结束，实时状态见[全量运行记录](locagent-full-swe-20261211.md)。
+**截至2026年12月14日，LocAgent SWE全量仍在运行。** 共2,294条，每例两条轨迹；最新进度见[全量运行记录](locagent-full-swe-20261211.md)，完成并审计前不列入效果表。
 
-**2026-12-09：作者7B-CL本地适配冒烟已完成。** Q4_K_M、32k上下文，2条Requests实例的4条独立轨迹均完成，20次工具调用无错误；文件Top1命中1/2。该小样本用于功能验证，非论文成绩复现，详见[适配与结果记录](locagent-7b-smoke.md)。
+作者7B-CL本地Q4适配的两例冒烟已通过；细节与当前全量进度合并记录在[LocAgent运行记录](locagent-full-swe-20261211.md)。
 
 - **论文：** *LocAgent: Graph-Guided LLM Agents for Code Localization*，ACL 2025。[正式论文](https://aclanthology.org/2025.acl-long.426/)。
 - **作者源码与权重：** [gersteinlab/LocAgent](https://github.com/gersteinlab/LocAgent)，Apache-2.0；[Qwen2.5-Coder-7B-CL](https://huggingface.co/czlll/Qwen2.5-Coder-7B-CL)、[Qwen2.5-Coder-32B-CL](https://huggingface.co/czlll/Qwen2.5-Coder-32B-CL)权重公开。7B 模型卡标 MIT；32B 模型卡的明确许可及完整训练材料尚待核实，不能由代码许可代推模型许可。
@@ -65,7 +67,7 @@ BLAZE 的公开权重是编码器，训练程序另有两套残差适配器，�
 
 ### 2.5 Agentless
 
-**2026-12-09：GPU冒烟6/6及独立核验通过，SWE全量2,294条运行中。** 完整文件级定位使用Qwen3-8B Q4_K_M在GPU0全层推理，Qwen3-Embedding-0.6B在GPU1运行；另核验普通CUDA注意力及F16 KV，避免CPU算子回退。历史CPU预测与暂停记录保留，不混入本轮成绩。适配协议和最新状态见[专题记录](agentless-full-swe-20261205.md)。
+**2026年12月14日全量独立验收通过。** 本地SWE共2,294条，2,160成功、134失败。完整文件级定位使用Qwen3-8B Q4_K_M在GPU0全层推理，Qwen3-Embedding-0.6B在GPU1运行，普通CUDA注意力和F16 KV已核验。共享模块的GenLoc类更新引起整文件哈希漂移，Agentless使用的函数、导入语句及其余模块级代码AST一致。11份运行实现快照和全部逐例结果均已核验，新增推理调用为0。134条失败包含130条输出达到上限和4条嵌入查询超长，均计入完整分母。适配协议与恢复证据见[专题记录](agentless-full-swe-20261205.md)和[验收汇总](../results/agentless/20261209_gpu_v2/acceptance_20261214/acceptance.json)。
 
 - **论文：** *Agentless: Demystifying LLM-based Software Engineering Agents*，FSE 2025。[DOI](https://doi.org/10.1145/3715754)。
 - **作者源码与产物：** [OpenAutoCoder/Agentless](https://github.com/OpenAutoCoder/Agentless)，MIT；作者发布 SWE-bench Lite / Verified 的完整运行产物。官方 GPT/Claude 配置依赖闭源模型，代码开放不等于原实验全开放。
@@ -90,7 +92,7 @@ BLAZE 的公开权重是编码器，训练程序另有两套残差适配器，�
 | IGSIL / CoSIL | [ASE 2025 会议页面](https://conf.researchr.org/details/ase-2025/ase-2025-papers/110/Issue-Localization-via-LLM-Driven-Iterative-Code-Graph-Searching)、[新版作者仓库](https://github.com/ZhonghaoJiang/CoSIL)、[v3 预印本](https://arxiv.org/html/2503.22424v3) | SWE Lite/Verified 与本地 SWE 任务接近；论文也报告 7B，已有本地同系列权重。源码许可、实际运行和论文对应代码 commit 仍待核查。 |
 | KEPT | [FSE 2025 会议页面](https://conf.researchr.org/details/fse-2025/fse-2025-research-papers/27/A-Knowledge-Enhanced-Large-Language-Model-for-Bug-Localization)、[公开材料仓库](https://github.com/keptmodel/KEPT) | 论文使用项目文档与历史代码构建知识图谱，七个项目、6,000 多条报告；仓库 README 指向 Google Drive 的模型与数据包，许可及下载可用性未核实。迁移到 SWE 当前快照需重建时间安全的项目知识图谱、核验训练和评价划分，工程量高。仓库 README 标题与最终论文标题不同，需进一步核验版本对应。 |
 | OrcaLoca | [ICML 2025 正式论文](https://proceedings.mlr.press/v267/yu25x.html)、[作者仓库，MIT](https://github.com/fishmingyu/OrcaLoca) | 使用 SWE-bench Lite、Python 代码图及 LLM 代理；论文主要实验使用 Claude 3.5 Sonnet，仓库说明 Docker 和模型 API。改用本地开放模型须说明替换，与原论文条件不同；文件级输出与统一 @10 排名需核验。 |
-| LocAgent | [ACL 2025 正式论文](https://aclanthology.org/2025.acl-long.426/)、[作者仓库，Apache-2.0](https://github.com/gersteinlab/LocAgent)、[作者 7B 权重](https://huggingface.co/czlll/Qwen2.5-Coder-7B-CL) | 作者7B权重已下载核验，原代码图和代理工具已实际跑通；本地Q4/32k的两例四轨迹功能冒烟完成、文件Top1命中1/2。尚未进行完整274条评测，量化和上下文差异见[记录](locagent-7b-smoke.md)。 |
+| LocAgent | [ACL 2025 正式论文](https://aclanthology.org/2025.acl-long.426/)、[作者仓库，Apache-2.0](https://github.com/gersteinlab/LocAgent)、[作者 7B 权重](https://huggingface.co/czlll/Qwen2.5-Coder-7B-CL) | 作者7B权重已下载核验，原代码图和代理工具已实际跑通；本地Q4/32k的两例四轨迹功能冒烟完成、文件Top1命中1/2。尚未进行完整274条评测，量化和上下文差异见[记录](locagent-full-swe-20261211.md)。 |
 
 以上排序针对本项目的 SWE Python 文件级任务及本机资源，不是实测速度或准确率排序。新方法应在固定同一份报告、修复前 SHA、候选文件与允许的报告字段后，输出可检查的文件排名；无法提供完整前十排名时不得把未排序集合伪装成 MAP@10。500 条此前参与方法开发，不能称为独立盲测。
 
@@ -146,34 +148,38 @@ BLAZE 的公开权重是编码器，训练程序另有两套残差适配器，�
 
 ### 全量 2,294 条
 
-HyRER 使用冻结的 A+B 结构初排和 0.6B 重排器。`w/o Distillation` 使用原始 0.6B，`Ours` 使用同一种子配对的 Max 与 Joint 蒸馏模型，再对两个种子取指标均值。全量汇总含 600 条蒸馏训练报告和 400 条开发选模报告，仅作描述。未蒸馏行使用冻结包同批重评值，与同包蒸馏行配对。早期容量实验另有 MAP@10 0.687220 的历史记录。[冻结包分组结果](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/comparison.json) · [历史容量实验](reranker-capacity-full-20261202.md)
+HyRER 使用冻结的 A+B 结构初排和 0.6B 重排器。`w/o Distillation` 使用原始 0.6B，`Ours` 使用同一种子配对的 Max 与 Joint 蒸馏模型，再对两个种子取指标均值。全量汇总含 600 条蒸馏训练报告和 400 条开发选模报告，仅作描述。未蒸馏行使用冻结包同批重评值，与同包蒸馏行配对。早期容量实验另有 MAP@10 0.687220 的历史记录。[冻结包分组结果](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/comparison.json) · [历史容量实验](c-experiments.md)
 
 | Method | MAP@10 | MRR@10 | Top-1 | Top-5 | Top-10 | 全量运行状态 |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | BM25 | 0.330662 | 0.381720 | 25.501% | 56.146% | 67.306% | 完成，2,294 成功 |
-| BLAZE | NA | NA | NA | NA | NA | 已暂停，全量批次完成 184/2,294 |
 | RRL | 0.544551 | 0.615516 | 54.795% | 70.183% | 72.973% | 完成，2,115 成功、179 失败 |
 | CoSIL（IGSIL 文件级） | 0.505310 | 0.580812 | 51.003% | 69.442% | 69.442% | 完成，2,290 成功、4 失败 |
-| GenLoc（seed 42） | 0.597811 | 0.686168 | 62.467% | 76.765% | 78.727% | 本种子通过审计，2,250 成功、44 失败 |
+| Agentless（本地8B适配） | 0.504831 | 0.572806 | 48.692% | 72.145% | 72.842% | 12月14日验收通过，2,160成功、134失败 |
+| GenLoc（seed 42/43均值） | 0.597674 | 0.685551 | 62.337% | 76.874% | 78.596% | 两种子均审计通过；分别2,250/2,249成功 |
 | BLAgent | 0.693666 | 0.773068 | 70.837% | 85.310% | 87.446% | 完成，2,290 成功、4 失败 |
 | HyRER w/o Distillation | 0.687038 | 0.758854 | 65.911% | 88.928% | 92.066% | 完成，2,293 成功、1 失败 |
 | **HyRER (Ours)** | **0.727479** | **0.801238** | **72.210%** | **90.432%** | **93.810%** | 两个种子均完成，各 2,293 成功、1 失败 |
 
-BLAZE 的 `NA` 表示该清单尚缺完整成绩。全量批次余 2,110 条，另有历史 500 条的单独结果。GenLoc 计划汇总 seed 42 和 43。截至 2026 年 12 月 12 日 21:47（北京时间），seed 43 已处理 1,930 条，余 364 条，完成后还需审计，seed 44 已取消。CoSIL 的文件级实现最多返回五个文件，因此 Top-5 等于 Top-10。[BLAZE 暂停记录](blaze-full-swe.md) · [历史 500 条](external-comparison-500.md) · [GenLoc 运行进度](../results/genloc/20261209_full_swe/controller_status.json) · [CoSIL 输出规则](igsil-full-swe.md)
+GenLoc seed 42/43 均已完成并通过独立审计，seed 44 按用户决定取消。两种子MAP@10为0.597811/0.597537，均值0.597674；Top-1为62.467%/62.206%，均值62.337%。失败分别44/45条，完整分母均为2,294，不构成三种子重复。CoSIL 的文件级实现最多返回五个文件，因此 Top-5 等于 Top-10。[GenLoc 运行进度](../results/genloc/20261209_full_swe/controller_status.json) · [CoSIL 输出规则](igsil-baseline.md)
+
+Agentless于2026年12月14日验收通过，使用原冻结全量预测，失败计零。其两路各取前三文件合并，最终最多6个唯一文件，保留实际输出长度。原始证据见[全量验收](../results/agentless/20261209_gpu_v2/full2294/verification.json)。其他方法保留各自原核对日期。
 
 ### 本轮蒸馏测试集 1,294 条
 
-从各方法的全量逐报告结果中取同一份冻结测试清单。该集合与本轮 600 条训练、400 条开发报告分开，其中 286 条曾用于早期 500 条实验。BLAZE 全量批次仅覆盖这份测试清单中的 103 条。GenLoc 仍取已审计的 seed 42。[冻结测试清单](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/splits/test.json) · [划分与历史重叠](blranker-distillation.md)
+从各方法的全量逐报告结果中取同一份冻结测试清单。该集合与本轮 600 条训练、400 条开发报告分开，其中 286 条曾用于早期 500 条实验。GenLoc按seed42/43分别计分后取指标均值；两者均为1,270成功、24失败，失败计入1,294完整分母。[冻结测试清单](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/splits/test.json) · [划分与历史重叠](blranker-distillation.md)
 
 | Method | MAP@10 | MRR@10 | Top-1 | Top-5 | Top-10 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | BM25 | 0.346728 | 0.396297 | 28.053% | 56.182% | 67.388% |
-| BLAZE | NA | NA | NA | NA | NA |
 | RRL | 0.549225 | 0.616757 | 54.714% | 70.788% | 73.725% |
 | CoSIL（IGSIL 文件级） | 0.506836 | 0.580023 | 51.159% | 68.856% | 68.856% |
-| GenLoc（seed 42） | 0.594796 | 0.681483 | 62.287% | 75.811% | 77.975% |
+| Agentless（本地8B适配） | 0.501421 | 0.567117 | 47.836% | 71.947% | 72.720% |
+| GenLoc（seed 42/43均值） | 0.597106 | 0.681833 | 62.172% | 76.198% | 78.130% |
 | BLAgent | 0.693258 | 0.768319 | 70.325% | 84.930% | 87.326% |
 | HyRER w/o Distillation | 0.691513 | 0.759668 | 66.461% | 88.176% | 91.577% |
 | **HyRER (Ours)** | **0.732448** | **0.802175** | **72.604%** | **90.070%** | **93.431%** |
 
-各行可按 `dataset_row` 在本地逐报告记录中复核。HyRER 两组均使用最终融合排名 `C`，完整蒸馏按 `20261203` 和 `20261204` 两个种子等权平均。[BM25](../results/recall_full/20261118_swe2294_v2/L0/samples.json) · [BLAZE](../results/blaze/full2294-20261119/blaze_rrf/samples.json) · [RRL](../results/rrl/full2294-20261119/samples.json) · [CoSIL](../results/igsil/full2294-20261118/samples.json) · [GenLoc](../results/genloc/20261209_full_swe/seed42/verification.json) · [BLAgent](../results/blagent/recovery-20261118/dual-v4/full2294/samples.json) · [HyRER 预测索引](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/predictions/index.json)
+Agentless在同一冻结测试清单中为1,218成功、76失败，主指标以1,294条为分母。[测试分组核验](../results/agentless/20261209_gpu_v2/acceptance_20261214/test1294.json)绑定已通过的全量验收与原始逐例记录。
+
+各行可按 `dataset_row` 在本地逐报告记录中复核。HyRER 两组均使用最终融合排名 `C`，完整蒸馏按 `20261203` 和 `20261204` 两个种子等权平均。[BM25](../results/recall_full/20261118_swe2294_v2/L0/samples.json) · [RRL](../results/rrl/full2294-20261119/samples.json) · [CoSIL](../results/igsil/full2294-20261118/samples.json) · [GenLoc seed42](../results/genloc/20261209_full_swe/seed42/verification.json) · [seed43](../results/genloc/20261209_full_swe/seed43/verification.json) · [BLAgent](../results/blagent/recovery-20261118/dual-v4/full2294/samples.json) · [HyRER 预测索引](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/predictions/index.json)

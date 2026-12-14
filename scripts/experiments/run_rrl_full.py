@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'src'))
 from bug_localization.batch import write_json
 from bug_localization.snapshot import sha256_file
+from bug_localization.rrl_compat import verify_reference_implementation
 from bug_localization.vector import select_reports
 
 
@@ -52,9 +53,7 @@ def launch(output, folder):
     base = read(ROOT / config['base_config'])
     if base != reference_config['base']:
         raise ValueError('Shared candidate/query settings changed')
-    for name, checksum in reference['implementation_sha256'].items():
-        if sha256_file(ROOT / 'src/bug_localization' / name) != checksum:
-            raise ValueError('RRL implementation changed: ' + name)
+    verify_reference_implementation(reference['implementation_sha256'])
     selected, selection = select_reports(ROOT, config, base, max_samples=5000)
     if len(selected) != 2294 or len({s['dataset_row'] for s in selected}) != 2294:
         raise ValueError('Require all 2294 distinct dataset rows')
@@ -80,7 +79,7 @@ def launch(output, folder):
     files = [config_path, ROOT / config['base_config'], ROOT / config['selection_manifest'],
              Path(__file__), ROOT / 'scripts/retrieval/run_rrl.py', ROOT / server_args[0],
              *(ROOT / 'src/bug_localization' / (name + '.py') for name in
-               ('rrl', 'rrl_index', 'bm25', 'snapshot', 'vector', 'batch', 'blaze'))]
+               ('rrl', 'rrl_index', 'bm25', 'snapshot', 'vector', 'batch', 'utils', 'rrl_compat'))]
     protocol = {'created_at': now(), 'physical_gpu': 1, 'selection_count': 2294,
                 'result_directory': str(output), 'reference_run': str(previous),
                 'server_argv': server_args, 'client_argv': client_args,

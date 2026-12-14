@@ -1,6 +1,23 @@
 # Agentless：完整文件级定位的本地模型复现
 
-**2026-12-12材料核对：全量推理已完成，独立审计中止，尚未验收。** [全量推理汇总](../results/agentless/20261209_gpu_v2/full2294/summary.json)记录2,294条均已处理，2,160成功、134失败、0待处理；[控制器状态](../results/agentless/20261209_gpu_v2/controller_status.json)为`stopped`、`stage=full_audit`，记录独立审计退出码1。因此不将本批指标列为已通过完整审计的论文正式结果。以下12月9日段落保留启动时记录；本次材料整理未重跑实验或审计。
+<!-- agentless-acceptance-20261214 -->
+
+**2026年12月14日完成全量独立验收。** 本地SWE共2,294条，2,160成功、134失败、0待处理。[全量验收记录](../results/agentless/20261209_gpu_v2/full2294/verification.json)为`passed`，并通过[失败补充核验](../results/agentless/20261209_gpu_v2/full2294/failure_verification.json)。[验收汇总](../results/agentless/20261209_gpu_v2/acceptance_20261214/acceptance.json)保存恢复依据与产物身份，可按本地适配版纳入正式比较。
+
+原审计在`genloc_runtime.py`的整文件哈希检查处中止。差异来自GenLoc的类定义更新，Agentless调用的`request_json`、导入语句及其余模块级代码的AST一致。运行目录内全部11份实现快照均与provenance严格匹配，当前用于重建结果的其他10个模块也匹配。2026年12月12日是相关改动的提交日期，实际修改发生时间不能仅由该日期确定。
+
+此次使用32个CPU工作进程并行逐条核验原始报告、修复前源码、候选文件、两次生成记录、目录过滤、检索文本块、缓存向量、完整余弦排序、投票合并与评价指标，新增模型调用为0。并发数只影响审计耗时，模型推理配置保持原记录。普通源码可直接运行当前审计入口。原始预测、失败样本和汇总指标保持原值。
+
+134条失败均有原始证据。130条的第二次生成达到2,048 token输出上限，4条查询超过8,192 token嵌入上限，已用本地分词器复算。失败样本在下表各自完整分母内计零。测试1,294条取自当前冻结蒸馏划分，与历史开发使用情况一并披露。
+
+| 评测范围 | 成功／失败 | MAP@10 | MRR@10 | Top-1 | Top-5 | Top-10 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 全量2,294条 | 2,160／134 | 0.504831 | 0.572806 | 48.692% | 72.145% | 72.842% |
+| 冻结测试1,294条 | 1,218／76 | 0.501421 | 0.567117 | 47.836% | 71.947% | 72.720% |
+
+全量指标来自[独立验收](../results/agentless/20261209_gpu_v2/full2294/verification.json)，测试指标来自[1,294条分组核验](../results/agentless/20261209_gpu_v2/acceptance_20261214/test1294.json)。本轮仍定义为Agentless完整文件级定位本地适配版，模型与候选协议见下文。
+
+2026年12月12日材料核对时，全量推理已完成，控制器停在`full_audit`。原[失败日志](../results/agentless/20261209_gpu_v2/full_audit.log)保留，旧控制器状态随本次验收归档，恢复记录见[验收汇总](../results/agentless/20261209_gpu_v2/acceptance_20261214/acceptance.json)。以下12月9日段落保留当时的启动状态。
 
 **2026-12-09：GPU冒烟6/6成功，独立核验通过，SWE全量2,294条已于北京时间15:56启动。** Qwen3-8B Q4_K_M的全部37层放在GPU0，Qwen3-Embedding-0.6B放在GPU1；核验实际服务的全层GPU放置、注意力算子、进程参数和模型身份。当前运行`20261209_gpu_v2`，使用原六条清单重新冒烟，不混入历史CPU预测。独立核验覆盖六条完整流程及3,883个检索文本块；全量仍在运行，尚无最终成绩。
 
@@ -63,11 +80,28 @@
 - 服务准备：`scripts/datasets/prepare_agentless_server.py --start`。
 - 自动流程：`scripts/experiments/control_agentless_full_swe.py`，顺序执行冒烟、审计、全量、审计。
 - 单阶段入口：`scripts/retrieval/run_agentless.py`，`--smoke`用于六条，正式全量需`--smoke-run`。
-- 独立核验：`scripts/analysis/audit_agentless.py --run <目录>`；只读源码与现成向量，在CPU复算，不调用模型。
+- 独立核验使用`scripts/analysis/audit_agentless.py`，CPU重算支持`--workers 32`，完整失败证据由`scripts/analysis/audit_agentless_failures.py`补审。
 - 运行目录：`results/agentless/20261209_gpu_v2/smoke6`及`full2294`。
-- GPU放置核验：`results/agentless/setup-20261209-gpu-v2/gpu_verification.json`。
+- GPU放置核验保存在`results/agentless/setup-20261209-gpu-v2/gpu_verification.json`。
+
+在项目根目录可直接复跑验收。两个入口均使用现存产物，模型调用数为0。下列命令将复核结果保存到新目录，保留已封存验收文件及其哈希引用。
+
+```bash
+agentless_recheck_dir=$(mktemp -d results/agentless/20261209_gpu_v2/recheck-XXXXXX)
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
+  CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+  .venv/bin/python scripts/analysis/audit_agentless.py \
+  --run results/agentless/20261209_gpu_v2/full2294 --workers 32 \
+  --verification-output "$agentless_recheck_dir/verification.json"
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
+  CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+  .venv/bin/python scripts/analysis/audit_agentless_failures.py \
+  --run results/agentless/20261209_gpu_v2/full2294 \
+  --output "$agentless_recheck_dir/failure_verification.json"
+```
+
 
 初版`20261205_v1`因接入层错误地拒绝空检索分支而停止，所有原始请求、输出和失败记录保留。独立执行作者所用LlamaIndex空文档索引确认正常返回空列表后，v2修正该运行语义，使用原六条清单重新推理；没有根据正确标签调整提示或过滤。
 
-完成后独立核验覆盖：原始输入、精确历史源码、真实两次生成、目录过滤、源代码构建分块、全部候选余弦排名、合并顺序、逐例指标与失败分母。
+本次全量独立核验已覆盖原始输入、精确历史源码、真实两次生成、目录过滤、源码构建分块、全部候选余弦排名、合并顺序、逐例指标与失败分母。
 仅有启动记录、部分结果或`partial_verified`不能写成全量完成。

@@ -45,11 +45,11 @@ p(f) = .5 N(A(f)) + .5 N(B(f)) + .5 E(f)
 | `ab_structure_v1` | Python 轻量正则声明扫描；提取函数/类名称及路径、模块匹配，按候选并集内 IDF 加权 | 11 月 22 日初排注册、11 月 23 日 SWE500、12 月 2—3 日 SWE 全量 C 对照 |
 | `structure_ast_v2` | Tree-sitter 多语言声明提取，支持限定名称及更严格的路径边界；Python 特征也不保证与 v1 一致 | GHRB/SWE 系数实验、Bench4BL、BeetleBox |
 
-实现见 [lightweight_hypothesis.py](../src/bug_localization/lightweight_hypothesis.py)、[structural_matching.py](../src/bug_localization/structural_matching.py)及[多语言说明](multilingual-structural-matching.md)。更换提取器可能改变 E、候选和后续 C 输入，不能只换结果名称。
+实现见 [lightweight_hypothesis.py](../src/bug_localization/lightweight_hypothesis.py)、[structural_matching.py](../src/bug_localization/structural_matching.py)及[多语言说明](semantic-retrieval.md)。更换提取器可能改变 E、候选和后续 C 输入，不能只换结果名称。
 
 ## 3. 选块规则：C1/C2/C3 不是三个评分模型
 
-历史[选块消融](chunk-ablation-reranking.md)固定 B40＋A 补足候选池，只改变每文件送入重排器的代码块：
+历史[选块消融](c-experiments.md)固定 B40＋A 补足候选池，只改变每文件送入重排器的代码块：
 
 | 历史编号 | 可读名称 | 每文件最多 3 块 |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ p(f) = .5 N(A(f)) + .5 N(B(f)) + .5 E(f)
 
 双路选块遇到重复块时继续沿 B 排名补齐；文件不足三块时保留实际可用块。原 C3 使用 A 名次处理文件 Max 同分；后续 RRF/FULL 使用 RRF 次序。因此 C3 与 FULL 即使都采用双路选块和 Max，也不能直接复用彼此的成绩。
 
-这里的 A/B 与[早期混合召回实验](mixed-recall-reranking.md)中的实验组 A/B/C/D 不是同一套编号。引用历史组名时需同时写出候选与选块规则。
+这里的 A/B 与[早期混合召回实验](c-experiments.md)中的实验组 A/B/C/D 不是同一套编号。引用历史组名时需同时写出候选与选块规则。
 
 ## 4. C 的评分：逐块 Max 与三项融合
 
@@ -90,7 +90,7 @@ s(f) = .75 z(f) + .25 u(f) + 4 p(f)
 
 因此，这一步相对同一次 Max 排名只改变 Top1、MRR、MAP 等顺序指标，不改变 Top10 命中集合。`.75/.25` 是两种模型评分的组合权重，`4` 是先验系数；三项没有共同归一化，不能解释为概率占比。
 
-候选选择与 C 公式是两个维度，形成以下四种组合。数值来自[11 月 23 日同批 500 条配对实验](ab-structure-newc500.md)，仅用于辨认对应关系：
+候选选择与 C 公式是两个维度，形成以下四种组合。数值来自[11 月 23 日同批 500 条配对实验](ab-experiments.md)，仅用于辨认对应关系：
 
 | 候选／初排 | C 评分 | MAP@10 | 历史称呼 |
 | --- | --- | ---: | --- |
@@ -115,7 +115,7 @@ s(f) = .75 z(f) + .25 u(f) + 4 p(f)
 
 ## 5. 分数有界化是另一维度
 
-12 月 2 日的[有界化实验](c-bounded-scores-20261202.md)保留候选、证据、模型和 Max 前十，只修改三项融合的数值变换。它不能笼统称为另一个“新 C”。
+12 月 2 日的[有界化实验](c-experiments.md)保留候选、证据、模型和 Max 前十，只修改三项融合的数值变换。它不能笼统称为另一个“新 C”。
 
 | 技术名称／结果键 | 前十内的公式 | 含义 |
 | --- | --- | --- |
@@ -127,21 +127,21 @@ s(f) = .75 z(f) + .25 u(f) + 4 p(f)
 
 阈值 12 和 min-max 系数 .5 来自该次冻结开发选择，不能自动套到不同容量模型。其他固定 T=8 的截断/tanh 对照与共同仿射控制详见专题页。基线注册未因这些对照自动变更。
 
-历史[共同归一化系数迁移](shared-coefficient-transfer-20261201.md)在完整 A50∪B50 上归一化 z/u，且允许不同的结构系数；12 月 2 日有界化在固定 Max 前十内计算中心或极差。归一化范围不同，两者不能统称“归一化 C”并混报成绩。
+历史[共同归一化系数迁移](coefficient-generalization.md)在完整 A50∪B50 上归一化 z/u，且允许不同的结构系数；12 月 2 日有界化在固定 Max 前十内计算中心或极差。归一化范围不同，两者不能统称“归一化 C”并混报成绩。
 
 ## 6. “8B 重排”还必须区分模型身份和作用位置
 
 | 技术名称 | 模型与输入 | 前十由谁决定／改变哪些步骤 |
 | --- | --- | --- |
 | 替换逐块及联合评分模型 | Qwen3-**Reranker**-4B/8B；相同短查询、相同块和联合文档，输出 yes/no logit 差 | 各模型对 AB50 逐块评分，产生各自 Max 前十；同模型再计算 u，按 raw 融合。不同模型可有不同 Top10 |
-| RRF 前十生成式排序 | Qwen3-8B 生成模型；完整原报告与十个文件的代码，输出文件排列 | 直接取 RRF 前十，不运行 0.6B Max 选前十；见[直接 8B](direct8b-reranking-500.md) |
-| Max 前十生成式排序 | 0.6B Max 后接 Qwen3-8B 生成模型；使用完整报告 | 原 C3 的 Max 先决定前十，再由 8B 排内部顺序；见[0.6B→8B](c3-joint500-analysis.md) |
-| 三项融合后追加生成式排序 | 0.6B raw 流程后接 Qwen3-8B 或 Astra；使用完整报告 | 接收三项融合后的头部候选；见[8B500](ab-newc-8b500-20261125.md)、[Astra500](astra-teacher500-20261128.md) |
-| 固定前十的学生重排 | 0.6B/4B 学生，训练与输入按各蒸馏协议 | 在已有头部上学习排序，不等于重新评分整个 AB50；见[4B 学生对照](distillation-4b-20261129.md) |
+| RRF 前十生成式排序 | Qwen3-8B 生成模型；完整原报告与十个文件的代码，输出文件排列 | 直接取 RRF 前十，不运行 0.6B Max 选前十；见[直接 8B](c-experiments.md) |
+| Max 前十生成式排序 | 0.6B Max 后接 Qwen3-8B 生成模型；使用完整报告 | 原 C3 的 Max 先决定前十，再由 8B 排内部顺序；见[0.6B→8B](c-experiments.md) |
+| 三项融合后追加生成式排序 | 0.6B raw 流程后接 Qwen3-8B 或 Astra；使用完整报告 | 接收三项融合后的头部候选；见[历史8B500](c-experiments.md)、[Astra500](blranker-distillation.md) |
+| 固定前十的学生重排 | 0.6B/4B 学生，训练与输入按各蒸馏协议 | 在已有头部上学习排序，不等于重新评分整个 AB50；见[4B 学生对照](blranker-distillation.md) |
 
 Qwen3-8B 生成模型与 Qwen3-Reranker-8B 是不同模型。生成式排序存在排列格式或输出预算失败；只在有效输出时保持输入前十集合，失败计零会降低总体 Top10。其完整报告输入也与短查询 Reranker 不同，不能把全部差值解释为参数量的作用。
 
-上述追加 Qwen3-8B/Astra 的请求按文件路径排列候选，不传入前级名次或分数；三项融合又保持 Max 前十集合。因此，在候选和证据相同的条件下，“三项融合后追加生成式排序”与“直接将该 Max 前十交给生成模型”的请求内容相同，不能把生成式阶段的收益再归因于前级联合/先验融合。历史“ABC 后接”描述的是实验来源链路。实际请求构造见[8B 输入](../scripts/experiments/pilot_c3_joint.py)及[Astra 输入](../src/bug_localization/responses_reranking.py)。
+上述追加 Qwen3-8B/Astra 的请求按文件路径排列候选，不传入前级名次或分数；三项融合又保持 Max 前十集合。因此，在候选和证据相同的条件下，“三项融合后追加生成式排序”与“直接将该 Max 前十交给生成模型”的请求内容相同，不能把生成式阶段的收益再归因于前级联合/先验融合。历史“ABC 后接”描述的是实验来源链路。实际请求构造见[8B联合重排历史](c-experiments.md)及[Astra教师实验历史](blranker-distillation.md)。
 
 ## 7. 历史结果名与全量范围
 
@@ -160,11 +160,11 @@ Qwen3-8B 生成模型与 Qwen3-Reranker-8B 是不同模型。生成式排序存�
 
 | 候选／初排 | 选块与 C | 模型 | MAP@10 | 来源 |
 | --- | --- | --- | ---: | --- |
-| B40＋A 补足／RRF | 双路选块＋逐块 Max（`FULL`） | Reranker-0.6B | 0.643471 | [11 月全量重排](reranker-full-swe.md) |
-| 结构初排 v1 | 双路选块＋逐块 Max | Reranker-0.6B | 0.645057 | [12 月全量评分](c-bounded-full-swe-20261202.md) |
-| 结构初排 v1 | 双路选块＋raw 三项融合，前十 | Reranker-0.6B | 0.687220 | [raw 配对参照](c-bounded-full-swe-20261202.md) |
-| 结构初排 v1 | 双路选块＋中心截断 T=12，前十 | Reranker-0.6B | 0.687438 | [有界化对照](c-bounded-full-swe-20261202.md) |
-| 结构初排 v1 | 双路选块＋raw 三项融合，前十 | Reranker-4B | 0.741035 | [容量全量对照](reranker-capacity-full-20261202.md) |
-| 结构初排 v1 | 双路选块＋raw 三项融合，前十 | Reranker-8B | 0.748016 | [容量全量对照](reranker-capacity-full-20261202.md) |
+| B40＋A 补足／RRF | 双路选块＋逐块 Max（`FULL`） | Reranker-0.6B | 0.643471 | [11 月全量重排](c-experiments.md) |
+| 结构初排 v1 | 双路选块＋逐块 Max | Reranker-0.6B | 0.645057 | [12 月全量评分](c-experiments.md) |
+| 结构初排 v1 | 双路选块＋raw 三项融合，前十 | Reranker-0.6B | 0.687220 | [raw 配对参照](c-experiments.md) |
+| 结构初排 v1 | 双路选块＋中心截断 T=12，前十 | Reranker-0.6B | 0.687438 | [有界化对照](c-experiments.md) |
+| 结构初排 v1 | 双路选块＋raw 三项融合，前十 | Reranker-4B | 0.741035 | [容量全量对照](c-experiments.md) |
+| 结构初排 v1 | 双路选块＋raw 三项融合，前十 | Reranker-8B | 0.748016 | [容量全量对照](c-experiments.md) |
 
 各行都保留 1 条上游失败计零。0.6B 使用核验缓存并补齐缺失评分，4B/8B 复用其已完成 500 条并补算其余 1,794 条；表格汇总协议，不代表所有模型在同一批次重新推理或已做统一显著性检验。历史 500 条的 0.691051 不应替代 0.6B 全量 raw 的 0.687220，中心截断结果也不应写成 raw 结果。

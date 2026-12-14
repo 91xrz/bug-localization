@@ -12,7 +12,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from bug_localization.batch import aggregate_results, write_json
-from bug_localization.blaze import digest
+from bug_localization.utils import digest
 from bug_localization.bm25 import ranking_metrics
 from bug_localization.rrl_bench4bl import (
     GuardedLocalChat, InfrastructureError, complete_case, evaluate, initialize,

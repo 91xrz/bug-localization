@@ -21,8 +21,9 @@ from unittest.mock import patch
 import uuid
 
 from . import rrl
+from .rrl_compat import verify_reference_implementation
 from .batch import aggregate_results, write_checkpoints, write_json
-from .blaze import digest
+from .utils import digest
 from .bm25 import prepare_report, ranking_metrics
 from .ghrb_inputs import collect_files, get_snapshot
 from .snapshot import sha256_file
@@ -130,11 +131,9 @@ def verify_protocol(project, config, base):
                  for name in ('config.json', 'tokenizer.json', 'tokenizer_config.json')}
     if tokenizer != reference['model']['tokenizer']:
         raise ValueError('RRL tokenizer differs from historical evaluation')
-    for name, checksum in reference['implementation_sha256'].items():
-        if sha256_file(Path(rrl.__file__).with_name(name)) != checksum:
-            raise ValueError('Historical RRL implementation changed: ' + name)
+    verify_reference_implementation(reference['implementation_sha256'])
     implementation = {name: sha256_file(Path(__file__).with_name(name)) for name in (
-        'rrl.py', 'rrl_index.py', 'rrl_ghrb.py', 'bm25.py', 'batch.py', 'snapshot.py', 'ghrb_inputs.py')}
+        'rrl.py', 'rrl_index.py', 'utils.py', 'rrl_compat.py', 'rrl_ghrb.py', 'bm25.py', 'batch.py', 'snapshot.py', 'ghrb_inputs.py')}
     return {'model_sha256': model_hash, 'tokenizer_sha256': tokenizer,
             'implementation_sha256': implementation}, reference
 

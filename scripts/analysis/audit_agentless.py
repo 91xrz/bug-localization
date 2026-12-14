@@ -5,14 +5,18 @@ on CPU. It never downloads source, loads model weights, or calls model services.
 """
 import argparse
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
 import hashlib
 from importlib.metadata import version
 import json
 import math
+import multiprocessing
 from pathlib import Path
 import re
 import sqlite3
 import sys
+import time
 
 PROJECT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT / "src"))
@@ -20,6 +24,7 @@ if (PROJECT / ".runtime/agentless-deps").is_dir():
     sys.path.insert(0, str(PROJECT / ".runtime/agentless-deps"))
 
 from bug_localization.batch import aggregate_results, write_json
+from bug_localization.agentless_audit_implementation import validate_implementation
 from bug_localization.bm25 import collect_files, prepare_report
 from bug_localization.embeddings import digest
 from bug_localization.snapshot import get_snapshot, sha256_file
@@ -35,7 +40,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def artifact_checksums(folder):
+def artifact_checksums(folder, workers=1):
     """Bind verification to every committed case JSON and root input/result."""
     folder = Path(folder)
     paths = [folder / name for name in ("provenance.json", "summary.json", "samples.json",
@@ -44,7 +49,12 @@ def artifact_checksums(folder):
     for path in paths:
         require(path.resolve().is_relative_to(folder.resolve()), "Audit artifact escapes run directory")
         require(path.is_file(), "Missing audit artifact: " + str(path))
-    return {path.relative_to(folder).as_posix(): sha256_file(path) for path in paths}
+    if workers == 1:
+        hashes = map(sha256_file, paths)
+        return {path.relative_to(folder).as_posix(): checksum for path, checksum in zip(paths, hashes)}
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        hashes = executor.map(sha256_file, paths)
+        return {path.relative_to(folder).as_posix(): checksum for path, checksum in zip(paths, hashes)}
 
 
 def independent_metrics(ranking, gold, cutoff=10):
@@ -283,17 +293,213 @@ def audit_retrieval(project, config, embedding_identity, case, query, chunks):
     return expected_ranking
 
 
-def audit(project, folder, *, require_complete=True):
+def audit_case(project, folder, config, base, identity, position, sample, record, *, author=None):
+    """Run the complete original per-case audit independently of other cases."""
     from bug_localization.agentless_core import (
         AuthorCode, build_chunks, build_structure, filter_irrelevant_response,
         make_messages, parse_file_response,
     )
 
+    project, folder = Path(project), Path(folder)
+    author = author or AuthorCode(project / config["author_checkout"])
+    usage, counts = Counter(), Counter()
+    row, case = sample["report"], folder / "cases" / f"{position:04d}"
+    expected_entry = {"position": position, "dataset_row": sample["dataset_row"],
+                      "repository": row["repo_name"], "issue_id": row["issue_id"],
+                      "before_fix_sha": row["before_fix_sha"]}
+    require({key: record.get(key) for key in expected_entry} == expected_entry
+            and read(case / "record.json") == record, "Sample identity/record differs")
+    require(record["status"] in ("ok", "failed"), "Nonterminal case record")
+    require(math.isfinite(record["elapsed_seconds"]) and record["elapsed_seconds"] >= 0,
+            "Invalid case elapsed time")
+    usage["recorded_case_elapsed_seconds"] += record["elapsed_seconds"]
+    _, gold, query = prepare_report(row, {**base, "repository": row["repo_name"],
+                                         "issue_id": row["issue_id"]})
+    rebuilt = dict(record)
+    if not (case / "inputs.json").exists():
+        require(record["status"] == "failed" and (case / "error.json").exists()
+                and record["model_calls"] == 0, "Missing inputs in non-preprocessing failure")
+        return rebuilt, usage, counts
+    manifest = project / "repos" / row["repo_name"] / row["before_fix_sha"] / "snapshot.json"
+    require(manifest.is_file(), "Missing snapshot; audit never downloads source")
+    source, source_manifest = get_snapshot(project, row["repo_name"], row["before_fix_sha"])
+    documents, skipped = collect_files(source, source_manifest, base)
+    inputs = {"query": query, "source_commit": row["before_fix_sha"],
+              "candidate_files": [{"file_path": d["file_path"], "sha256": d["sha256"]}
+                                  for d in documents]}
+    require(read(case / "inputs.json") == inputs, "Report or candidate source identity differs")
+    pool = [d["file_path"] for d in documents]
+    structure = build_structure(documents, author=author)
+    if (case / "structure.json").exists():
+        require(read(case / "structure.json") == structure, "Saved repository structure differs")
+    calls = sorted(case.glob("call_*.json"))
+    require(calls == [case / f"call_{i:03d}.json" for i in range(1, len(calls) + 1)]
+            and len(calls) == record["model_calls"] <= 2, "Missing calls or undeclared model retry")
+    model_ranking, retained = None, None
+    for number, call in enumerate(calls):
+        stage, budget = (("files", 300), ("irrelevant", 2048))[number]
+        messages = make_messages(query, structure, author=author, stage=stage)
+        raw, call_usage = validate_generation(read(call), messages, stage, budget,
+                                              identity["generation"], config)
+        usage.update(call_usage)
+        if raw is None:
+            require(record["status"] == "failed" and number == len(calls) - 1,
+                    "Failed generation was silently retried or counted successful")
+            break
+        if stage == "files":
+            model_ranking, parsed = parse_file_response(raw, pool)
+            independently_valid = list(dict.fromkeys(line for line in raw.strip().split("\n")
+                                                     if line in set(pool)))
+            require(model_ranking == independently_valid, "File parser differs from exact path order")
+            saved = read(case / "file_localization.json")
+            require(saved == {"raw_response": raw, "ranking": model_ranking, "parse_audit": parsed},
+                    "File localization output differs from saved raw response")
+        else:
+            retained, parsed = filter_irrelevant_response(raw, pool)
+            prefixes = [line for line in raw.strip().split("\n")
+                        if line.endswith("/") or line.endswith(".py")]
+            independently_retained = [path for path in pool
+                                      if not any(path.startswith(prefix) for prefix in prefixes)]
+            require(retained == independently_retained, "Irrelevant-folder filter semantics changed")
+            saved = read(case / "irrelevant.json")
+            require(saved == {"raw_response": raw, "retained_files": retained, "parse_audit": parsed},
+                    "Irrelevant-folder output differs from saved raw response")
+    retrieval_ranking = None
+    if (case / "retrieval.json").exists():
+        require(retained is not None, "Retrieval lacks its real directory-filter call")
+        chunks = build_chunks([d for d in documents if d["file_path"] in set(retained)],
+                              author=author, chunk_size=512, chunk_overlap=0)
+        if (case / "chunks.json").exists():
+            require(read(case / "chunks.json") == chunks, "Embedding chunks differ from historical source")
+        retrieval_ranking = audit_retrieval(project, config, identity["embedding"], case, query, chunks)
+        counts["retrievals"] += 1
+        counts["source_chunks"] += len(chunks)
+    if record["status"] == "failed":
+        require((case / "error.json").exists(), "Failed case lacks error artifact")
+        require(not (case / "result.json").exists(), "Failed case also has a successful result")
+        return rebuilt, usage, counts
+    require(len(calls) == 2 and model_ranking is not None and retrieval_ranking is not None,
+            "Successful case omitted a required file-localization branch")
+    result = read(case / "result.json")
+    result_path = case / "result.json"
+    require(record["result_file"] == result_path.relative_to(folder).as_posix()
+            and record["result_sha256"] == sha256_file(result_path), "Result path/hash differs")
+    expected_ranking = independent_combine(model_ranking, retrieval_ranking)
+    require(result["model_ranking"] == model_ranking
+            and result["retrieval_ranking"] == retrieval_ranking
+            and result["ranking"] == expected_ranking and len(expected_ranking) <= 6,
+            "Final ranking differs from the author's top-three vote merge")
+    require(len(set(expected_ranking)) == len(expected_ranking)
+            and set(expected_ranking).issubset(set(pool)), "Invalid final candidate membership")
+    require(all(result[key] == value for key, value in inputs.items())
+            and result["gold_files"] == gold, "Result report, candidates or gold changed")
+    metrics = independent_metrics(expected_ranking, gold)
+    require(result["metrics"] == record["metrics"] == metrics,
+            "Per-case metrics differ from independent recomputation")
+    missing_gold = sorted(set(gold) - set(pool))
+    require(result["missing_gold"] == record["missing_gold"] == missing_gold
+            and result["skipped_files"] == skipped, "Candidate coverage or skipped-file audit differs")
+    rebuilt.update(metrics=metrics, missing_gold=missing_gold)
+    counts["verified_complete_pipelines"] += 1
+    return rebuilt, usage, counts
+
+
+_CASE_CONTEXT = None
+
+
+def initialize_case_worker(project, folder, config, base, identity):
+    from bug_localization.agentless_core import AuthorCode
+
+    global _CASE_CONTEXT
+    author = AuthorCode(Path(project) / config["author_checkout"])
+    require(author.provenance == identity["author"], "Worker author source identity differs")
+    _CASE_CONTEXT = (Path(project), Path(folder), config, base, identity, author)
+
+
+def audit_case_job(job):
+    project, folder, config, base, identity, author = _CASE_CONTEXT
+    position, sample, record = job
+    result = audit_case(project, folder, config, base, identity, position, sample, record,
+                        author=author)
+    return position, result
+
+
+def audit_cases(project, folder, config, base, identity, selected, records, *, workers=1,
+                progress=None):
+    """Preserve selection order when independently verified cases finish out of order."""
+    jobs = [(position, sample, record)
+            for position, (sample, record) in enumerate(zip(selected, records), 1)]
+    results = [None] * len(jobs)
+    completed = 0
+
+    def accept(position, result):
+        nonlocal completed
+        require(1 <= position <= len(results) and results[position - 1] is None,
+                "Duplicate or unexpected audit worker result")
+        require(result[0]["position"] == position, "Worker returned a different sample")
+        results[position - 1] = result
+        completed += 1
+        if progress is not None:
+            progress(completed, position)
+
+    if workers == 1:
+        initialize_case_worker(project, folder, config, base, identity)
+        for job in jobs:
+            accept(*audit_case_job(job))
+    else:
+        with ProcessPoolExecutor(max_workers=workers,
+                                 mp_context=multiprocessing.get_context("spawn"),
+                                 initializer=initialize_case_worker,
+                                 initargs=(project, folder, config, base, identity)) as executor:
+            futures = {executor.submit(audit_case_job, job): job[0] for job in jobs}
+            try:
+                for future in as_completed(futures):
+                    accept(*future.result())
+            except BaseException:
+                for future in futures:
+                    future.cancel()
+                raise
+    require(all(result is not None for result in results), "Missing verified sample")
+    usage, counts, rebuilt = Counter(), Counter(), []
+    for record, case_usage, case_counts in results:
+        rebuilt.append(record)
+        usage.update(case_usage)
+        counts.update(case_counts)
+    return rebuilt, usage, counts
+
+
+def audit(project, folder, *, require_complete=True, workers=1, verification_output=None):
+    from bug_localization.agentless_core import AuthorCode
+
+    require(type(workers) is int and 1 <= workers <= 64, "Audit workers must be between 1 and 64")
     project, folder = Path(project).resolve(), Path(folder).resolve()
+    output = Path(verification_output) if verification_output is not None else folder / "verification.json"
+    output = output.resolve()
+    require(not output.is_relative_to(folder / "cases")
+            and not output.is_relative_to(folder / "implementation")
+            and output not in [folder / name for name in ("provenance.json", "summary.json", "samples.json",
+                                                          "selection.json", "effective_config.json")],
+            "Verification output cannot overwrite experiment evidence")
+    started_at = datetime.now(timezone.utc).isoformat()
+    started = time.monotonic()
+    audit_sha256 = sha256_file(Path(__file__))
+    implementation_checker_path = project / "src/bug_localization/agentless_audit_implementation.py"
+    implementation_checker_sha256 = sha256_file(implementation_checker_path)
+    progress_file = output.with_name(output.stem + "_progress.json")
+    progress_state = {"status": "running", "started_at": started_at, "workers": workers,
+                      "audit_script_sha256": audit_sha256, "run": str(folder)}
+
+    def update_progress(stage, **values):
+        progress_state.update(stage=stage, updated_at=datetime.now(timezone.utc).isoformat(),
+                              elapsed_seconds=time.monotonic() - started, **values)
+        write_json(progress_file, progress_state)
+
+    update_progress("artifact_checksums_before")
     effective = read(folder / "effective_config.json")
     config, base = effective["agentless"], effective["base"]
     provenance = read(folder / "provenance.json")
-    initial_artifacts = artifact_checksums(folder)
+    initial_artifacts = artifact_checksums(folder, workers=workers)
+    update_progress("global_checks", artifact_count=len(initial_artifacts))
     identity = provenance["identity"]
     require(provenance["identity_sha256"] == digest(identity), "Run identity hash differs")
     require(identity["config"] == config and identity["base"] == base,
@@ -303,9 +509,7 @@ def audit(project, folder, *, require_complete=True):
     require((config["chunk_tokens"], config["chunk_overlap"], config["retrieval_chunk_limit"],
              config["combine_top_n"], config["seed"]) == (512, 0, 100, 3, 42),
             "Frozen author chunking, retrieval, merge or sampling configuration differs")
-    for name, checksum in identity["implementation"].items():
-        require(sha256_file(project / "src/bug_localization" / name) == checksum,
-                "Runtime implementation changed: " + name)
+    implementation = validate_implementation(project, folder, identity["implementation"])
     for name, expected_version in identity.get("dependencies", {}).items():
         require(version(name) == expected_version, "Audit dependency version differs: " + name)
     require(sha256_file(project / ".runtime/agentless-deps/environment.json")
@@ -343,106 +547,20 @@ def audit(project, folder, *, require_complete=True):
     if require_complete:
         require(len(records) == len(selected) and summary["pending_samples"] == 0,
                 "Incomplete experiment cannot pass final verification")
-    usage, counts, rebuilt = Counter(), Counter(), []
-    for position, (sample, record) in enumerate(zip(selected, records), 1):
-        row, case = sample["report"], folder / "cases" / f"{position:04d}"
-        expected_entry = {"position": position, "dataset_row": sample["dataset_row"],
-                          "repository": row["repo_name"], "issue_id": row["issue_id"],
-                          "before_fix_sha": row["before_fix_sha"]}
-        require({key: record.get(key) for key in expected_entry} == expected_entry
-                and read(case / "record.json") == record, "Sample identity/record differs")
-        require(record["status"] in ("ok", "failed"), "Nonterminal case record")
-        require(math.isfinite(record["elapsed_seconds"]) and record["elapsed_seconds"] >= 0,
-                "Invalid case elapsed time")
-        usage["recorded_case_elapsed_seconds"] += record["elapsed_seconds"]
-        _, gold, query = prepare_report(row, {**base, "repository": row["repo_name"],
-                                             "issue_id": row["issue_id"]})
-        rebuilt.append(dict(record))
-        if not (case / "inputs.json").exists():
-            require(record["status"] == "failed" and (case / "error.json").exists()
-                    and record["model_calls"] == 0, "Missing inputs in non-preprocessing failure")
-            continue
-        manifest = project / "repos" / row["repo_name"] / row["before_fix_sha"] / "snapshot.json"
-        require(manifest.is_file(), "Missing snapshot; audit never downloads source")
-        source, source_manifest = get_snapshot(project, row["repo_name"], row["before_fix_sha"])
-        documents, skipped = collect_files(source, source_manifest, base)
-        inputs = {"query": query, "source_commit": row["before_fix_sha"],
-                  "candidate_files": [{"file_path": d["file_path"], "sha256": d["sha256"]}
-                                      for d in documents]}
-        require(read(case / "inputs.json") == inputs, "Report or candidate source identity differs")
-        pool = [d["file_path"] for d in documents]
-        structure = build_structure(documents, author=author)
-        if (case / "structure.json").exists():
-            require(read(case / "structure.json") == structure, "Saved repository structure differs")
-        calls = sorted(case.glob("call_*.json"))
-        require(calls == [case / f"call_{i:03d}.json" for i in range(1, len(calls) + 1)]
-                and len(calls) == record["model_calls"] <= 2, "Missing calls or undeclared model retry")
-        model_ranking, retained = None, None
-        for number, call in enumerate(calls):
-            stage, budget = (("files", 300), ("irrelevant", 2048))[number]
-            messages = make_messages(query, structure, author=author, stage=stage)
-            raw, call_usage = validate_generation(read(call), messages, stage, budget,
-                                                  identity["generation"], config)
-            usage.update(call_usage)
-            if raw is None:
-                require(record["status"] == "failed" and number == len(calls) - 1,
-                        "Failed generation was silently retried or counted successful")
-                break
-            if stage == "files":
-                model_ranking, parsed = parse_file_response(raw, pool)
-                independently_valid = list(dict.fromkeys(line for line in raw.strip().split("\n")
-                                                         if line in set(pool)))
-                require(model_ranking == independently_valid, "File parser differs from exact path order")
-                saved = read(case / "file_localization.json")
-                require(saved == {"raw_response": raw, "ranking": model_ranking, "parse_audit": parsed},
-                        "File localization output differs from saved raw response")
-            else:
-                retained, parsed = filter_irrelevant_response(raw, pool)
-                prefixes = [line for line in raw.strip().split("\n")
-                            if line.endswith("/") or line.endswith(".py")]
-                independently_retained = [path for path in pool
-                                          if not any(path.startswith(prefix) for prefix in prefixes)]
-                require(retained == independently_retained, "Irrelevant-folder filter semantics changed")
-                saved = read(case / "irrelevant.json")
-                require(saved == {"raw_response": raw, "retained_files": retained, "parse_audit": parsed},
-                        "Irrelevant-folder output differs from saved raw response")
-        retrieval_ranking = None
-        if (case / "retrieval.json").exists():
-            require(retained is not None, "Retrieval lacks its real directory-filter call")
-            chunks = build_chunks([d for d in documents if d["file_path"] in set(retained)],
-                                  author=author, chunk_size=512, chunk_overlap=0)
-            if (case / "chunks.json").exists():
-                require(read(case / "chunks.json") == chunks, "Embedding chunks differ from historical source")
-            retrieval_ranking = audit_retrieval(project, config, identity["embedding"], case, query, chunks)
-            counts["retrievals"] += 1
-            counts["source_chunks"] += len(chunks)
-        if record["status"] == "failed":
-            require((case / "error.json").exists(), "Failed case lacks error artifact")
-            require(not (case / "result.json").exists(), "Failed case also has a successful result")
-            continue
-        require(len(calls) == 2 and model_ranking is not None and retrieval_ranking is not None,
-                "Successful case omitted a required file-localization branch")
-        result = read(case / "result.json")
-        result_path = case / "result.json"
-        require(record["result_file"] == result_path.relative_to(folder).as_posix()
-                and record["result_sha256"] == sha256_file(result_path), "Result path/hash differs")
-        expected_ranking = independent_combine(model_ranking, retrieval_ranking)
-        require(result["model_ranking"] == model_ranking
-                and result["retrieval_ranking"] == retrieval_ranking
-                and result["ranking"] == expected_ranking and len(expected_ranking) <= 6,
-                "Final ranking differs from the author's top-three vote merge")
-        require(len(set(expected_ranking)) == len(expected_ranking)
-                and set(expected_ranking).issubset(set(pool)), "Invalid final candidate membership")
-        require(all(result[key] == value for key, value in inputs.items())
-                and result["gold_files"] == gold, "Result report, candidates or gold changed")
-        metrics = independent_metrics(expected_ranking, gold)
-        require(result["metrics"] == record["metrics"] == metrics,
-                "Per-case metrics differ from independent recomputation")
-        missing_gold = sorted(set(gold) - set(pool))
-        require(result["missing_gold"] == record["missing_gold"] == missing_gold
-                and result["skipped_files"] == skipped, "Candidate coverage or skipped-file audit differs")
-        rebuilt[-1].update(metrics=metrics, missing_gold=missing_gold)
-        counts["verified_complete_pipelines"] += 1
+    last_reported = [0.0]
+
+    def case_progress(completed, position):
+        now = time.monotonic()
+        if completed == len(records) or now - last_reported[0] >= 10:
+            update_progress("cases", verified_samples=completed, last_completed_position=position,
+                            selected_samples=len(selected), attempted_samples=len(records))
+            print(f"Agentless audit verified {completed}/{len(records)} cases", file=sys.stderr, flush=True)
+            last_reported[0] = now
+
+    update_progress("cases", verified_samples=0, selected_samples=len(selected),
+                    attempted_samples=len(records))
+    rebuilt, usage, counts = audit_cases(project, folder, config, base, identity,
+                                         selected, records, workers=workers, progress=case_progress)
     recomputed = aggregate_results(rebuilt, 10, len(selected))
     for field in ("cutoff", "selected_samples", "attempted_samples", "successful_samples",
                   "failed_samples", "pending_samples", "metrics", "metrics_successful_only", "coverage"):
@@ -471,10 +589,25 @@ def audit(project, folder, *, require_complete=True):
         verification["cohorts"] = {key: aggregate_results(rows, 10, len(rows))["metrics"]
                                    for key, rows in cohorts.items()}
         verification["cohort_note"] = "Remaining 1794 are not claimed to be an independent blind test."
-    final_artifacts = artifact_checksums(folder)
+    update_progress("artifact_checksums_after")
+    final_artifacts = artifact_checksums(folder, workers=workers)
     require(final_artifacts == initial_artifacts, "Run artifacts changed during independent verification")
     verification["artifact_sha256"] = final_artifacts
-    write_json(folder / "verification.json", verification)
+    require(validate_implementation(project, folder, identity["implementation"]) == implementation,
+            "Audit implementation changed during verification")
+    require(sha256_file(Path(__file__)) == audit_sha256, "Auditor changed during verification")
+    require(sha256_file(implementation_checker_path) == implementation_checker_sha256,
+            "Implementation checker changed during verification")
+    verification["implementation_verification"] = implementation
+    verification["audit_execution"] = {
+        "started_at": started_at, "completed_at": datetime.now(timezone.utc).isoformat(),
+        "elapsed_seconds": time.monotonic() - started, "workers": workers,
+        "audit_script_sha256": audit_sha256,
+        "implementation_checker_sha256": implementation_checker_sha256,
+        "sample_aggregation_order": "frozen selection order",
+    }
+    write_json(output, verification)
+    update_progress("completed", status=verification["status"], verification_file=str(output))
     return verification
 
 
@@ -484,6 +617,23 @@ if __name__ == "__main__":
     parser.add_argument("--project", type=Path, default=PROJECT)
     parser.add_argument("--allow-partial", action="store_true",
                         help="Audit existing cases only; never mark an incomplete run as passed")
+    parser.add_argument("--workers", type=int, default=1, help="Parallel independent CPU case verifiers")
+    parser.add_argument("--verification-output", type=Path,
+                        help="Alternate verification path, preserving an existing smoke gate receipt")
     arguments = parser.parse_args()
-    print(json.dumps(audit(arguments.project, arguments.project / arguments.run,
-                           require_complete=not arguments.allow_partial), indent=2))
+    try:
+        result = audit(arguments.project, arguments.project / arguments.run,
+                       require_complete=not arguments.allow_partial, workers=arguments.workers,
+                       verification_output=arguments.verification_output)
+    except Exception as error:
+        output = (arguments.verification_output if arguments.verification_output is not None
+                  else arguments.project / arguments.run / "verification.json")
+        progress_file = output.resolve().with_name(output.stem + "_progress.json")
+        if progress_file.is_file():
+            progress = read(progress_file)
+            if progress.get("status") == "running":
+                progress.update(status="failed", error=str(error), error_type=type(error).__name__,
+                                updated_at=datetime.now(timezone.utc).isoformat())
+                write_json(progress_file, progress)
+        raise
+    print(json.dumps(result, indent=2))

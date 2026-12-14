@@ -1,6 +1,6 @@
 # A+B+C：结构分数初排、双路选块与三项证据融合
 
-项目主线由原报告语义检索 A、功能推测语义检索 B 和代码证据重排 C 组成。本页作为首页、论文说明与实验入口的共同方法定义；各次实验的冻结输入、实现哈希和成绩仍以对应协议为准。
+项目主线由原报告语义检索 A、功能推测语义检索 B 和代码证据重排 C 组成。本页作为首页、论文说明与实验入口的共同方法定义；当前C模型组合使用冻结BLRanker两阶段蒸馏版`full_distilled_0p6b_20261204_v1`。各次实验的冻结输入、实现哈希和成绩仍以对应协议为准。
 
 本页参照方法的技术名称是 **结构分数初排＋双路选块＋Max／联合证据／初排先验重排**：使用 Qwen3-Reranker-0.6B 的原始 logit，按 `.75z+.25u+4p` 只调整 Max 前十。“A+B+C”只表示三个阶段，不能唯一确定候选、模型和公式；“完整”也不表示全量数据。历史新/旧 AB、C1/C2/C3、FULL、生成式 8B 和有界融合的逐项对应见[技术方案与历史名称对照](method-variants.md)。
 
@@ -31,13 +31,13 @@ flowchart TD
     C --> O[最终文件排名]
 ```
 
-BM25 是词面对照，历史 BM25＋AST RRF 见[旧融合实验](hybrid-retrieval.md)。它不参与本页 A/B 两路的主线定义。
+BM25 是词面对照，历史 BM25＋AST RRF 见[旧融合实验](ab-experiments.md)。它不参与本页 A/B 两路的主线定义。
 
 ## A 与 B：互补语义检索
 
-A 使用原报告正文，B 使用仅由报告生成的功能描述。生成阶段不读取仓库目录、源码或修复补丁；两路随后检索同一修复前代码表示。基础表示采用 Qwen3-Embedding-0.6B 与 AST64，代码块初始预算 1,500 字符、结构前缀最多 64 tokens，总编码预算 512 tokens。细节见[语义检索](semantic-retrieval.md)。
+A 使用原报告正文，B 使用仅由报告生成的功能描述。生成阶段不读取仓库目录、源码或修复补丁；两路随后检索同一修复前代码表示。基础表示采用 Qwen3-Embedding-0.6B 与 AST64，代码块初始预算 1,500 字符、结构前缀最多 64 tokens，总编码预算 512 tokens。细节见[语义检索](semantic-retrieval.md)。B生成器的正式替换对照与失败口径见[B阶段实验](b-generator-experiments.md)。
 
-功能推测提供另一条候选与选块信号，其文本不直接加入 C 的报告查询。历史报告增强、直接功能推测和模型设置须按[功能推测协议](direct-report-hypothesis.md#历史180条对照协议)及各次冻结协议区分。
+功能推测提供另一条候选与选块信号，其文本不直接加入 C 的报告查询。历史报告增强、直接功能推测和模型设置须按[功能推测协议](ab-experiments.md)及各次冻结协议区分。
 
 ## A+B：候选合并与结构初排
 
@@ -58,7 +58,7 @@ p(f) = α N(A(f)) + (1 - α) N(B(f)) + γ E(f)
 | `ab_structure_v1` | 已登记的初排版本，使用原 Python 轻量声明扫描；2,294 条初排和 2026-11-23 完整 500 条组合采用此版本 |
 | `structure_ast_v2` | 基于 Tree-sitter 的多语言结构特征；GHRB/SWE 系数实验、Bench4BL 和 BeetleBox 采用此版本，不能直接套用 v1 成绩 |
 
-初排注册与校验见 [current-baseline.md](current-baseline.md)，AST 结构提取定义见[多语言结构匹配](multilingual-structural-matching.md)。历史 B40＋A 补足候选池先保留 B 前 40，再沿 A 去重补至 50，后续 F/FULL 在池内采用 RRF60；它与此处“在 A50∪B50 中按 p 选 50”是不同的候选构造。
+初排注册与校验见 [current-baseline.md](current-baseline.md)，AST 结构提取定义见[多语言结构匹配](semantic-retrieval.md)。历史 B40＋A 补足候选池先保留 B 前 40，再沿 A 去重补至 50，后续 F/FULL 在池内采用 RRF60；它与此处“在 A50∪B50 中按 p 选 50”是不同的候选构造。
 
 ## C：联合代码证据与初排先验
 
@@ -74,7 +74,7 @@ s(f) = (1 - β) z(f) + β u(f) + λ p(f)
 即：s(f) = 0.75 z(f) + 0.25 u(f) + 4 p(f)
 ```
 
-这里的前十是 Max C 的前十，不是 A+B 初排的前十。联合文档不包含标签、补丁、功能推测或检索分数；`p` 在模型外参与组合。C 同分沿用进入该阶段前的次序，具体实现与校验见[完整组合实验](ab-structure-newc500.md)。
+这里的前十是 Max C 的前十，不是 A+B 初排的前十。联合文档不包含标签、补丁、功能推测或检索分数；`p` 在模型外参与组合。C 同分沿用进入该阶段前的次序，具体实现与校验见[完整组合实验](ab-experiments.md)。
 
 历史“原 C／旧 C”指只按 `z` 排序的**逐块 Max 重排**；“新 C”指这里的**Max＋联合证据＋初排先验重排（原始 logit，前十）**。z/u 没有固定上下界，保存的 sigmoid 概率不参与该公式。历史“仅初排先验”消融为 `z+4p`，“仅联合证据”消融为 `.75z+.25u`，不能省略实际系数。
 
@@ -92,32 +92,22 @@ s(f) = (1 - β) z(f) + β u(f) + λ p(f)
 | GHRB 项目验证 78 条 | 多语言结构＋参照系数 | 0.550241 | 新结构版本下的跨数据集参照 |
 | SWE 项目验证 279 条 | 多语言结构＋参照系数 | 0.693319 | 同次系数实验的历史 SWE 项目留出 |
 
-历史 500 条中 499 条成功、1 条既有失败计零。相对“B40＋A 补足池＋同一 raw 三项融合”，结构分数选池仅增加 0.000879 MAP，未显著；不能把全部收益归因于候选更换。详见[500 条配对组合](ab-structure-newc500.md)与[机制分析](c-evidence-prior500-mechanism.md)。
+历史 500 条中 499 条成功、1 条既有失败计零。相对“B40＋A 补足池＋同一 raw 三项融合”，结构分数选池仅增加 0.000879 MAP，未显著；不能把全部收益归因于候选更换。详见[500 条配对组合](ab-experiments.md)与[机制分析](c-experiments.md)。
 
-全量结果来源为 [0.6B raw／有界融合对照](c-bounded-full-swe-20261202.md)和 [4B／8B 容量对照](reranker-capacity-full-20261202.md)。各模型均保留 1 条上游失败；0.6B 与大模型评分来自不同运行批次，表中跨批差值为描述性比较。中心截断 T=12 的全量 MAP 为 0.687438，属于独立变体，不替换 raw 的 0.687220，也未自动变更冻结基线。
+全量结果来源为 [0.6B raw／有界融合对照](c-experiments.md)和 [4B／8B 容量对照](c-experiments.md)。各模型均保留 1 条上游失败；0.6B 与大模型评分来自不同运行批次，表中跨批差值为描述性比较。中心截断 T=12 的全量 MAP 为 0.687438，属于独立变体，不替换 raw 的 0.687220，也未自动变更冻结基线。
 
-多数据集系数验证未找到跨 GHRB/SWE 一致更优的统一系数；参照中的 `λ=4` 有历史依据，但不是已证明的最优值。新结构版本、验证集和评分来源与历史 500 条不同，不能跨表拼接成绩。选择规则、统计区间和限制见[最新结论](multidata-coefficient-results-20261125.md)。
+多数据集系数验证未找到跨 GHRB/SWE 一致更优的统一系数；参照中的 `λ=4` 有历史依据，但不是已证明的最优值。新结构版本、验证集和评分来源与历史 500 条不同，不能跨表拼接成绩。选择规则、统计区间和限制见[最新结论](coefficient-generalization.md)。
 
 ## 运行与复现
 
-所有命令从项目根目录运行。仓库包含实现、配置、冻结样本清单与说明；数据、模型和原始评分位于本地资产目录，需要另行准备。
+所有命令从项目根目录运行。仓库包含方法实现、配置、冻结清单及审计入口；数据、模型、修复前源码和逐例结果需从独立实验资产准备。
 
-| 阶段/任务 | 代码或协议入口 | 输入前提 |
-| --- | --- | --- |
-| A 原报告检索 | `scripts/retrieval/run_vector_batch.py` | 本地数据、修复前源码、Embedding 模型与 ES；默认基础对照范围不等于完整 500 条 |
-| B 功能推测与检索 | `scripts/experiments/run_direct_hypothesis.py`；[流程](direct-report-hypothesis.md) | 报告生成模型服务、共享检索配置与对应样本清单 |
-| A+B 固定初排重放 | `scripts/retrieval/run_current_baseline.py`；[注册说明](current-baseline.md) | 已审计的 A/B 排名和结构特征；不执行 C |
-| 两种候选池＋逐块 Max 配对评分 | `scripts/experiments/run_ab_structure_c500.py`；[协议](ab-structure-c500.md) | 冻结 500 条、已保存 A/B 检索结果、初排研究产物和 Reranker |
-| 结构初排＋raw 三项融合，500 条 | `scripts/experiments/run_ab_structure_newc500.py`；[配置](../configs/experiments/ab_structure_newc500.json) | 上一步的配对 Max 分数、已存联合评分及独立审计产物；校验后复用并补齐新文件评分 |
-| 结构初排＋0.6B raw／有界融合，全量 | `scripts/experiments/run_bounded_c_full_swe.py`；[协议](c-bounded-full-swe-20261202.md) | 全量 A/B、结构初排、历史 500 条及可核验评分缓存 |
-| 结构初排＋4B／8B raw 三项融合，全量 | `scripts/experiments/run_reranker_capacity_full.py`；[协议](reranker-capacity-full-20261202.md) | 对应模型的容量 500 条缓存及全量输入；每模型补算其余 1,794 条 |
-| 多数据集结构与系数验证 | `scripts/experiments/run_multidata_coefficients.py`；[协议](multidata-coefficient-results-20261125.md#冻结协议与复现) | GHRB/SWE 数据、源码、A/B 排名和对应阶段模型 |
+| 任务 | 入口 | 范围 |
+|---|---|---|
+| 校验A+B注册 | `python scripts/retrieval/run_current_baseline.py --check-only` | 校验`ab_structure_v1`及来源代码，不调用模型 |
+| 校验冻结C | `python scripts/experiments/run_current_reranking.py --check-only` | 验证完整蒸馏包、模型/适配器、输入与文件哈希 |
+| 评分冻结C输入 | `python scripts/experiments/run_current_reranking.py --help` | 对已准备输入重放原始0.6B、仅Max或完整蒸馏；需新输出路径 |
+| 数据/检索准备 | [数据说明](datasets.md)、[语义检索](semantic-retrieval.md) | 先准备数据、修复前快照、Embedding和ES，再按冻结协议建立A/B输入 |
+| 当前与历史实验 | [正式结果](experiment-overview.md)、[A/B消融](ab-experiments.md)、[C消融](c-experiments.md) | 历史运行器不等同于空目录一键复现 |
 
-先检查已登记的 A+B 子阶段和完整组合入口：
-
-```bash
-python scripts/retrieval/run_current_baseline.py --check-only
-python scripts/experiments/run_ab_structure_newc500.py --help
-```
-
-这些命令分别校验版本、显示参数，不代表已运行完整 A+B+C。现有完整 500 条入口是基于冻结产物的分阶段复现，不能描述为首次克隆后即可一键端到端运行。服务准备与基础检索环境见[操作指南](reproduction-requests44.md)，该指南中的 BM25/分块成绩仅作历史对照。
+完整复现需要正确数据修订、来源项目快照、模型文件、ES及逐例产物。协议/模型校验失败时应定位身份变化并新建版本，不能跳过校验、改写历史哈希或覆盖冻结结果。ES服务准备见[Elasticsearch说明](elasticsearch.md)。

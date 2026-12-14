@@ -22,9 +22,8 @@ def main(output):
         raise ValueError('IGSIL frozen selection mismatch')
     cpu = R / 'rrl/crossproject500-cpu-retry-20261116'
     gpu = R / 'rrl/crossproject500-gpu1-remaining-20261116'
-    bl = R / 'blaze-repair-20261116/merged500'
     c3 = R / 'chunk_ablation_reranking/20261112_C2_C3_500/C3'
-    groups = {'IGSIL': read(ig / 'samples.json'), 'BLAZE RRF': read(bl / 'blaze_rrf/samples.json'),
+    groups = {'IGSIL': read(ig / 'samples.json'),
               'RRL': read(cpu / 'samples.json') + read(gpu / 'samples.json'), 'C3': read(c3 / 'samples.json')}
     fields = ('dataset_row', 'repository', 'issue_id', 'before_fix_sha')
     calculated = {name: [] for name in groups}
@@ -39,13 +38,12 @@ def main(output):
                 calculated[name].append(None)
                 continue
             path = (ig / rec['result_file'] if name == 'IGSIL' else
-                    Path(rec['result_file']) if name == 'BLAZE RRF' else
                     (cpu if i <= 3 else gpu) / rec['result_file'] if name == 'RRL' else c3 / rec['result_file'])
             case = read(path)
             actual_gold = case['ground_truth'] if name == 'C3' else case['gold_files']
             if actual_gold != gold:
                 raise ValueError(f'{name} gold mismatch at {i}')
-            raw = case['routes']['blaze_rrf']['ranking'] if name == 'BLAZE RRF' else case['ranking']
+            raw = case['ranking']
             ranking = [x['file_path'] if isinstance(x, dict) else x for x in raw]
             if ranking_metrics(ranking, gold, 10) != rec['metrics']:
                 raise ValueError(f'{name} @10 metrics mismatch at {i}')
@@ -54,7 +52,7 @@ def main(output):
         audit['report_identity_checked'] += 1
     names = {'MAP@5': 'average_precision_at_k', 'MRR@5': 'reciprocal_rank_at_k',
              'Top-1': 'top_1', 'Top-5': 'top_5', 'MeanRecall@5': 'recall_at_k'}
-    cohorts = {'all500': list(range(500)), 'all_four_success': [i for i in range(500)
+    cohorts = {'all500': list(range(500)), 'all_methods_success': [i for i in range(500)
                if all(calculated[name][i] is not None for name in groups)]}
     results = {}
     for cohort, indices in cohorts.items():
@@ -64,7 +62,7 @@ def main(output):
             results[cohort][name] = {'samples': len(indices), 'successful': len(valid),
                 'metrics': {label: sum(x[field] for x in valid) / len(indices) for label, field in names.items()}}
     paired = {}
-    for name in ('BLAZE RRF', 'RRL', 'C3'):
+    for name in ('RRL', 'C3'):
         for cohort, indices in cohorts.items():
             count = Counter()
             for i in indices:

@@ -1,6 +1,8 @@
 # 实验总览与当前结论
 
-整理日期：2026-12-09；2026-12-12补充外部基线状态和[论文材料清单](paper-materials.md)（北京时间）。本次重点核对12月1—7日的训练、容量、生成模型替换与外部基线实验，已根据最终结果文件更新完成状态。本文作为持续更新的结果入口，详细协议、逐例结果与审计仍由各专题报告保存。技术名称与版本对应关系见[方法变体定义](method-variants.md)，返回[文档索引](README.md)。
+<!-- agentless-acceptance-20261214 -->
+
+2026年12月9日整理，12月12日补充外部基线状态，12月14日更新Agentless验收并完成仓库整理（北京时间）。本次重点核对12月1—7日的训练、容量、生成模型替换与外部基线实验，已根据最终结果文件更新完成状态。本文作为持续更新的结果入口，详细协议、逐例结果与审计仍由各专题报告保存。技术名称与版本对应关系见[方法变体定义](method-variants.md)，返回[文档索引](README.md)。
 
 ## 当前结论
 
@@ -8,12 +10,16 @@
 - **蒸馏路线需要分开解释。** 早期生成式教师头排、难例加权和单文件教师小试未证明稳定超过仅标签训练；新一轮学习4B的文件间原始分差，已改善未训练0.6B基座，但尚未隔离相对同协议仅标签训练的增量。不能把早期停止结论推广到所有蒸馏，也不能把新结果直接归为教师监督的独有收益。
 - **四款B生成模型替换均已完成全量流程。** Mistral-7B／Qwen2.5-Coder-7B于12月6日完成，Gemma-4-12B-it／Qwen2.5-7B-Instruct于12月7日完成。与原Qwen3-8B在各自共同成功测试样本上比较，Gemma的完整蒸馏C有小幅正向点估计，其余三款MAP均下降；Gemma全量有71条生成失败，尚无显著性结论或默认模型替换。
 - **模型容量与分数有界化已有全量结论。** 未训练0.6B／4B／8B均覆盖SWE 2,294条，MAP分别为0.687220／0.741035／0.748016；8B相对4B的预设比较未显著。T=12中心截断只改变2条报告的顺序，作为有界变体保留。
-- **外部基线进度已更新。** GHRB的RRL、IGSIL／CoSIL、BLAgent均完成134条运行和审计；Bench4BL仅完成各3条冒烟，全量暂缓。Agentless已接入，但按用户要求暂停在六例冒烟中的2例，全量未启动。
+- **Agentless于12月14日完成全量验收。** 2,294条逐例审计和134条失败补审均通过，正式比较保留本地模型适配说明。GHRB的RRL、IGSIL／CoSIL、BLAgent完成134条运行和审计，Bench4BL仅完成各3条冒烟、全量暂缓，这些条目继续采用12月12日核对状态。
 - **主线公式与评价边界继续保留。** 系数迁移未得到跨数据集一致更优组合；历史数据及新600／400／1,294报告划分均不是全新盲测。当前优先缺口是最终方法的GHRB评测、对应消融和统一端到端成本。
+
+## 近期在研的GHRB扩展（2026-12-14）
+
+本次整理前工作区已新增并保留GHRB实验实现：BM25、HyRER、GenLoc与Agentless配置/入口及独立审计。当前看到的`run_bm25_ghrb.py`进程仍在执行；这些文件尚未提交，也未被视为完成结果。请以其协议、实时状态及独立审计为准。清理不改动这些代码、配置、测试或后台进程；旧的SWE/Bench4BL基线文档不能代替新的GHRB实验结论。
 
 ## 方法演进与评价口径
 
-早期实验从代码表示、切块与文件聚合开始，随后验证功能推测查询B的互补性，再形成A/B候选并集、结构分数初排与代码证据重排。本文按实际计算区分B40＋A补足候选池／RRF初排、结构分数初排、逐块Max重排，以及Max＋联合证据＋初排先验重排。BM25及外部方法保留为对照。详细技术定义见[方法变体定义](method-variants.md)和[方法流程](main-method.md)，历史取舍统一见本页[早期探索](#已结束的早期探索)，系数形成过程见[历史选择依据](c-evidence-prior500.md#参照系数的历史选择依据)。
+早期实验从代码表示、切块与文件聚合开始，随后验证功能推测查询B的互补性，再形成A/B候选并集、结构分数初排与代码证据重排。本文按实际计算区分B40＋A补足候选池／RRF初排、结构分数初排、逐块Max重排，以及Max＋联合证据＋初排先验重排。BM25及外部方法保留为对照。详细技术定义见[方法变体定义](method-variants.md)和[方法流程](main-method.md)，历史取舍统一见本页[早期探索](#已结束的早期探索)，系数形成过程见[历史选择依据](c-experiments.md)。
 
 当前参照为：
 
@@ -40,7 +46,7 @@ A为原报告语义检索，B为功能推测检索，E为结构匹配；z为最�
 
 ## 早期检索与全量对照：SWE 2,294条
 
-早期表示、切块和查询实验逐步确定AST64及直接功能推测路线；小批比较见[切块结论](chunking-conclusions.md)和[早期探索](#已结束的早期探索)。随后全量检索与逐块Max重排均于11月20日完成，结果已补回原专题页。
+早期表示、切块和查询实验逐步确定AST64及直接功能推测路线；小批比较见[切块结论](semantic-retrieval.md)和[早期探索](#已结束的早期探索)。随后全量检索与逐块Max重排均于11月20日完成，结果已补回原专题页。
 
 | 全量2,294条 | MAP@10 | Top1 | Top10 |
 | --- | ---: | ---: | ---: |
@@ -51,7 +57,7 @@ A为原报告语义检索，B为功能推测检索，E为结构匹配；z为最�
 | R0：原报告召回＋逐块Max重排 | 0.640234 | 59.20% | 91.59% |
 | FULL：B40＋A补足候选池、RRF初排、混合选块＋逐块Max重排 | 0.643471 | 59.72% | 92.07% |
 
-来源：[全量检索与核验](recall-full-swe.md)、[RRF初排与逐块Max重排全量核验](reranker-full-swe.md)。H0/F/FULL共享1条上游失败并保留零分。`FULL`是该实验保留的历史键，其技术定义为上表所列流程，不包含联合证据或初排先验融合。
+来源：[全量检索与核验](ab-experiments.md)、[RRF初排与逐块Max重排全量核验](c-experiments.md)。H0/F/FULL共享1条上游失败并保留零分。`FULL`是该实验保留的历史键，其技术定义为上表所列流程，不包含联合证据或初排先验融合。
 
 11月22日结构初排`ab_structure_v1`在全量2,294条上的MAP为0.621854；开发500条之外的1,794条为0.622239，Top10为90.52%。这是A+B子阶段。结构初排后的三项原始分数融合已于12月2—3日扩至全量，结果见后文；参数选择及冻结入口见[初排注册](current-baseline.md)。
 
@@ -66,7 +72,7 @@ A为原报告语义检索，B为功能推测检索，E为结构匹配；z为最�
 
 在同一结构初排候选池内，三项原始分数融合相对逐块Max重排增加0.042552 MAP；相对B40＋A补足候选池上的同一三项融合仅增加0.000879，额外收益未显著。8B的Top10下降来自新增失败，成功输出仍保持原前十集合。Astra先完成100条历史开发验证，再扩展为500条教师数据；100条是500条的子集，不能累计为600个独立样本。
 
-详细记录：[结构初排＋三项原始分数融合](ab-structure-newc500.md)、[生成式8B头排500](ab-newc-8b500-20261125.md)、[Astra100](astra-dev100-20261128.md)、[Astra教师500及数据包](astra-teacher500-20261128.md)。8B/Astra使用完整报告，0.6B融合使用短查询，未单独隔离报告长度与模型能力。
+详细记录：[结构初排＋三项原始分数融合](ab-experiments.md)、[生成式8B头排500及其边界](c-experiments.md)、[Astra100](blranker-distillation.md)、[Astra教师500及数据包](blranker-distillation.md)。8B/Astra使用完整报告，0.6B融合使用短查询，未单独隔离报告长度与模型能力。
 
 ## 蒸馏与容量：历史77条复核
 
@@ -86,7 +92,7 @@ A为原报告语义检索，B为功能推测检索，E为结构匹配；z为最�
 
 原0.6B学生在312条训练报告上的Top1为85.26%，Astra为96.79%；原4B仅标签/蒸馏为88.46%/88.14%。这支持“当前设置未充分拟合教师”，但没有隔离优化、输入结构、适配容量与监督增量，不能据此认定参数量是唯一原因。
 
-详细记录：[8B→0.6B](head-distillation-20261128.md)、[Astra→0.6B](astra-distillation-20261128.md)、[容量诊断](astra-student-capacity-analysis-20261128.md)、[4B对照](distillation-4b-20261129.md)。
+详细记录：[8B→0.6B](blranker-distillation.md)、[Astra→0.6B](blranker-distillation.md)、[容量诊断](blranker-distillation.md)、[4B对照](blranker-distillation.md)。
 
 ## 12月1日新增结果与停止结论
 
@@ -101,7 +107,7 @@ A为原报告语义检索，B为功能推测检索，E为结构匹配；z为最�
 | 难例加权，仅标签 | 0.728054 | 73.65% | 0.708284 | 70.78% |
 | 难例加权，教师信号 | 0.729065 | 73.95% | 0.711675 | 70.78% |
 
-新方案对种子敏感，没有通过两个种子均不退化等预设条件；开发仍选择仅标签。历史77条有正向点估计，但相对原排名蒸馏无改善，主比较未显著。**本轮已停止这套固定数据上的排名/困难对加权调参，不等于证明所有蒸馏无效。** 见[训练信号报告](distillation-4b-signal-20261201.md)。
+新方案对种子敏感，没有通过两个种子均不退化等预设条件；开发仍选择仅标签。历史77条有正向点估计，但相对原排名蒸馏无改善，主比较未显著。**本轮已停止这套固定数据上的排名/困难对加权调参，不等于证明所有蒸馏无效。** 见[训练信号报告](blranker-distillation.md)。
 
 ### 单文件教师：缩小版完成，原800次计划未完整执行
 
@@ -115,7 +121,7 @@ A为原报告语义检索，B为功能推测检索，E为结构匹配；z为最�
 
 三组命中/失误报告完全相同，单文件学生未达到相对两个对照MAP至少增加0.003的门槛，按约定结束。其教师偏好损失略降，但正负严格对一致率与仅标签组同为97.21%；没有观察到教师特有的首位纠错收益，也不能据此证明增益为零或训练已充分。
 
-[17:55技术审查](pointwise-distillation-technical-audit-20261201.md)是历史截点；最终状态以[18:51完成的小实验](pointwise-teacher-pilot-20261201.md)和[后续知识传递诊断](distillation-transfer-diagnosis-20261201.md)为准。原监督50条的联合教师组仅作次要参照，不与30条教师组混成主对照。
+[17:55技术审查](blranker-distillation.md)是历史截点；最终状态以[18:51完成的小实验](blranker-distillation.md)和[后续知识传递诊断](blranker-distillation.md)为准。原监督50条的联合教师组仅作次要参照，不与30条教师组混成主对照。
 
 ### 共同系数迁移与BeetleBox深度回放
 
@@ -128,15 +134,15 @@ A为原报告语义检索，B为功能推测检索，E为结构匹配；z为最�
 | BeetleBox全500，融合扩大至前20 | 0.271626 | 0.274641 | 事后回放，Top1少1条 |
 | BeetleBox全500，融合扩大至前50 | 0.271626 | 0.274787 | 事后回放，Top1少1条 |
 
-共同原始参数为`(α,γ,β,λ)=(0,1,.7,6)`；α为0仍保留A参与候选和选块。共同归一化参数在Bench4BL/BeetleBox上的MAP为0.443603/0.278416，同样无改善。两数据集四项迁移主比较的Holm校正p均为1，不证明等效或必然更差。见[多数据集结果](multidata-coefficient-results-20261125.md)、[Bench4BL结果](bench4bl-coefficient-results-20261125.md)、[共同系数迁移](shared-coefficient-transfer-20261201.md)。
+共同原始参数为`(α,γ,β,λ)=(0,1,.7,6)`；α为0仍保留A参与候选和选块。共同归一化参数在Bench4BL/BeetleBox上的MAP为0.443603/0.278416，同样无改善。两数据集四项迁移主比较的Holm校正p均为1，不证明等效或必然更差。见[多数据集结果](coefficient-generalization.md)、[Bench4BL结果](coefficient-generalization.md)、[共同系数迁移](coefficient-generalization.md)。
 
 BeetleBox结构初排（structure_ast_v2）＋0.6B三项原始分数融合相对同候选池逐块Max重排的MAP为0.271626对0.247335，已有同批收益。500条按最早受限环节分为：2失败、125无可检索标签、23漏于A/B并集、9被结构初排Top50淘汰、48未进逐块Max前十、127前十内未排第一、166首位命中。
 
-125条成功但无可检索标签中，116条的全部标签在修复前存在、仅被类型过滤。完整候选库的理想MAP上界为0.588744，固定前十为0.385850；均是标签辅助诊断。另有3例跨仓库同号关联疑点，非随机抽查不能估计整体错误率。扩大前50只救回14个Top10命中，同时破坏4个，未救回新首位。见[正式结果](beetlebox500-results-20261128.md)、[11月29日失效分析](beetlebox500-failure-analysis-20261129.md)、[12月1日深度诊断](beetlebox-diagnosis-20261201.md)。
+125条成功但无可检索标签中，116条的全部标签在修复前存在、仅被类型过滤。完整候选库的理想MAP上界为0.588744，固定前十为0.385850；均是标签辅助诊断。另有3例跨仓库同号关联疑点，非随机抽查不能估计整体错误率。扩大前50只救回14个Top10命中，同时破坏4个，未救回新首位。见[正式结果](dataset-diagnostics.md)、[11月29日失效分析](dataset-diagnostics.md)、[12月1日深度诊断](dataset-diagnostics.md)。
 
 ## 12月2—3日完成：模型容量与有界融合全量实验
 
-[固定500条重排模型容量对照](reranker-capacity500-20261202.md)已于12月2日完成；[4B／8B全量2,294条](reranker-capacity-full-20261202.md)已于12月3日02:50完成并通过独立核验。三个尺寸均采用结构初排`ab_structure_v1`及三项原始分数融合；每个模型评分全部所选代码块，以自身Max确定前十，再为自身前十计算联合评分。这改变整个C阶段的模型，上文的生成式8B头排或4B学生只作用于已有前十。
+[固定500条重排模型容量对照](c-experiments.md)已于12月2日完成；[4B／8B全量2,294条](c-experiments.md)已于12月3日02:50完成并通过独立核验。三个尺寸均采用结构初排`ab_structure_v1`及三项原始分数融合；每个模型评分全部所选代码块，以自身Max确定前十，再为自身前十计算联合评分。这改变整个C阶段的模型，上文的生成式8B头排或4B学生只作用于已有前十。
 
 | SWE全量2,294条 | MAP@10 | Top1 | Top10 |
 | --- | ---: | ---: | ---: |
@@ -144,13 +150,13 @@ BeetleBox结构初排（structure_ast_v2）＋0.6B三项原始分数融合相对
 | 结构初排＋4B三项原始分数融合 | 0.741035 | 73.06% | 94.90% |
 | 结构初排＋8B三项原始分数融合 | 0.748016 | 73.45% | 94.94% |
 
-三组均为2,293成功、1条既有上游失败计零。0.6B来自[分数有界化全量实验](c-bounded-full-swe-20261202.md)的`raw`对照；4B／8B来自容量全量实验，三组输入规则与原始融合公式对齐，但缓存复用及推理批次不同。上述跨实验差值为描述性比较。4B／8B在其余1,794条上的预设MAP和Top1比较均未达显著，不能宣布8B稳定优于4B。
+三组均为2,293成功、1条既有上游失败计零。0.6B来自[分数有界化全量实验](c-experiments.md)的`raw`对照；4B／8B来自容量全量实验，三组输入规则与原始融合公式对齐，但缓存复用及推理批次不同。上述跨实验差值为描述性比较。4B／8B在其余1,794条上的预设MAP和Top1比较均未达显著，不能宣布8B稳定优于4B。
 
-**中心截断有界融合：** [T=12方案及开发选择](c-bounded-scores-20261202.md)固定结构初排和Max前十，在前十内分别对z/u减中位数、截断到[−12,12]并映射到[0,1]，再以`.6Z+.2U+.2(p/1.5)`融合。[全量核验](c-bounded-full-swe-20261202.md)已于12月2日完成：0.6B的`raw`／`clip12` MAP为0.687220／0.687438，只有2条报告改变前十顺序、1条AP提高。它是分数有界化对照，尚未替换原始logit融合基线，不将这一微小变化称为显著提点。
+**中心截断有界融合：** [T=12方案及开发选择](c-experiments.md)固定结构初排和Max前十，在前十内分别对z/u减中位数、截断到[−12,12]并映射到[0,1]，再以`.6Z+.2U+.2(p/1.5)`融合。[全量核验](c-experiments.md)已于12月2日完成：0.6B的`raw`／`clip12` MAP为0.687220／0.687438，只有2条报告改变前十顺序、1条AP提高。它是分数有界化对照，尚未替换原始logit融合基线，不将这一微小变化称为显著提点。
 
 ## 12月3—4日完成：Max与联合分差蒸馏、基线冻结
 
-这轮实验由[容量与阶段贡献分析](reranker-capacity-full-20261202.md#两阶段与新增命中拆分2026-12-03)出发：大模型的主要改善已在逐块Max阶段出现，因此先让0.6B学习4B的文件间Max原始logit分差，再固定Max前十、训练独立的联合评分学生。它改变全部所选代码块的评分和前十入围，区别于早期只在既有前十内学习生成式教师排序。
+这轮实验由[容量与阶段贡献分析](c-experiments.md)出发：大模型的主要改善已在逐块Max阶段出现，因此先让0.6B学习4B的文件间Max原始logit分差，再固定Max前十、训练独立的联合评分学生。它改变全部所选代码块的评分和前十入围，区别于早期只在既有前十内学习生成式教师排序。
 
 两阶段共用600训练／400开发／1,294测试和两个随机种子，每阶段每报告固定12个文件对。按开发集规则选择Max学习率5e-5、第3轮；联合学习率5e-5、第2轮。两阶段适配器分别加载独立原始0.6B基座，不叠加、不集成，也不按测试选择种子。
 
@@ -162,9 +168,9 @@ BeetleBox结构初排（structure_ast_v2）＋0.6B三项原始分数融合相对
 
 训练模型为两种子指标的算术均值。完整蒸馏相对原始基座累计增加0.040935 MAP、6.144个百分点Top1。联合阶段额外增加0.008103 MAP、1.275个百分点Top1，两个种子方向一致，但未达到预设2个百分点目标；固定Max前十，所以该阶段不增加Top10。
 
-联合选模复核修正了浮点Top1并列判断：按原开发规则应由MAP破平，最终从2e-5第2轮改为5e-5第2轮。修正发生在初次测试已经查看后，没有追加训练或按测试择优；最终成绩以修正目录为准。完整说明见[联合分差蒸馏](joint-margin-distillation-20261204.md)。本轮累计收益以未训练基座为参照，联合阶段则以仅Max蒸馏为参照；尚缺同协议仅标签训练对照。测试来自已观察语料，也不是跨项目验证。
+联合选模复核修正了浮点Top1并列判断：按原开发规则应由MAP破平，最终从2e-5第2轮改为5e-5第2轮。修正发生在初次测试已经查看后，没有追加训练或按测试择优；最终成绩以修正目录为准。完整说明见[联合分差蒸馏](blranker-distillation.md)。本轮累计收益以未训练基座为参照，联合阶段则以仅Max蒸馏为参照；尚缺同协议仅标签训练对照。测试来自已观察语料，也不是跨项目验证。
 
-12月4日已将完整蒸馏版本登记为后续C实验默认起点，保留原始0.6B和仅Max蒸馏。冻结包包含两个种子的四个适配器、基础模型、输入与划分，以及三组方案全部划分共11,470条模型－报告预测，完整性和预测复算通过。训练预测只用于归档，不用全量含训练数据的成绩代替测试结论。详见[Max实验](max-margin-distillation-20261203.md)、[冻结包与入口](frozen-distilled-baseline-20261204.md)。
+12月4日已将完整蒸馏版本登记为后续C实验默认起点，保留原始0.6B和仅Max蒸馏。冻结包包含两个种子的四个适配器、基础模型、输入与划分，以及三组方案全部划分共11,470条模型－报告预测，完整性和预测复算通过。训练预测只用于归档，不用全量含训练数据的成绩代替测试结论。详见[Max实验](blranker-distillation.md)、[冻结包与入口](frozen-distilled-baseline-20261204.md)。
 
 ## 12月6—7日完成：B阶段生成模型替换
 
@@ -189,7 +195,7 @@ BeetleBox结构初排（structure_ast_v2）＋0.6B三项原始分数融合相对
 
 Gemma在其共同成功子集上有小幅正向点估计，但全量生成失败最多；这组结果尚无显著性检验，不能据此宣布稳定优于原生成器。其他三款在各自共同成功子集上的MAP下降。当前结果支持继续保留原Qwen3作为参照，没有执行默认生成器替换。各配对也不是同一个五模型共同样本集合。
 
-两轮最终比较文件均为`completed`、`is_final=true`，已完成两个seed及三种C的汇总；旧“全量运行中”只代表12月4—5日历史截点。原始0.6B对照采用冻结包重评口径，不能混入早期raw缓存成绩。协议、逐seed、检索阶段及三组C的详细结果见[首轮替换](b-generator-swap-20261204.md)和[追加模型](b-generator-additional-20261205.md)。
+两轮最终比较文件均为`completed`、`is_final=true`，已完成两个seed及三种C的汇总；旧“全量运行中”只代表12月4—5日历史截点。原始0.6B对照采用冻结包重评口径，不能混入早期raw缓存成绩。协议、逐seed、检索阶段及三组C的详细结果见[首轮替换](b-generator-experiments.md)和[追加模型](b-generator-experiments.md)。
 
 ## 外部基线与数据集：完成、暂缓和暂停
 
@@ -203,22 +209,22 @@ GHRB的三个本地复现版于12月3日完成134条、16个Java项目的运行�
 
 BLAgent在此共同样本集合上的点估计最高。IGSIL有42条上下文超限和1条无效排名，原生最多返回5文件，不补到10；结果保留各方法本地适配与预算限制。这里尚不含本项目最终蒸馏A+B+C的GHRB成绩。详见[GHRB协议与结果](ghrb-external-20261203.md)、[成功样本及共同集合报告](../results/ghrb_external/20261203_v1/reporting_success_only/report.md)。
 
-| 其他外部工作 | 截至12月12日核对的状态 | 可支持的结论 |
+| 其他外部工作 | 核对状态，Agentless为12月14日，其他为12月12日 | 可支持的结论 |
 | --- | --- | --- |
 | Bench4BL外部基线 | RRL／IGSIL／BLAgent各3条冒烟通过；9,459条全量未启动、未排队 | 已验证实现可执行，不能当作全量效果比较 |
-| Agentless文件级定位 | 12月9日恢复GPU实验，六例冒烟及核验通过；全量2,294条已处理（2,160成功、134失败），控制器在独立审计阶段中止 | 尚未通过全量独立审计，不纳入已验收的正式效果表 |
-| GenLoc文件级定位 | seed42已通过审计，seed43仍在运行；12月12日决定seed43完成并审计后结束，取消seed44 | 可引用已审计seed42；两次汇总需等seed43完整通过审计 |
-| LocAgent文件级定位 | 12月11日启动2,294条，每例两条轨迹，当前仍在运行 | 尚无经完整审计的全量成绩 |
+| Agentless文件级定位 | 12月14日全量独立审计及失败补审通过，2,160成功、134失败，0待处理 | 可作为本地模型适配版纳入全量与冻结测试1,294条比较 |
+| GenLoc文件级定位 | seed42/43各完成2,294条并通过审计，分别2,250/2,249成功；seed44按指令取消 | 报告两次结果及算术均值，不称三次重复 |
+| LocAgent文件级定位 | 2,294条、每例两条轨迹；12月14日10:28记录为2,261已处理、1,466成功、795失败、33待处理 | 仍在运行，不作为正式成绩 |
 
-Agentless的12月5日暂停标记已随12月9日恢复归档到`results/agentless/pause_history/`；12月12日核对的[控制器状态](../results/agentless/20261209_gpu_v2/controller_status.json)为`stopped`、`stage=full_audit`。全量推理完成与独立审计通过分别判断。本次仅整理材料；专题见[Bench4BL](bench4bl-external-20261203.md)、[Agentless](agentless-full-swe-20261205.md)、[GenLoc](genloc-full-swe-20261209.md)、[LocAgent](locagent-full-swe-20261211.md)。
+Agentless的12月5日暂停标记已随12月9日恢复归档到`results/agentless/pause_history/`。原审计因共享模块整文件哈希变化中止，12月14日已严格核对11份运行快照和实际共用函数，并完成全量CPU重算。原失败日志与旧控制器状态保留，最新证据见[全量验收](../results/agentless/20261209_gpu_v2/full2294/verification.json)和[恢复验收汇总](../results/agentless/20261209_gpu_v2/acceptance_20261214/acceptance.json)。LocAgent状态见专题与实时控制器记录；其余方法专题见[Bench4BL](bench4bl-external-20261203.md)、[Agentless](agentless-full-swe-20261205.md)、[GenLoc](genloc-full-swe-20261209.md)、[LocAgent](locagent-full-swe-20261211.md)。
 
-## 当前正式实验待补范围（2026-12-09）
+## 当前正式实验待补范围（状态更新至2026-12-14）
 
-**当前范围：** SWE本地2,294条作为主实验；GHRB完整134条作为单独的跨数据集／跨语言迁移RQ，外部三方法已完成，本项目最终方法尚待统一评测。Bench4BL保留冒烟结果，**不启动或排队9,459条全量**。外部基线状态于12月12日补充核对：Agentless待全量审计通过，GenLoc按两种子计划收尾，LocAgent继续既有全量运行。
+**当前范围：** SWE本地2,294条作为主实验；GHRB完整134条作为单独的跨数据集／跨语言迁移RQ，外部三方法已完成，本项目最终方法尚待统一评测。Bench4BL保留冒烟结果，**不启动或排队9,459条全量**。Agentless于12月14日通过全量验收。GenLoc seed42/43现已完整审计并汇总；LocAgent仍在执行全量运行。
 
-**数据集选型补充：** [选型依据](dataset-selection-20261203.md)保留文献采用范围；最终实验设计以SWE主实验＋GHRB迁移RQ为准。GHRB曾用于系数搜索，需披露历史使用，不能称为完全未见的盲测。下表其他数据集条目仅记录既有缺口，不代表执行任务。
+**数据集选型补充：** [选型依据](datasets.md)保留文献采用范围；最终实验设计以SWE主实验＋GHRB迁移RQ为准。GHRB曾用于系数搜索，需披露历史使用，不能称为完全未见的盲测。下表其他数据集条目仅记录既有缺口，不代表执行任务。
 
-按用户确定的范围，**暂不补生成式模型对多个候选文件的联合／头部排序（包括Qwen3-8B及Astra扩展），不补BLAZE**；相应回退与升级路由不列入当前计划。历史结果保留供查阅。这里排除的是生成式多文件排序，现有C中由Reranker计算的单文件多块联合评分`u`及其消融仍在范围内。
+按用户确定的范围，**暂不补生成式模型对多个候选文件的联合／头部排序（包括Qwen3-8B及Astra扩展），不补BLAZE**；相应回退与升级路由不列入当前计划。BLAZE专用实现与实验对比已于12月14日移除，历史结果见[归档说明](blaze-archive.md)。这里排除的是生成式多文件排序，现有C中由Reranker计算的单文件多块联合评分`u`及其消融仍在范围内。
 
 | 待补项 | 目标与已有范围 | 所需工作 |
 | --- | --- | --- |
@@ -234,22 +240,22 @@ SWE的A/B检索、结构初排、0.6B Max、raw三项融合、raw去先验、中
 
 **已完成的探索性回放：** 历史SWE500上，生成式8B无效输出回退结构初排＋0.6B三项原始分数融合后MAP/Top1为0.757423/77.0%；8B与该参照首位分歧或输出无效时升级Astra，181条升级后为0.803273/84.8%。这些是查看历史数据后提出规则的回放，没有新模型调用或新盲测，不能作为已验证部署效果。
 
-**历史建议的适用范围：** 回退/分歧升级按12月3日决定暂不推进。BeetleBox标签关联审查、配置/模板候选覆盖、关键方法证据覆盖诊断及同预算选块仍可作为备选研究方向；扩大证据覆盖、训练新选块器和候选池外一跳检索都是方案，不自动纳入上表正式补全清单。详见[历史研究方向及先导停止条件](research-directions-20261201.md)。
+**历史建议的适用范围：** 回退/分歧升级按12月3日决定暂不推进。BeetleBox标签关联审查、配置/模板候选覆盖、关键方法证据覆盖诊断及同预算选块仍可作为备选研究方向；扩大证据覆盖、训练新选块器和候选池外一跳检索都是方案，不自动纳入上表正式补全清单。详见[历史研究方向及先导停止条件](c-experiments.md)。
 
 ## 已结束的早期探索
 
-这些记录解释方法演进，不作为当前待执行计划。小批样本大多已参与历史开发，成绩不能当作新的独立盲测结果。详细旧页保存在本地 `.local/docs-archive/`；原始协议、评分和审计仍在对应 `results/` 目录。早期两轮C评分LoRA的训练协议与负结果已并入[训练诊断](distillation-transfer-diagnosis-20261201.md#历史lora训练与负结果)。
+这些记录解释方法演进，不作为当前待执行计划。小批样本大多已参与历史开发，成绩不能当作新的独立盲测结果。清理前旧页、代码和配置可从分支`codex/backup/pre-slim-20261214`恢复；未提交工作区字节级备份在`.local/maintenance/20261214-repository-cleanup/working-tree-before.tar.gz`。原始协议、评分和审计仍在对应`results/`目录。早期两轮C评分LoRA的训练协议与负结果已并入[训练诊断](blranker-distillation.md)。
 
 | 探索路线 | 已完成结果与取舍 | 原始产物 |
 | --- | --- | --- |
 | OB／EB／S2R报告增强 | Requests44上23种查询／融合均未超过原文MAP 0.6289；未采用为默认。 | `results/report_enrichment/20261109_152957_988093_retrieval/` |
-| 补全后功能推测 | Requests44最佳小权重融合MAP 0.6457，对照0.6317，仅为探索结果。后续180条固定协议与直接推测结果见[功能推测](direct-report-hypothesis.md)。 | `results/report_hypothesis/` |
+| 补全后功能推测 | Requests44最佳小权重融合MAP 0.6457，对照0.6317，仅为探索结果。后续180条固定协议与直接推测结果见[功能推测](ab-experiments.md)。 | `results/report_hypothesis/` |
 | 原文与推测融合 | 180条最佳探索融合仅比B提高约0.0023 MAP且损失Top10；45条等权RRF曾改善，但后续90条三种修复均未通过事前筛选，固定权重收益不稳定。 | `results/direct_report_fusion/20261111_014956_813863/`；`results/fusion_pilot/20261114_fixed45/`；`results/fusion_diagnosis/20261117_repair90/` |
 | 事实摘要与功能推测 | 12条等长比较中全文推测优于全文摘要，但共同成功样本、自然长度及截断分层改变结论；不能视为已证实的推理能力增益，未替换查询策略。 | `results/query_mechanism/20261118_pilot12/` |
-| 生成式8B追加头排 | 45条开发选择Top10方案，历史90条MAP为0.780866、Top1为76/90；相对本地BLAgent的MAP比较经Holm校正未达0.05，后续500条见[扩展分析](c3-joint500-analysis.md)。 | `results/c3_improvement_pilot/20261119/` |
+| 生成式8B追加头排 | 45条开发选择Top10方案，历史90条MAP为0.780866、Top1为76/90；相对本地BLAgent的MAP比较经Holm校正未达0.05，后续500条见[扩展分析](c-experiments.md)。 | `results/c3_improvement_pilot/20261119/` |
 | 显式证据与源码补充 | 显式引文／行号方案45条仅25条严格成功，放宽校验后的排名仍低于普通8B；结构补充相对词面补充仅增加0.001570 MAP、未显著，对普通方案的改善主要来自恢复1条输出失败。均未升为默认。 | `results/c3_evidence_pilot/20261119/`；`results/c3_context_pilot/20261120/` |
 | 主动核查与两步查证 | 单轮主动核查90条相对普通8B增加0.007407 MAP，区间跨零；两步查证在两批90条均未超过普通8B且增加成本，未接入默认流程。 | `results/c_agent90/round1/`；`results/c_closed_exploration/v1/` |
-| 保守纠错与三项融合 | λ=4与β=.25分别经过开发选择及冻结复核；组合在历史500之外180条上MAP由0.626404升至0.692854。协议与后续500条见[正式报告](c-evidence-prior500.md#参照系数的历史选择依据)。额外偏序约束未改善小模型组合，收益不能全部归于混合选块。 | `results/conservative_reranking/20261123_v3/`；`results/evidence_packets/20261123_v2/`；`results/c_evidence_prior/20261123_validation180/` |
+| 保守纠错与三项融合 | λ=4与β=.25分别经过开发选择及冻结复核；组合在历史500之外180条上MAP由0.626404升至0.692854。协议与后续500条见[正式报告](c-experiments.md)。额外偏序约束未改善小模型组合，收益不能全部归于混合选块。 | `results/conservative_reranking/20261123_v3/`；`results/evidence_packets/20261123_v2/`；`results/c_evidence_prior/20261123_validation180/` |
 
 作为历史备选，8B偏序保护在320条复核中将“仅失败回退”的首位误改从24条降至9条，但MAP增量仅0.001674且区间跨零；这一分支没有自动纳入当前方案。以上结果与先前日期汇总中的“下一步”分开解释。
 
@@ -257,15 +263,15 @@ SWE的A/B检索、结构初排、0.6B Max、raw三项融合、raw去先验、中
 
 | 工作 | 核心产物 |
 | --- | --- |
-| 结构初排＋0.6B三项原始分数融合，历史500 | [报告](ab-structure-newc500.md)、[逐报告结果](../results/ab_structure_newc/20261123_fixed500/cases) |
-| 4B／8B三项原始分数融合，全量2,294 | [报告](reranker-capacity-full-20261202.md)、[独立核验](../results/reranker_capacity/20261202_full2294/analysis/independent_audit.json) |
-| 0.6B原始／中心截断有界融合，全量2,294 | [报告](c-bounded-full-swe-20261202.md)、[核验](../results/bounded_c_full_swe/20261202_v1/verification.json) |
-| Max与联合分差蒸馏 | [Max报告](max-margin-distillation-20261203.md)、[联合报告及选模修正](joint-margin-distillation-20261204.md)、[最终联合核验](../results/joint_margin_distillation/20261204_v1/selection_correction_20261204/analysis/independent_audit.json) |
+| 结构初排＋0.6B三项原始分数融合，历史500 | [报告](ab-experiments.md)、[逐报告结果](../results/ab_structure_newc/20261123_fixed500/cases) |
+| 4B／8B三项原始分数融合，全量2,294 | [报告](c-experiments.md)、[独立核验](../results/reranker_capacity/20261202_full2294/analysis/independent_audit.json) |
+| 0.6B原始／中心截断有界融合，全量2,294 | [报告](c-experiments.md)、[核验](../results/bounded_c_full_swe/20261202_v1/verification.json) |
+| Max与联合分差蒸馏 | [Max报告](blranker-distillation.md)、[联合报告及选模修正](blranker-distillation.md)、[最终联合核验](../results/joint_margin_distillation/20261204_v1/selection_correction_20261204/analysis/independent_audit.json) |
 | 当前完整蒸馏0.6B默认起点 | [使用说明](frozen-distilled-baseline-20261204.md)、[活动注册](../configs/baselines/current_reranking.json)、[封存记录](../results/frozen_baselines/full_distilled_0p6b_20261204_v1_receipt.json) |
-| B生成器Mistral／Coder替换 | [报告](b-generator-swap-20261204.md)、[三组C与双种子最终比较](../results/b_generator_swap/20261204_v1/evaluation_distilled/comparison.json) |
-| B生成器Gemma／Qwen通用版追加 | [报告](b-generator-additional-20261205.md)、[最终比较](../results/b_generator_swap/20261205_additional_v1/evaluation_distilled/comparison.json) |
+| B生成器Mistral／Coder替换 | [报告](b-generator-experiments.md)、[三组C与双种子最终比较](../results/b_generator_swap/20261204_v1/evaluation_distilled/comparison.json) |
+| B生成器Gemma／Qwen通用版追加 | [报告](b-generator-experiments.md)、[最终比较](../results/b_generator_swap/20261205_additional_v1/evaluation_distilled/comparison.json) |
 | GHRB三个外部基线 | [协议与结果](ghrb-external-20261203.md)、[成功样本及共同集合报告](../results/ghrb_external/20261203_v1/reporting_success_only/report.md) |
-| Agentless全量推理与审计状态 | [专题](agentless-full-swe-20261205.md)、[控制器状态](../results/agentless/20261209_gpu_v2/controller_status.json)、[全量推理汇总（未通过完整审计）](../results/agentless/20261209_gpu_v2/full2294/summary.json) |
+| Agentless全量及冻结测试验收 | [专题](agentless-full-swe-20261205.md)、[全量验收](../results/agentless/20261209_gpu_v2/full2294/verification.json)、[测试1,294条](../results/agentless/20261209_gpu_v2/acceptance_20261214/test1294.json)、[验收汇总](../results/agentless/20261209_gpu_v2/acceptance_20261214/acceptance.json) |
 | Astra教师500 | [结果](../results/astra_reranking/20261128_teacher500_v1/report.md)、[教师数据包](../results/astra_reranking/20261128_teacher500_v1/astra_teacher500_dataset.zip) |
 | 0.6B首轮／Astra轮 | [首轮结果](../results/head_distillation/20261128_v1/report.md)、[Astra轮结果](../results/head_distillation/20261128_astra_v1/report.md) |
 | 4B原始对照 | [结果](../results/head_distillation/20261129_4b_v1/report.md)、[冻结选择](../results/head_distillation/20261129_4b_v1/selection_locked.json) |

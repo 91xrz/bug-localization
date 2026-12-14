@@ -1,6 +1,6 @@
 # 完整蒸馏0.6B：冻结版本与后续实验起点
 
-按用户2026-12-04决定，后续蒸馏和C重排实验统一从完整蒸馏版本开始，并保留原始0.6B、仅Max蒸馏两个对照。候选与初排仍使用原有AB协议。
+按用户2026-12-04决定，后续蒸馏和C重排实验统一从完整蒸馏版本开始，并保留原始0.6B、仅Max蒸馏两个对照。该文件路径由`configs/baselines/full_distilled_0p6b_20261204_v1.json`的`documentation`字段引用，作为冻结合同保留；论文阅读索引见[复现材料清单](paper-materials.md)。
 
 冻结包：[full_distilled_0p6b_20261204_v1](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/README.md)。活动注册：[current_reranking.json](../configs/baselines/current_reranking.json)；版本定义：[full_distilled_0p6b_20261204_v1.json](../configs/baselines/full_distilled_0p6b_20261204_v1.json)。注册固定整个包的SHA256清单摘要，版本包只读；后续实验另建输出和版本，不覆盖此包。
 

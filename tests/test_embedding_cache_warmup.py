@@ -78,7 +78,7 @@ class WarmupTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text('original')
             frozen = warmup.implementation_identity(project)
-            unrelated = project / 'src/bug_localization/blaze.py'
+            unrelated = project / 'src/bug_localization/unrelated_baseline.py'
             unrelated.write_text('new unrelated baseline')
             self.assertEqual(warmup.implementation_identity(project), frozen)
             unrelated.write_text('another baseline change')

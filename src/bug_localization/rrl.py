@@ -20,7 +20,7 @@ import urllib.request
 from unittest.mock import patch
 
 from .batch import aggregate_results, write_checkpoints, write_json
-from .blaze import digest
+from .utils import digest
 from .bm25 import collect_files, prepare_report, ranking_metrics, validate_config as validate_base
 from .snapshot import get_snapshot, sha256_file
 from .vector import select_reports
@@ -233,7 +233,7 @@ def run(project, config, output_directory=None):
                'author': source_identity, 'model': model_identity, 'served_models': served,
                'server_properties': properties,
                'implementation_sha256': {name: sha256_file(Path(__file__).with_name(name))
-                                         for name in ('rrl.py', 'rrl_index.py')},
+                                         for name in ('rrl.py', 'rrl_index.py', 'utils.py')},
                'dependencies': {name: version(name) for name in ('pyserini', 'transformers', 'langchain-text-splitters')},
                'scope': 'one-report or small functional check; model/backend and shared candidates adapted; not paper reproduction'}
     write_json(folder / 'selection.json', selection)
