@@ -17,16 +17,7 @@
 
 全量指标来自[独立验收](../results/agentless/20261209_gpu_v2/full2294/verification.json)，测试指标来自[1,294条分组核验](../results/agentless/20261209_gpu_v2/acceptance_20261214/test1294.json)。本轮仍定义为Agentless完整文件级定位本地适配版，模型与候选协议见下文。
 
-2026年12月12日材料核对时，全量推理已完成，控制器停在`full_audit`。原[失败日志](../results/agentless/20261209_gpu_v2/full_audit.log)保留，旧控制器状态随本次验收归档，恢复记录见[验收汇总](../results/agentless/20261209_gpu_v2/acceptance_20261214/acceptance.json)。以下12月9日段落保留当时的启动状态。
-
-**2026-12-09：GPU冒烟6/6成功，独立核验通过，SWE全量2,294条已于北京时间15:56启动。** Qwen3-8B Q4_K_M的全部37层放在GPU0，Qwen3-Embedding-0.6B放在GPU1；核验实际服务的全层GPU放置、注意力算子、进程参数和模型身份。当前运行`20261209_gpu_v2`，使用原六条清单重新冒烟，不混入历史CPU预测。独立核验覆盖六条完整流程及3,883个检索文本块；全量仍在运行，尚无最终成绩。
-
-12月5日暂停时保留2条成功、0条失败、4条待完成，全量尚未启动；原CPU运行目录保持历史状态。暂停标记随本次明确恢复指令归档到`results/agentless/pause_history/`，CPU实验禁令继续有效。
-
-2026-12-05启动接入。用户授权六项目冒烟通过后直接运行本地SWE格式化版全部2,294条。
-最终进度以`results/agentless/20261209_gpu_v2/controller_status.json`、各运行的`summary.json`与`verification.json`为准。
-
-12月9日`gpu_v1`在第三条长输入时发现CPU注意力回退，立即停止；已有两条不作为GPU冒烟门槛。根因是固定llama.cpp二进制编译时关闭CUDA FlashAttention，启动却启用了该算子。`gpu_v2`关闭FlashAttention，使用CUDA普通注意力与F16 KV；启动核验图分段从74降至2、KV仍在CUDA、37/37层放置，并将上述证据纳入运行时与独立审计，避免仅凭权重卸载判定GPU执行。
+六例 GPU 冒烟全部通过后启用 v2 全量协议。CPU 运行与早期 GPU 注意力回退批次仅作历史故障记录。[初次审计失败日志](../results/agentless/20261209_gpu_v2/full_audit.log)和上文验收材料一并保留。
 
 ## 固定方法
 
@@ -99,9 +90,3 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
   --run results/agentless/20261209_gpu_v2/full2294 \
   --output "$agentless_recheck_dir/failure_verification.json"
 ```
-
-
-初版`20261205_v1`因接入层错误地拒绝空检索分支而停止，所有原始请求、输出和失败记录保留。独立执行作者所用LlamaIndex空文档索引确认正常返回空列表后，v2修正该运行语义，使用原六条清单重新推理；没有根据正确标签调整提示或过滤。
-
-本次全量独立核验已覆盖原始输入、精确历史源码、真实两次生成、目录过滤、源码构建分块、全部候选余弦排名、合并顺序、逐例指标与失败分母。
-仅有启动记录、部分结果或`partial_verified`不能写成全量完成。

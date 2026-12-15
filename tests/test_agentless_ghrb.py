@@ -3,7 +3,7 @@ from pathlib import Path
 
 from bug_localization.agentless_ghrb import (
     JavaAuthorCode, build_java_structure, filter_java_irrelevant_response,
-    parse_java_file_response,
+    make_java_messages, parse_java_file_response,
 )
 
 
@@ -34,6 +34,39 @@ class AgentlessGHRBJavaTests(unittest.TestCase):
         retained, audit = filter_java_irrelevant_response("src/test/java/", paths)
         self.assertEqual(retained, [paths[0]])
         self.assertEqual(audit["removed_files"], [paths[1]])
+
+    def test_nested_types_constructor_and_malformed_java(self):
+        raw = ("class Foo { Foo() {} interface Inner { String title(); } void print() {} }\n"
+               "record Item(String name) { Item { name = name.trim(); } }")
+        classes, _, lines, errors = self.author.parse_java_file(raw)
+        self.assertFalse(errors)
+        self.assertEqual(lines, raw.splitlines())
+        self.assertEqual({c["name"]: [m["name"] for m in c["methods"]] for c in classes},
+                         {"Foo": ["Foo", "print"], "Inner": ["title"], "Item": ["Item"]})
+        broken = "class Broken { void test( {"
+        _, _, lines, errors = self.author.parse_java_file(broken)
+        self.assertEqual(lines, [broken])
+        self.assertTrue(errors)
+
+    def test_java_leaf_under_dotted_folder_and_literal_report(self):
+        docs = [{"file_path": "org.test/Foo.java", "content": "// source only"}]
+        tree, audit = build_java_structure(docs, self.author)
+        self.assertEqual(audit[0]["class_count"], 0)
+        self.assertEqual(self.author.show_project_structure(tree), "org.test/\n    Foo.java\n")
+        report = "Python generator.py fails to generate Foo.java"
+        for stage in ("files", "irrelevant"):
+            messages = make_java_messages(report, tree, self.author, stage=stage)
+            self.assertIn(report, messages[-1]["content"])
+        with self.assertRaises(ValueError):
+            build_java_structure(docs + docs, self.author)
+
+    def test_exact_match_and_literal_prefixes_only(self):
+        paths = ["src/A.java", "src/AB.java", "test/A.java"]
+        ranked, audit = parse_java_file_response("unknown.java\nsrc/A.java\n src/AB.java\ntest/A.java", paths)
+        self.assertEqual(ranked, [paths[0], paths[2]])
+        self.assertEqual(audit["invalid_lines"], ["unknown.java", " src/AB.java"])
+        kept, _ = filter_java_irrelevant_response("src/A.java\ntest/\nsrc/AB.py", paths)
+        self.assertEqual(kept, ["src/AB.java"])
 
 
 if __name__ == "__main__":

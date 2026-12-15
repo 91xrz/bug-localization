@@ -6,7 +6,7 @@ from datetime import datetime, timezone, timedelta
 import fcntl
 import hashlib
 import json
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import time
 import traceback
 
@@ -39,7 +39,9 @@ def select_samples(project, base, config, *, smoke=False):
         if smoke_entry != expected:
             raise ValueError("Agentless Java smoke report differs from the frozen full split")
         subset.append({"identity": smoke_entry, "report": by_row[row]["report"]})
-    if len(subset) != 3:
+    if (digest(smoke_manifest["samples"]) != smoke_manifest["selection_sha256"]
+            or [s["identity"]["dataset_row"] for s in subset] != [113, 126, 0]
+            or [s["identity"]["position"] for s in subset] != [1, 2, 3]):
         raise ValueError("Agentless Java smoke must contain the three prespecified reports")
     return subset, smoke_manifest
 
@@ -100,27 +102,22 @@ class JavaAuthorCode:
         classes = []
         functions = []
 
-        def type_declarations(node):
-            for child in node.named_children:
-                if child.type in CLASS_NODES["java"]:
-                    yield child
-                yield from type_declarations(child)
-
-        def class_methods(node):
-            for child in node.named_children:
-                if child.type in CLASS_NODES["java"]:
+        def declarations(node, kinds, *, skip_nested_classes=False):
+            stack = list(reversed(node.named_children))
+            while stack:
+                child = stack.pop()
+                if skip_nested_classes and child.type in CLASS_NODES["java"]:
                     continue
-                if child.type in FUNCTION_NODES["java"]:
+                if child.type in kinds:
                     yield child
-                yield from class_methods(child)
+                stack.extend(reversed(child.named_children))
 
-        type_nodes = list(type_declarations(root))
-        for type_node in type_nodes:
+        for type_node in declarations(root, CLASS_NODES["java"]):
             name_node = type_node.child_by_field_name("name")
             name = name_node.text.decode("utf-8", errors="replace") if name_node else "<anonymous>"
             class_text = raw[type_node.start_byte:type_node.end_byte].decode("utf-8", errors="replace")
             methods = []
-            for method_node in class_methods(type_node):
+            for method_node in declarations(type_node, FUNCTION_NODES["java"], skip_nested_classes=True):
                 method_name_node = method_node.child_by_field_name("name")
                 method_name = method_name_node.text.decode("utf-8", errors="replace") if method_name_node else name
                 method_text = raw[method_node.start_byte:method_node.end_byte].decode("utf-8", errors="replace")
@@ -263,8 +260,9 @@ def localize_java(query, documents, author, generator, embedder, case, config):
     retained, parsed_irrelevant = filter_java_irrelevant_response(raw_irrelevant, paths)
     write_json(case / "irrelevant.json", {"raw_response": raw_irrelevant,
                "retained_files": retained, "parse_audit": parsed_irrelevant})
+    retained_paths = set(retained)
     chunks, chunk_audit = build_java_chunks(
-        [document for document in documents if document["file_path"] in set(retained)], author,
+        [document for document in documents if document["file_path"] in retained_paths], author,
         chunk_size=config["chunk_tokens"], chunk_overlap=config["chunk_overlap"])
     write_json(case / "chunk_parse_audit.json", chunk_audit)
     write_json(case / "chunks.json", chunks)
@@ -283,25 +281,24 @@ def localize_java(query, documents, author, generator, embedder, case, config):
             "chunk_parse_errors": sum(item["parse_error"] for item in chunk_audit)}
 
 
-def _protocol_identity(identity):
-    result = dict(identity)
-    result.pop("selection_sha256", None)
-    result["config"] = {key: value for key, value in identity["config"].items()
-                        if key not in ("selection_manifest", "smoke_selection_manifest")}
-    return result
-
-
 def _verify_smoke(project, smoke_folder, identity):
-    folder = Path(smoke_folder)
+    folder = project / smoke_folder
     summary = read(folder / "summary.json")
     previous = read(folder / "provenance.json")
     audit = read(folder / "verification.json")
+    selection = read(folder / "selection.json")
+    expected = read(project / identity["config"]["smoke_selection_manifest"])
     if (summary["status"] != "completed" or summary["pending_samples"] != 0
             or summary["selected_samples"] != 3 or summary["successful_samples"] != 3
             or audit.get("status") != "passed" or not audit.get("complete")
             or audit.get("successful") != 3
+            or selection != expected or digest(selection["samples"]) != selection["selection_sha256"]
+            or audit.get("selection_sha256") != selection["selection_sha256"]
+            or audit.get("identity_sha256") != previous["identity_sha256"]
+            or audit.get("summary_sha256") != sha256_file(folder / "summary.json")
+            or audit.get("samples_sha256") != sha256_file(folder / "samples.json")
             or previous.get("identity_sha256") != digest(previous.get("identity"))
-            or _protocol_identity(previous["identity"]) != _protocol_identity(identity)):
+            or previous["identity"] != {**identity, "selection_sha256": selection["selection_sha256"]}):
         raise ValueError("Agentless Java full run requires an audited 3/3 smoke with identical protocol")
     return {"folder": str(folder.resolve()), "verification_sha256": sha256_file(folder / "verification.json"),
             "identity_sha256": previous["identity_sha256"]}
@@ -316,7 +313,7 @@ def run(project, config, output, *, smoke=False, smoke_run=None):
             "ghrb_formatted", "test", ["body"], [".java"], 10):
         raise ValueError("Agentless GHRB Java adapter requires Java/body-only/@10 inputs")
     if (config["chunk_tokens"], config["chunk_overlap"], config["retrieval_chunk_limit"],
-            config["combine_top_n"]) != (512, 0, 100, 3):
+            config["combine_top_n"], config["seed"]) != (512, 0, 100, 3, 42):
         raise ValueError("Agentless Java adaptation differs from the frozen author retrieval protocol")
     if config.get("source_policy") != "GHRB unpatched buggy Java source; common Java pool includes tests and non-method files":
         raise ValueError("Agentless Java candidate policy is not the frozen GHRB policy")
@@ -348,13 +345,12 @@ def run(project, config, output, *, smoke=False, smoke_run=None):
                       "scope": config.get("purpose", "GHRB Java adaptation; local model, not original paper scores"),
                       "created_at": datetime.now(timezone(timedelta(hours=8))).isoformat()}
         if (folder / "provenance.json").exists():
-            if read(folder / "provenance.json")["identity"] != identity:
+            if (read(folder / "provenance.json")["identity"] != identity
+                    or read(folder / "selection.json") != selection):
                 raise ValueError("Agentless GHRB resume identity differs; use a new output directory")
         else:
             write_json(folder / "provenance.json", provenance)
-            write_json(folder / "selection.json", {"selection_sha256": selection["selection_sha256"],
-                       "selection_rule": selection.get("selection_rule"),
-                       "samples": [sample["identity"] for sample in selected]})
+            write_json(folder / "selection.json", selection)
             write_json(folder / "effective_config.json", {"agentless": config, "base": base,
                        "smoke": smoke})
             frozen = folder / "implementation"
@@ -378,8 +374,12 @@ def run(project, config, output, *, smoke=False, smoke_run=None):
             record = read(terminal)
             if any(record.get(key) != value for key, value in sample["identity"].items()):
                 raise ValueError("Agentless GHRB resume sample identity differs")
-            if record["status"] == "ok" and sha256_file(folder / record["result_file"]) != record["result_sha256"]:
+            if record["status"] == "ok" and (
+                    folder / record["result_file"] != case / "result.json"
+                    or sha256_file(case / "result.json") != record["result_sha256"]):
                 raise ValueError("Agentless GHRB resumed result checksum differs")
+            if record["status"] == "failed" and read(case / "error.json")["error"] != record["error"]:
+                raise ValueError("Agentless GHRB resumed failure differs")
             records.append(record)
         records.sort(key=lambda item: item["position"])
 
@@ -387,13 +387,6 @@ def run(project, config, output, *, smoke=False, smoke_run=None):
             summary = aggregate_results(records, 10, len(selected))
             if summary["status"] == "completed" and summary["failed_samples"]:
                 summary["status"] = "completed_with_failures"
-            successful = [item for item in records if item["status"] == "ok"]
-            fields = {"MAP@10": "average_precision_at_k", "MRR@10": "reciprocal_rank_at_k",
-                      "Top-1": "top_1", "Top-5": "top_5", "Top-10": "top_10",
-                      "MeanRecall@10": "recall_at_k"}
-            summary["metrics_successful_only"] = {
-                name: (sum(item["metrics"][field] for item in successful) / len(successful)
-                       if successful else None) for name, field in fields.items()}
             summary.update(variant=provenance["variant"], identity_sha256=provenance["identity_sha256"],
                            smoke_gate=smoke_gate, is_final=summary["pending_samples"] == 0)
             write_checkpoints(folder, records, summary)
@@ -454,7 +447,8 @@ def run(project, config, output, *, smoke=False, smoke_run=None):
             records.append(record)
             records.sort(key=lambda item: item["position"])
             summary = checkpoint()
-        summary = checkpoint()
+        write_json(folder / "progress.json", {"status": summary["status"], "completed": len(records),
+                   "selected": len(selected), "updated_at": datetime.now(timezone.utc).isoformat()})
         return folder, summary
     finally:
         if embedder is not None:

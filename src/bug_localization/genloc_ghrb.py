@@ -3,24 +3,23 @@
 from __future__ import annotations
 
 import ast
-from copy import deepcopy
 from datetime import datetime, timezone, timedelta
 import fcntl
 import hashlib
 import importlib.util
 import json
-import os
 from pathlib import Path, PurePosixPath
 import time
 import traceback
-import types
 
 from . import genloc
-from .batch import aggregate_results, write_checkpoints, write_json
+from .batch import aggregate_results, write_checkpoints, mean_metrics
+from .genloc import write_json
 from .bm25 import prepare_report, ranking_metrics
 from .bm25_ghrb import select_full
 from .embeddings import digest
-from .genloc_tools import AuthorCode, build_chunks as author_build_chunks, _safe_path
+from .genloc_tools import (AuthorCode, Toolbox, build_chunks as author_build_chunks,
+                           normalize_ranking, _safe_path)
 from .ghrb_inputs import collect_files, get_snapshot
 from .languages import parser_for_language
 from .snapshot import sha256_file
@@ -101,17 +100,13 @@ class JavaAuthorCode:
         }
 
     def module(self, name):
-        if name not in ("file_parser", "file_data_processor", "post_processor"):
+        if name not in ("file_data_processor", "post_processor"):
             raise ValueError("Unknown GenLoc Java CPU module")
         if name not in self._modules:
-            if name == "file_parser":
-                self._modules[name] = types.SimpleNamespace(
-                    initialize_parser=lambda: parser_for_language("java"),
-                    extract_functions=extract_java_methods,
-                )
-            else:
-                path = self.java_root / (name + ".py")
-                self._modules[name] = _load_python_module(path, "_genloc_java_" + name)
+            path = self.java_root / (name + ".py")
+            if sha256_file(path) != JAVA_AUTHOR_HASHES[path.name]:
+                raise ValueError("GenLoc Java CPU module changed after validation")
+            self._modules[name] = _load_python_module(path, "_genloc_java_" + name)
         return self._modules[name]
 
 
@@ -145,17 +140,18 @@ def extract_java_methods(content):
     raw, root, errors = parse_java_file(content)
     methods = {}
 
-    def visit(node):
+    # Iterative pre-order preserves the Java author's dict overwrite behavior
+    # even for deeply nested generated classes.
+    stack = [root]
+    while stack:
+        node = stack.pop()
         if node.type in JAVA_METHOD_TYPES:
             name = node.child_by_field_name("name")
             parameters = node.child_by_field_name("parameters")
             method_name = name.text.decode("utf-8") if name is not None else "<unknown>"
             method_parameters = parameters.text.decode("utf-8") if parameters is not None else "()"
             methods[method_name + method_parameters] = raw[node.start_byte:node.end_byte].decode("utf-8")
-        for child in node.children:
-            visit(child)
-
-    visit(root)
+        stack.extend(reversed(node.named_children))
     return methods, errors
 
 
@@ -177,53 +173,18 @@ def build_java_file_data(documents):
     return result, parse_audit
 
 
-class JavaToolbox:
-    """Use the five original GenLoc tools over Java path/method records."""
+class JavaToolbox(Toolbox):
+    """Run the five tools using the hash-checked GenLoc Java processor."""
 
     def __init__(self, file_data, candidates, author):
-        from rapidfuzz.distance import DamerauLevenshtein
-
-        processor_module = author.module("file_data_processor")
-        base_processor = processor_module.FileDataProcessor
-
-        class GHRBJavaProcessor(base_processor):
-            @staticmethod
-            def extract_filename(full_path):
-                normalized = full_path.replace("\\", "/").rsplit("/", 1)[-1]
-                if not normalized.lower().endswith(".java"):
-                    normalized = os.path.splitext(normalized)[0] + ".java"
-                return normalized
-
-        paths = [item["filepath"] for item in file_data]
-        if len(paths) != len(set(paths)) or any(path not in set(paths) for path in candidates):
-            raise ValueError("GenLoc Java candidates differ from the common Java source pool")
-        self.processor = GHRBJavaProcessor.__new__(GHRBJavaProcessor)
-        self.processor.file_level_data = deepcopy(file_data)
-        self.processor.suspicious_files = list(candidates[:50])
-        self.schemas = {tool["function"]["name"]: tool["function"]["parameters"]
-                        for tool in author.tools}
-        # Confirm that fuzzy method recovery uses the dependency pinned in the author module.
-        if DamerauLevenshtein is None:
-            raise RuntimeError("GenLoc fuzzy method matching dependency is unavailable")
-
-    def execute(self, name, args):
-        if name not in self.schemas:
-            return {"error": "Unknown function", "function": name}
-        schema = self.schemas[name]
-        if (not isinstance(args, dict) or set(args) != set(schema.get("required", []))
-                or any(not isinstance(value, str) for value in args.values())):
-            return {"error": "Invalid tool arguments", "function": name}
-        if any(".." in PurePosixPath(value).parts or value.startswith("/") or "\\" in value
-               for key, value in args.items() if key in ("filepath", "filename")):
-            return {"error": "Unsafe repository-relative path"}
-        result = getattr(self.processor, name)(**args)
-        return json.loads(json.dumps(result, ensure_ascii=False, allow_nan=False))
+        super().__init__(file_data, candidates, author=author)
 
 
 def _exploration_messages(query, author):
     messages = genloc.exploration_messages(query, author)
-    for message in messages:
-        message["content"] = message["content"].replace(".py", ".java")
+    # Only the local JSON transport example is language-specific. Never
+    # rewrite extensions in the bug report (e.g. generator output names).
+    messages[0]["content"] = messages[0]["content"].replace("exact/repository/path.py", "exact/repository/Path.java")
     return messages
 
 
@@ -277,7 +238,7 @@ def explore_java(query, file_data, candidates, author, generator, case, config):
             raise genloc.SampleFailure("GenLoc Java final response is empty")
         write_json(case / "final_raw.json", {"content": raw, "iteration": iteration})
         try:
-            ranking, normalization = genloc.normalize_ranking(raw, file_data, author=author)
+            ranking, normalization = normalize_ranking(raw, file_data, author=author)
         except ValueError as error:
             if isinstance(error, json.JSONDecodeError) or str(error).startswith((
                     "Invalid or empty GenLoc final response", "Invalid GenLoc final ranked-list entry",
@@ -301,7 +262,6 @@ def localize_java(query, documents, author, generator, embedder, case, config):
     started = time.monotonic()
     file_data, parse_audit = build_java_file_data(documents)
     write_json(case / "file_data.json", file_data)
-    write_json(case / "java_parse_audit.json", parse_audit)
     write_json(case / "java_parse_audit.json", parse_audit)
     chunks = author_build_chunks(file_data, chunk_tokens=config["chunk_tokens"])
     if not chunks:
@@ -353,7 +313,9 @@ def select_samples(project, base, config, *, smoke=False):
         if row not in by_row or entry != {**by_row[row]["identity"], "position": entry["position"]}:
             raise ValueError("GenLoc Java smoke report differs from the frozen full selection")
         subset.append({"identity": entry, "report": by_row[row]["report"]})
-    if len(subset) != 3:
+    if (len(subset) != 3 or digest(smoke_manifest["samples"]) != smoke_manifest["selection_sha256"]
+            or [item["identity"]["dataset_row"] for item in subset] != [113, 126, 0]
+            or [item["identity"]["position"] for item in subset] != [1, 2, 3]):
         raise ValueError("GenLoc Java smoke requires the three prespecified GHRB reports")
     return subset, smoke_manifest
 
@@ -368,6 +330,9 @@ def _verify_smoke(project, smoke_run, identity):
             or summary["selected_samples"] != 3 or summary["successful_samples"] != 3
             or verification.get("status") != "passed" or not verification.get("complete")
             or verification.get("successful") != 3
+            or verification.get("identity_sha256") != previous["identity_sha256"]
+            or verification.get("selection_sha256") != saved_selection["selection_sha256"]
+            or saved_selection != json.loads((project / identity["config"]["smoke_selection_manifest"]).read_text())
             or previous["identity_sha256"] != digest(previous["identity"])
             or previous["identity"]["selection_sha256"] != saved_selection["selection_sha256"]):
         raise ValueError("GenLoc Java full run requires an audited 3/3 smoke")
@@ -400,7 +365,7 @@ def run(project, config, output, *, check_only=False, smoke=False, smoke_run=Non
     selection_manifest = {
         "dataset_metadata_sha256": selection["dataset_metadata_sha256"],
         "selection_sha256": selection["selection_sha256"],
-        "selection_rule": "All 134 local GHRB reports in original dataset order",
+        "selection_rule": selection["selection_rule"],
         "samples": [sample["identity"] for sample in selected],
     }
     author = JavaAuthorCode(project / config["author_checkout"])
@@ -432,7 +397,9 @@ def run(project, config, output, *, check_only=False, smoke=False, smoke_run=Non
                       "variant": "GenLoc-local Qwen3-8B BF16 + CodeXEmbed-400M; Java method parsing and tools",
                       "scope": config.get("purpose", "GHRB Java adaptation; local-model reproduction, not paper score")}
         if (folder / "provenance.json").exists():
-            if json.loads((folder / "provenance.json").read_text())["identity"] != identity:
+            if (json.loads((folder / "provenance.json").read_text())["identity"] != identity
+                    or json.loads((folder / "selection.json").read_text()) != selection_manifest
+                    or json.loads((folder / "effective_config.json").read_text()) != {"genloc": config, "base": base}):
                 raise ValueError("GenLoc GHRB resume identity differs; use a new output folder")
         else:
             provenance["created_at"] = datetime.now(timezone(timedelta(hours=8))).isoformat()
@@ -459,7 +426,13 @@ def run(project, config, output, *, check_only=False, smoke=False, smoke_run=Non
                 expected = sample["identity"]
                 if any(record.get(key) != value for key, value in expected.items()):
                     raise ValueError("GenLoc GHRB resume sample identity differs")
-                if record["status"] == "ok" and sha256_file(folder / record["result_file"]) != record["result_sha256"]:
+                if record.get("status") not in ("ok", "failed"):
+                    raise ValueError("GenLoc GHRB incomplete terminal record")
+                if record["status"] == "failed" and not (case / "error.json").is_file():
+                    raise ValueError("GenLoc GHRB missing error diagnostic")
+                if record["status"] == "ok" and (
+                        folder / record["result_file"] != case / "result.json"
+                        or sha256_file(case / "result.json") != record["result_sha256"]):
                     raise ValueError("GenLoc GHRB resumed result checksum differs")
                 records.append(record)
         records.sort(key=lambda record: record["position"])
@@ -469,18 +442,11 @@ def run(project, config, output, *, check_only=False, smoke=False, smoke_run=Non
             if summary["status"] == "completed" and summary["failed_samples"]:
                 summary["status"] = "completed_with_failures"
             successes = [record for record in records if record["status"] == "ok"]
-            fields = {"MAP@10": "average_precision_at_k", "MRR@10": "reciprocal_rank_at_k",
-                      "Top-1": "top_1", "Top-5": "top_5", "Top-10": "top_10",
-                      "MeanRecall@10": "recall_at_k"}
-            summary["metrics_successful_only"] = {
-                name: (sum(record["metrics"][field] for record in successes) / len(successes)
-                       if successes else None) for name, field in fields.items()}
             summary.update(variant=provenance["variant"], identity_sha256=provenance["identity_sha256"],
-                           smoke_gate=smoke_gate, is_final=summary["pending_samples"] == 0)
-            retrieval = [record for record in successes if "initial_metrics" in record]
-            summary["initial_retrieval_metrics_successful_only"] = {
-                name: (sum(record["initial_metrics"][field] for record in retrieval) / len(retrieval)
-                       if retrieval else None) for name, field in fields.items()}
+                           smoke_gate=smoke_gate, is_final=summary["pending_samples"] == 0,
+                           reporting_policy="Use metrics_successful_only for GHRB. Full-denominator metrics are supplementary.")
+            retrieval = [{"metrics": record["initial_metrics"]} for record in successes if "initial_metrics" in record]
+            summary["initial_retrieval_metrics_successful_only"] = mean_metrics(retrieval, len(retrieval), 10)
             write_checkpoints(folder, records, summary)
             return summary
 
@@ -545,14 +511,14 @@ def run(project, config, output, *, check_only=False, smoke=False, smoke_run=Non
                 write_checkpoints(folder, records, summary)
                 raise
             record.update(elapsed_seconds=time.monotonic() - started, model_calls=generator.calls)
-            write_json(terminal, record)
+            write_json(case / "record.json", record)
             records.append(record)
             records.sort(key=lambda item: item["position"])
             summary = checkpoint()
 
         summary = checkpoint()
-        if summary["pending_samples"] == 0:
-            summary["is_final"] = True
+        write_json(folder / "progress.json", {"status": summary["status"], "completed": len(records),
+                   "selected": len(selected), "updated_at": datetime.now(timezone.utc).isoformat()})
         return folder, summary
     finally:
         if embedder is not None:

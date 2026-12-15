@@ -15,7 +15,7 @@
   "request_timeout": 1800,
   "embedding": {
     "model_path": "models/SFR-Embedding-Code-400M_R",
-    "device": "cuda:0",
+    "device": "cuda:1",
     "dtype": "float32",
     "max_tokens": 8192,
     "embedding_batch_size": 8

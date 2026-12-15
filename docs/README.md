@@ -4,8 +4,8 @@
 
 ## 新接手项目
 
-1. 先读[主方法](main-method.md)，再看[技术变体](method-variants.md)和[A+B初排注册](current-baseline.md)。
-2. 按[本地复现流程与实验状态](experiment-overview.md)了解正式结果和缺口；需要复现实验材料时查[论文材料清单](paper-materials.md)。
+1. 先读[主方法](main-method.md)，再看[A+B初排注册](current-baseline.md)。
+2. 按[实验总览](experiment-overview.md)了解正式结果和缺口；需要复现实验材料时查[论文材料清单](paper-materials.md)。
 3. 查[数据集与标签](datasets.md)、[指标](evaluation.md)和[项目目录](project-layout.md)。原始数据、模型、源码快照和运行产物需要独立准备。
 
 ## 研究专题
@@ -24,9 +24,9 @@
 ## 数据与运行
 
 - [SWE、BeetleBox、GHRB与数据来源](datasets.md)
-- [Bench4BL适配](bench4bl.md)、[LCA 150条测试集](lca.md)
-- [语义检索、切块及结构解析](semantic-retrieval.md)、[Elasticsearch](elasticsearch.md)
-- [GHRB三方法正式结果与协议](ghrb-external-20261203.md)、[Bench4BL外部冒烟](bench4bl-external-20261203.md)
-- [GenLoc全量结果（seed42/43审计通过）](genloc-full-swe-20261209.md)、[Agentless全量审计](agentless-full-swe-20261205.md)、[LocAgent全量运行](locagent-full-swe-20261211.md)
+- [Bench4BL 发布版本](datasets.md#bench4bl-作者原始包)、[LCA 150 条测试集](datasets.md#lca)
+- [语义检索、切块及结构解析](semantic-retrieval.md)、[Elasticsearch](semantic-retrieval.md#服务准备)
+- [GHRB三方法正式结果与协议](ghrb-external-20261203.md)、[Bench4BL外部冒烟](external-baselines.md#bench4bl-冒烟验证)
+- [GenLoc全量结果（seed42/43审计通过）](genloc-full-swe-20261209.md)、[Agentless全量审计](agentless-full-swe-20261205.md)、[LocAgent 中断记录](locagent-full-swe-20261211.md)
 
-历史实验的逐例排名、输入、日志及审计位于本地`results/`，不随Git分发。清理前的文档与未提交源码可从分支`codex/backup/pre-slim-20261214`或`.local/maintenance/20261214-repository-cleanup/working-tree-before.tar.gz`恢复。
+历史实验的逐例排名、输入、日志及审计位于本地`results/`，不随Git分发。

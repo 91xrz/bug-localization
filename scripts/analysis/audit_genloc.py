@@ -90,7 +90,8 @@ def audit_retrieval(project, config, identity, case, query, chunks):
     return retrieval
 
 
-def audit_calls(case, query, file_data, candidates, author, config, generation_identity, record, model_alias):
+def audit_calls(case, query, file_data, candidates, author, config, generation_identity, record, model_alias,
+                *, message_builder=exploration_messages):
     """Rebuild every model input from source-only tool results and prior replies."""
     calls = sorted(case.glob("call_*.json"))
     require(len(calls) == record["model_calls"] <= config["max_calls"], "Model call count/budget differs")
@@ -100,7 +101,7 @@ def audit_calls(case, query, file_data, candidates, author, config, generation_i
     if attempts_root.exists():
         require(all(path.is_dir() and path.name in {call.stem for call in calls}
                     for path in attempts_root.iterdir()), "Retry archive has an unknown model call")
-    messages = exploration_messages(query, author)
+    messages = message_builder(query, author)
     toolbox = Toolbox(file_data, candidates, author=author)
     events = read(case / "tool_calls.json") if (case / "tool_calls.json").exists() else []
     event_index = 0

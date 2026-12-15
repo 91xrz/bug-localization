@@ -37,15 +37,40 @@ datasets/
 
 原始文件另存于 `datasets/Bench4BL/`，不属于上述已接入的 HF 数据集。官方来源为 [exatoa/Bench4BL](https://github.com/exatoa/Bench4BL)，按作者脚本列出的51个项目包获取；`_archives/` 保留TAR，`data/<组>/<项目>/` 保存解压内容，`metadata/` 保存作者说明、下载清单及日志。实际完成状态与逐包SHA256以根目录的 `download_status.json` 为准。
 
-**适配后的数据已另存为 `datasets/bench4bl_formatted/`**：46个现代项目、9,459份评价报告、690份发布版本注册信息，可用于当前BM25、Java AST和模块2。运行命令及旧项目限制见 [Bench4BL使用说明](bench4bl.md)。
+**适配后的数据已另存为 `datasets/bench4bl_formatted/`**：46个现代项目、9,459份评价报告、690份发布版本注册信息，可用于当前BM25、Java AST和模块2。
 
-2026-10-26本机已完成51/51个项目包的下载和解压：原始TAR约5.59 GB，解压出的普通文件约5.34 GB，合计约10.93 GB（不含文件系统额外占用）。逐包SHA256和198,127个原始普通文件的解压大小检查通过，记录在 `metadata/verification.json` 和 `metadata/SHA256SUMS.txt`。
+[下载脚本](../scripts/datasets/download_bench4bl.py)保存原始包，[转换脚本](../scripts/datasets/prepare_bench4bl.py)将报告与发布版本注册到独立目录。源码在运行时从对应版本 Git 对象读取，检索配置见 [Java 路线](../configs/retrieval/bench4bl/)。
 
-已检查的原始项目包括 `bugrepo/repository.xml`（报告和 `fixedFiles` 标签）、`versions.txt`（版本标签映射）、`gitrepo/`（源码仓库）及其他评价元数据。部分TXT是Python字面量风格，不能统一当标准JSON解析，更不能直接执行。
+### 发布版本、候选与标签
 
-适配器解析原始报告、按作者分组确定发布版本、映射真实文件路径并保存逐条审计；源码在运行时从本地Git对象按需读取，不使用当前工作区替代版本。兼容字段 `before_fix_sha` 在该数据中表示发布提交，结果明确记录其真实语义。若改用逐缺陷修复前提交，需额外解析映射并明确评价协议变化。
+- `Previous` 的5个旧项目（共558份报告）尚未自动转换：缺少相同格式的 `bugs.txt`，部分版本和已有源码目录不一致。例如PDE元数据写4.5，但源码目录是PDE_4_4；不能自行猜测映射。它们继续保存在原始目录中。
+- `test` 表示评价语料，没有人为制造训练/测试划分。
 
-此数据使用独立Java候选配置和现有Java AST路线；下载脚本只准备原始数据，转换入口为 `scripts/datasets/prepare_bench4bl.py`。无需安装作者旧环境。Windows对包内安全的文档符号链接可能保存为内容副本；转换记录保存在下载状态中，原TAR保持不变。
+**此处使用作者发布版本分组，不是逐缺陷修复前提交。** 从 `versions.txt` 解析精确tag，从 `bugs.txt` 读取作者报告分组，再在本地Git对象库中解析提交。为兼容现有入口，`before_fix_sha` 暂存该发布提交；真正含义同时写入 `source_revision`、`source_revision_role`、`snapshot_protocol` 及结果 `source_provenance`，不得把它解释成SWE-bench式修复前SHA。
+
+标题与正文来自作者 `bugrepo/repository.xml`，按XML语义保留，不使用补丁、fixdate或标签作为查询。默认使用标题和正文；未合并重复报告的描述。只使用作者 `bugs.txt` 的 `all` 清单，不额外纳入XML中未被作者选用的报告，也不重新筛选“容易”样本。
+
+将作者的 `org.example.Type.java` 映射到对应版本中唯一的路径后缀，如 `src/main/java/org/example/Type.java`；已是相对路径时先做精确匹配。保留测试文件，候选不按标签筛选。不存在或有多个候选时，不猜测、更不删除报告；用独立缺失标记保留该gold，并在 `label_mapping_json` 保存原名、原因与所有歧义候选。它不会参与检索，只会按现有缺失gold规则计入指标分母。
+
+全量转换的38,217个标签中，31,196个唯一映射成功，6,969个在指定发布版本中未找到，52个有歧义；1,794份报告至少有一个未解决标签，其中621份全部标签未解决。结果必须同时查看覆盖率，不能忽略这些记录，也不能直接与采用其他过滤/重命名规则的论文数字比较。原始标签始终另存，后续若研究重命名映射，应产生新数据版本。
+
+使用 [prepare_bench4bl.py](../scripts/datasets/prepare_bench4bl.py) 读取作者本地 Git 对象，原包迁移时按转换注册文件调整根路径。参见[检索配置](../configs/retrieval/bench4bl/)、[783 条参数实验](coefficient-generalization.md)和[外部方法冒烟验证](external-baselines.md#bench4bl-冒烟验证)。
+
+## LCA
+
+本项目接入 Long Code Arena 的 **150 条人工核验测试报告**：Java、Python、Kotlin 各 50 条。原始数据来自 [JetBrains Research](https://huggingface.co/datasets/JetBrains-Research/lca-bug-localization)，论文为 [Long Code Arena (2024)](https://arxiv.org/abs/2406.11612)。固定 HF 修订为 `f2bb26a1c3320ccc1d7b02d2630077ff327a80f6`。
+
+运行 `python scripts/datasets/prepare_lca.py` 可准备数据。它只读取本地压缩包和 Git 对象，不联网、不 checkout、不执行仓库中的程序。ZIP 路径经过校验；归档工作区中的符号链接保存为普通文本，**实验不读取这个工作区**。源码由 Git 对象按精确 `base_sha` 提取，跳过符号链接与子模块，逐 blob 校验 Git SHA1，并保存源码 SHA256 清单。已有缓存被修改时拒绝复用。
+
+`before_fix_sha` 对应作者的 PR `base_sha`，不能替换为 `head_sha`、仓库 HEAD 或标签版本。查询只由原始 issue 标题和正文构成，不使用 diff、补丁或修复 PR 标题。标签保留原始 `changed_files`，仅去除重复项；即便某个标签不在修复前版本或候选文件中，也保留在评价分母中。
+
+兼容字段 `issue_id` 使用 **LCA 原始行 ID**，不等于 GitHub issue 编号。原始 `issue_url`、`pull_url`、`text_id` 另行保留，避免同一 issue 对应多个 PR 时被错误去重。
+
+仅转换测试划分。原始训练／开发数据保留在原目录；作者发布包未覆盖其中所有项目，不能当作源码齐全的数据集。`dev` 包含 `train` 与 `test`，不得混合后当作独立样本。测试集来源不同也不保证与 BeetleBox 等数据无交叉，跨数据集训练前应按仓库、issue 和提交去重。
+
+默认 Python 候选为 `.py/.pyi`；Java 和 Kotlin 配置使用 `.java/.kt/.kts`，保留混合项目中的两种语言。标准的候选大小、二进制、排除目录规则仍然适用。Kotlin AST 使用 `tree-sitter-kotlin==1.1.0`；不需要下载额外模型。
+
+使用 [audit_lca.py](../scripts/datasets/audit_lca.py) 核验全部 150 份快照及标签覆盖。分语言配置在 [configs/retrieval/lca](../configs/retrieval/lca/)。历史 C3 使用其中 Python 的 47 条固定留出，不能外推至全部 150 条。
 
 ## GHRB来源与准备口径
 

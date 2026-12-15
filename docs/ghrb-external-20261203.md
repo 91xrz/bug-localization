@@ -1,6 +1,8 @@
-# GHRB134：RRL、IGSIL／CoSIL、BLAgent本地复现
+# GHRB Java 迁移实验
 
-SWE本地2,294条作为主实验，GHRB完整134条、16个Java项目用于单独的迁移RQ。2026-12-03用户明确授权先运行三个已有论文复现版。自己的A+B+C及0.6B／4B／8B容量实验等待C阶段与蒸馏方案确定；BLAZE、额外生成式多文件头部排序不在本次范围内。Bench4BL仍仅保留已完成的冒烟验证。
+SWE 为主实验。GHRB 的 134 条报告来自 16 个 Java 项目，用于迁移评估。本轮只比较 BM25、RRL、CoSIL、GenLoc、BLAgent 和 Agentless。HyRER 留待后续修改，本轮不运行、不计分。
+
+RRL、CoSIL（本地目录名 `igsil`）和 BLAgent 复用下方同一份清单上的全量结果。BM25、GenLoc 和 Agentless 使用同一批修复前源码和报告。查看[六种方法的阶段汇总](../results/ghrb_java_adaptations/20261214_v1/progress_report/report.md)。其中未通过全量核验的方法只显示已完成的条数。
 
 ## 固定输入和评价口径
 
@@ -9,7 +11,7 @@ SWE本地2,294条作为主实验，GHRB完整134条、16个Java项目用于单�
 - 源码：GHRB原始`buggy_commit`，不应用修复补丁或测试补丁；运行时离线校验已下载源码的身份和文件SHA。仓库改名按已验证的别名表读取。
 - 候选：共同Java文件集合，包含测试源码；沿用既有GHRB实验的UTF-8替换解码，保留原始字节SHA；每个方法记录实际候选清单。
 - 标签：保留全部622个文件标签，包括3个XML标签以及修复中新增、在修复前无法召回的文件。不因源码中没有标签文件而移除报告或缩小AP分母。
-- 指标（按用户后续更新）：每个方法仅用执行成功的样本计算MAP、MRR、Hit、Recall，报告@5和@10；执行失败样本从指标分母排除，单列有效样本数及排除数量。有效排名未命中标签仍是成功执行，保留零分。IGSIL原生最多返回5个文件，不补造后五名。另报告三个方法均成功的共同样本，供同样本比较。基础设施、源码完整性或未知程序错误停止并保持未完成状态。
+- 主指标：每个方法仅用执行成功的样本计算MAP、MRR、Hit、Recall，报告@5和@10；执行失败样本从指标分母排除，单列有效样本数及排除数量。有效排名未命中标签仍是成功执行，保留零分。IGSIL原生最多返回5个文件，不补造后五名。另报告三个方法均成功的共同样本，供同样本比较。基础设施、源码完整性或未知程序错误停止并保持未完成状态。
 - 复现边界：这是本项目本地模型与Java适配的复现配置，不等同论文原始闭源模型成绩。三组共用输入和评价，但保留各自模型及调用预算。
 
 ## 三个方法的具体配置
@@ -28,13 +30,29 @@ BLAgent的SAS/EAR属于该复现方法本身，不是本项目另加的生成式
 
 输入预检中，Checkstyle首轮目录提示36,138 tokens加2,048输出超过IGSIL固定32,768上下文，因此在任何模型调用之前把第三个冒烟项目改为Jackson-core；完整134条及模型预算不变，修改记录保存在`smoke_selection_revision.json`。先运行预先选定的Gson、jsoup、Jackson-core各首条报告，验证真实模型调用、工具、候选、标签、指标与完成记录；三组均通过后执行全134条。RRL和IGSIL分别使用两块GPU并行，之后BLAgent使用双GPU。模型服务由控制器管理，实验支持完成记录校验和中断后续跑。
 
-最终状态（2026-12-03 18:11，Asia/Shanghai）：三个方法全134条已执行完毕并通过独立核验。RRL123成功／11失败，IGSIL91成功／43失败，BLAgent134成功／0失败；按用户要求成功样本为主指标分母，三方法共同成功的84条另列配对结果。成功样本报告已标记`is_final=true`。
+最终状态（2026-12-03 18:11，Asia/Shanghai）：三个方法全134条已执行完毕并通过独立核验。RRL123成功／11失败，IGSIL91成功／43失败，BLAgent134成功／0失败；成功样本为主指标分母，三方法共同成功的84条另列配对结果。成功样本报告已标记`is_final=true`。
 
-运行进度见[`launch/status.json`](../results/ghrb_external/20261203_v1/launch/status.json)；三组逐例结果分别位于`rrl/`、`igsil/`、`blagent/`。全量结束后控制器自动生成各方法`independent_audit.json`及原始完整执行记录的`comparison.json`。这些底层记录沿用运行开始时的分母规则用于一致性核验；**对外成绩以更新后的[成功样本报告](../results/ghrb_external/20261203_v1/reporting_success_only/report.md)为准**，其分母按用户后续要求剔除失败。修订记录为`reporting_revision.json`，报表每30秒更新，只有三组全量执行及审计完成后才标为最终结果。冒烟汇总见[`smoke/comparison.json`](../results/ghrb_external/20261203_v1/smoke/comparison.json)，仅用于证明执行正确，不作为论文性能结论。
+运行进度见[`launch/status.json`](../results/ghrb_external/20261203_v1/launch/status.json)；三组逐例结果分别位于`rrl/`、`igsil/`、`blagent/`。全量结束后控制器自动生成各方法`independent_audit.json`及原始完整执行记录的`comparison.json`。这些底层记录沿用运行开始时的分母规则用于一致性核验；**对外成绩以更新后的[成功样本报告](../results/ghrb_external/20261203_v1/reporting_success_only/report.md)为准**，其分母按修订协议剔除失败。修订记录为`reporting_revision.json`，只有三组全量执行及审计完成后才标为最终结果。冒烟汇总见[`smoke/comparison.json`](../results/ghrb_external/20261203_v1/smoke/comparison.json)，仅用于证明执行正确，不作为论文性能结论。
 
 适配相关40项自动检查全部通过，覆盖输入完整性、源码变更拒绝、上下文／失败分类、Java容错、完成记录与恢复、控制器范围和冒烟门槛。
 
-IGSIL完整首轮提示的离线预检发现42/134超过固定32,768上下文（包含2,048输出预留）：OpenAPI Generator15、AssertJ4、Checkstyle23。这些报告仍按原输入／预算执行，若因超长失败则依用户更新从该方法的指标分母中排除；42只描述首轮容量限制，不预测整个流程最终失败总数。详见`igsil_first_prompt_preflight.json`。
+IGSIL完整首轮提示的离线预检发现42/134超过固定32,768上下文（包含2,048输出预留）：OpenAPI Generator15、AssertJ4、Checkstyle23。这些报告仍按原输入／预算执行，若因超长失败则从该方法的指标分母中排除；42只描述首轮容量限制，不预测整个流程最终失败总数。详见`igsil_first_prompt_preflight.json`。
+
+## 新增 Java 适配
+
+[BM25 全量](../results/ghrb_java_adaptations/20261214_v1/bm25/summary.json)完成 134/134 条，MAP@10 为 0.208937，Top1 为 17.91%。[独立核验](../results/ghrb_java_adaptations/20261214_v1/bm25/verification.json)通过，覆盖索引归属、候选与源码身份、查询分析、排名回放及逐例指标。此处的分母与三法共同成功的 84 条不同。
+
+| 适配 | 入口 | 复核 |
+|---|---|---|
+| BM25 | [运行](../scripts/experiments/run_bm25_ghrb.py) | [审计](../scripts/analysis/audit_bm25_ghrb.py) |
+| GenLoc | [运行](../scripts/retrieval/run_genloc_ghrb.py) | [审计](../scripts/analysis/audit_genloc_ghrb.py) |
+| Agentless | [运行](../scripts/retrieval/run_agentless_ghrb.py) | [审计](../scripts/analysis/audit_agentless_ghrb.py) |
+
+GenLoc 使用作者 Java 版的提示、五种工具和结果解析规则，从 Java 声明构造检索块，保留无方法的文件、语法不完整的测试夹具和原始报告文本。以 Qwen3-8B BF16 和 CodeXEmbed-400M 在本地运行，初检最多 50 个候选文件，最终输出最多 10 个文件。
+
+Agentless 将项目树、声明提取、文件提示和路径筛选适配到 Java。沿用每块 512 个词元、零重叠和检索前 100 个块的规则。文件级模型预测和检索各取前三个文件，按票数合并，平票保持第一次出现的顺序，最多 6 个文件。使用 Qwen3-8B Q4_K_M 和 Qwen3-Embedding-0.6B。服务准备步骤生成独立的 `results/agentless/setup_ghrb_20261214/server_manifest.json`。
+
+两种方法均使用种子 42，分别先跑固定的三条冒烟报告并离线回放，再用独立目录跑全部 134 条。完整的[汇总脚本](../scripts/analysis/report_ghrb_java.py)会检查清单、逐条结果、失败记录和审计文件，分别列出各方法成功样本、六法共同成功样本、全部 134 条三种口径。
 
 ## 研究结论的适用范围
 

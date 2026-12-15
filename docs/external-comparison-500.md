@@ -45,13 +45,19 @@ C3 在 Xarray 和 scikit-learn 低于 RRL、其余 7 个项目高于 RRL。项�
 - RRL 使用作者代理流程与本地 Qwen2.5-Coder-7B Q4_K_M；论文使用 30B/32B 模型和 Ollama。RRL 允许查看修复前 README，并具有多轮工具调用；与项目检索／重排的输入范围、token 限制、模型规模和计算预算不同。标记为 **RRL 7B 适配版**。45 条失败包括改写解析、代理流程不完整、输出限制和查询／上下文限制；详见原始失败记录。
 - 不用论文原始分数代替本机结果；不能把当前结果写作对论文原方法的完整复现，也不能据此声称在其他测试集或论文原始模型上同样领先。当前没有完整流程的统一冷启动计时，也没有本次外部对比的显著性检验，不推断成本或统计显著性。
 
+### 历史实现身份
+
+RRL 的前三例来自 CPU 运行，其余 497 例来自 GPU 分区。两者的 `rrl.py` 源码指纹分别以 `b8253fed` 和 `cee35e85` 开头。全量入口以 GPU 分区为参考，仅接受该版本到共享 `digest` 的已核验迁移。早期 CPU 代码不能作为现行启动参考。前三例保留原始输入、输出和来源，下面的检查根据已存排名独立重算指标。
+
 ## 产物与复算
 
-可复算入口：
+从保留的原始记录复核 RRL、项目对照和 IGSIL。三个脚本共享[样本身份与分区规则](../scripts/analysis/frozen500.py)，生成目录必须不存在。以下命令把复算产物写入临时目录。
 
 ```bash
-.venv/bin/python scripts/analysis/compare_external_baselines500.py \
-  --output results/external_comparison/rrl_project500
+review=$(mktemp -d)
+.venv/bin/python -B scripts/analysis/compare_external_baselines500.py --output "$review/rrl"
+.venv/bin/python -B scripts/analysis/compare_igsil500.py --run results/igsil/crossproject500-20261116 --baseline "$review/rrl/comparison.json" --output "$review/igsil"
+.venv/bin/python -B scripts/analysis/compare_igsil_top5.py --output "$review/top5"
 ```
 
 输入均来自已保存的逐报告结果；脚本检查身份、清单、原始输入、候选、标签和 RRL 指标。2026-12-14重新汇总的输出目录 `results/external_comparison/rrl_project500/` 中，`comparison.json/csv` 包含 500、原 180、新 320 和 RRL 共同成功 455 条指标；`paired_summary.json` 为逐报告 AP 胜平负，`project_summary.json` 为项目指标，`comparison.json` 中包含输入文件哈希与核验结果。原始排名和推理日志仍保存在各原运行目录。

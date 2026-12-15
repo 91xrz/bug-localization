@@ -2,6 +2,17 @@
 
 当前固定基线为`p=αN(A)+(1−α)N(B)+γE`、`s=(1−β)z+βu+λp`，默认参数`(.5,.5,.25,4)`。这里整理参数选择、迁移失败及数据边界；不把网格最高点称为普遍最优。E版本必须注明`ab_structure_v1`或`structure_ast_v2`。
 
+## SWE 阶段敏感性
+
+固定 α=.5，只更换结构权重。500 条开发选择的 γ=.6 在 1,794 条上比 γ=.5 多 0.004431 MAP，项目内配对 95% 区间 [+0.001330,+0.007524]，随机化 p=.007199。95 条的 Top50 集合改变，必须重新计算缺失的 C 评分才能推断端到端效果。
+
+| 方案 | 开发500 MAP@10 | 验证1794 MAP@10 | 验证Top1 |
+|---|---:|---:|---:|
+| 当前γ=.5 | 0.620474 | 0.622239 | 56.69% |
+| 开发选择γ=.6 | 0.623406 | 0.626670 | 57.69% |
+
+在 500 条固定候选上单独扫描 λ，4 得到 0.691051，6 得到 0.697479，64 降至 0.654576。联合网格在本批的最高 MAP 为 0.705846，逐项目留出为 0.700945。保留登记参数，详见[分阶段扫描](../scripts/analysis/sweep_stage_coefficients.py)。
+
 ## 多数据集系数选择（GHRB/SWE）
 
 2026-11-25冻结实验使用GHRB 134条和已观察SWE500条，按项目拆开发/验证：GHRB 56/78、SWE 221/279。两数据集开发MAP等权选择共享参数，未按报告数加权。结构版本为`structure_ast_v2`，与历史500条`ab_structure_v1`成绩不混合。
@@ -12,6 +23,13 @@
 | GHRB单独选择 | (.15,1,.65,8) | 0.530519 | 未评价 |
 | SWE单独选择 | (.05,.40,.70,4) | 未评价 | 0.716702 |
 | 共享开发选择 | (0,1,.70,6) | 0.543055 | 0.722309 |
+
+| 主要比较 | ΔMAP | 项目内配对重采样95%区间 | 项目整体重采样95%区间 | 四项主比较Holm p |
+|---|---:|---|---|---:|
+| GHRB独立选择−默认 | −0.019723 | [−0.055872,+0.015425] | [−0.032759,+0.006439] | 0.619076 |
+| GHRB共享选择−默认 | −0.007186 | [−0.043419,+0.030605] | [−0.014622,+0.005655] | 0.713457 |
+| SWE独立选择−默认 | +0.023383 | [+0.008593,+0.039138] | [+0.008848,+0.040175] | 0.011198 |
+| SWE共享选择−默认 | +0.028990 | [+0.010831,+0.047463] | [+0.012877,+0.051684] | 0.011198 |
 
 共享选择在SWE有改善，在GHRB未重现；GHRB单独选择验证低于默认。有限验证项目和大网格存在选择不稳定风险。
 
@@ -36,4 +54,8 @@ BeetleBox 500条/18项目，255/245按项目划分。开发折外交叉验证没
 
 参数网格上同一排序可对应多个数值；逐报告候选变化还会使最终排名对参数呈分段变化。全量或历史开发最高点是选择后的描述值。未来迁移应在打开验证集前冻结数据版本、源码/标签、划分、网格和指标；缺失评分需补齐，不能补零或筛样。A/B/结构初排候选池依赖参数时，必须重建候选和相应Max/联合分数。
 
-完整逐例排名和配对审计位于`results/multidata_coefficients/`、`results/bench4bl_coefficients/`及`results/shared_coefficient_transfer/`；文件不随Git分发。旧调度和敏感性分析器已归档到Git备份分支，恢复说明见[论文材料清单](paper-materials.md)。
+## 重放与审计
+
+- GHRB 与 SWE 的[选择和配对评测](../scripts/analysis/evaluate_multidata_coefficients.py)及[独立审计](../scripts/analysis/audit_multidata_coefficients.py)使用 `results/multidata_coefficients/`。
+- Bench4BL 的[项目划分评测](../scripts/analysis/evaluate_bench4bl_coefficients.py)与[独立审计](../scripts/analysis/audit_bench4bl_coefficients.py)使用 `results/bench4bl_coefficients/`。
+- [BeetleBox 验证](../scripts/analysis/evaluate_beetlebox500.py)和[共同参数迁移](../scripts/analysis/replay_shared_coefficient_transfer.py)分别读取冻结分数，结果在 `results/beetlebox500/` 和 `results/shared_coefficient_transfer/`。

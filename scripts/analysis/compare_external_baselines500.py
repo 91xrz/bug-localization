@@ -8,30 +8,18 @@ from pathlib import Path
 import sys
 
 PROJECT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PROJECT / 'src'))
+sys.path[:0] = [str(PROJECT / 'src'), str(Path(__file__).resolve().parent)]
+from frozen500 import (BM25, C3, FULL_SELECTION, IDENTITY, RRL_CPU, RRL_GPU, controls,
+                       key, l0_case, load_selection, outcome, read, rrl_case)
 from bug_localization.batch import write_json
 from bug_localization.bm25 import ranking_metrics
 from bug_localization.snapshot import sha256_file
 
 R = PROJECT / 'results'
-FULL_SELECTION = PROJECT / 'configs/experiments/selections/crossproject_500_seed20261111.json'
 NEW_SELECTION = PROJECT / 'configs/experiments/selections/crossproject_new320_seed20261111.json'
-BM25 = R / 'recall_baselines/20261112_L0_S0_H0_500'
 SEMANTIC = R / 'hypothesis_reranking/20261111_153819_040009_500'
-C3 = R / 'chunk_ablation_reranking/20261112_C2_C3_500/C3'
-RRL_CPU = R / 'rrl/crossproject500-cpu-retry-20261116'
-RRL_GPU = R / 'rrl/crossproject500-gpu1-remaining-20261116'
-IDENTITY = ('dataset_row', 'repository', 'issue_id', 'before_fix_sha')
 FIELDS = {'MAP@10': 'average_precision_at_k', 'MRR@10': 'reciprocal_rank_at_k',
           'Top-1': 'top_1', 'Top-5': 'top_5', 'Top-10': 'top_10', 'MeanRecall@10': 'recall_at_k'}
-
-
-def read(path):
-    return json.loads(path.read_text(encoding='utf-8'))
-
-
-def key(entry):
-    return tuple(entry[x] for x in IDENTITY)
 
 
 def compare_counts(left, right, keys):
@@ -39,8 +27,7 @@ def compare_counts(left, right, keys):
     for k in keys:
         a = left[k].get('metrics', {}).get('average_precision_at_k', 0) if left[k]['status'] == 'ok' else 0
         b = right[k].get('metrics', {}).get('average_precision_at_k', 0) if right[k]['status'] == 'ok' else 0
-        diff = a - b
-        counts['win' if diff > 1e-12 else 'loss' if diff < -1e-12 else 'tie'] += 1
+        counts[outcome(a, b)] += 1
     return {name: counts[name] for name in ('win', 'tie', 'loss')}
 
 
@@ -53,10 +40,9 @@ def means(mapping, keys):
 
 
 def run(output):
-    selection, new = read(FULL_SELECTION), read(NEW_SELECTION)
+    selection, new = load_selection(), read(NEW_SELECTION)
     entries = selection['samples']
-    if len(entries) != 500 or len({key(x) for x in entries}) != 500:
-        raise ValueError('Expected 500 distinct frozen reports')
+    reference = controls()
     keys = [key(x) for x in entries]
     sample_by_key = {key(x): x for x in entries}
     for folder in (BM25, SEMANTIC):
@@ -66,8 +52,8 @@ def run(output):
     semantic = read(SEMANTIC / 'paired_samples.json')['cohorts']['all500']
     methods = {'Project BM25 L0': original['L0'], 'Project semantic S0': original['S0'],
                'Project hypothesis H0': original['H0'], 'Project original rerank A': semantic['original_reranked'],
-               'Project C3': read(C3 / 'samples.json'),
-               'RRL 7B adaptation': read(RRL_CPU / 'samples.json') + read(RRL_GPU / 'samples.json')}
+               'Project C3': reference['C3'],
+               'RRL 7B adaptation': reference['RRL']}
     maps = {}
     for name, rows in methods.items():
         mapping = {key(row): row for row in rows}
@@ -86,11 +72,9 @@ def run(output):
     checked_rrl, checked_metrics, absent_rrl = 0, 0, []
     for i, entry in enumerate(entries, 1):
         k = key(entry)
-        l0 = read(BM25 / f'L0/{i:03d}/result.json')
+        l0 = l0_case(i)
         rec = maps['RRL 7B adaptation'][k]
-        # RRL uses one-based positions within each of its CPU and GPU partitions.
-        folder = RRL_CPU if i <= 3 else RRL_GPU
-        pos = i if i <= 3 else i - 3
+        folder, pos = rrl_case(i)
         inputs_path = folder / f'cases/{pos:04d}/inputs.json'
         if inputs_path.exists():
             inputs = read(inputs_path)

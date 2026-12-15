@@ -4,7 +4,7 @@
 
 | 路径 | 职责 |
 |---|---|
-| `configs/baselines/` | A+B初排、C阶段及冻结版本注册；SHA256是运行合同的一部分 |
+| `configs/baselines/` | A+B初排、C阶段及冻结版本注册及 SHA256 身份校验 |
 | `configs/retrieval/` | BM25、语义检索、数据集适配和外部方法配置 |
 | `configs/experiments/` | 正式/当前实验参数与冻结选择清单 |
 | `src/bug_localization/` | 可复用检索、分块、评分、统计、训练和外部适配模块 |
@@ -26,7 +26,7 @@
 | A+B冻结初排 | `lightweight_hypothesis.py`、`scripts/retrieval/run_current_baseline.py` | `ab_structure_v1`；`--check-only`只做身份校验 |
 | C评分 | `reranking.py`、`evidence_packets.py`、冻结包内推理器 | 逐块Max、同文件联合评分及初排先验 |
 | 当前C执行 | `scripts/experiments/run_current_reranking.py` | 复用冻结包的三组版本，不训练模型 |
-| GHRB新实验 | `scripts/experiments/run_bm25_ghrb.py`、`run_hyrer_ghrb.py`、`scripts/retrieval/run_genloc_ghrb.py` | 近期在研实现，配置/任务文件保持原样 |
+| GHRB新实验 | `scripts/experiments/run_bm25_ghrb.py`、`run_hyrer_ghrb.py`、`scripts/retrieval/run_genloc_ghrb.py` | BM25 全量已审计，其他适配进度见 GHRB 协议 |
 | 多语言结构 | `structural_matching.py`、`scripts/retrieval/run_structural_matching.py` | `structure_ast_v2`，与历史v1分开登记 |
 
 ## 共享工具与复现约束

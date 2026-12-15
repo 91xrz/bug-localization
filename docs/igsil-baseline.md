@@ -58,13 +58,6 @@ IGSIL 的 Top-10 必然等于 Top-5，因为它最多输出 5 项。C3 相对 IG
 
 2 条失败为 Pylint #7080 和 Sphinx #10353：模型没有返回属于对应仓库候选集合的有效排名，原始请求、回复和失败记录分别位于对应 `cases/0351/`、`cases/0433/`。不能简单将它们标记为成功或删除。498 条成功中实际输出的文件数量分别为 5 项 377 条、4 项 81 条、3 项 25 条、2 项 10 条、1 项 5 条。
 
-本次 500 条已用于方法开发，并非独立盲测。GPU 服务和批次运行时可能与正在进行的其他任务共享 GPU 1；资源与总耗时需要单独记录，不能直接与其他模型的时间比较。
-
-```bash
-tmux attach -t irbl-igsil-500
-tail -f results/igsil/logs/crossproject500.log
-```
-
-复算 `compare_igsil500.py` 前先按[RRL比较说明](external-comparison-500.md#产物与复算)生成 `results/external_comparison/rrl_project500/comparison.json`；也可用 `--baseline` 指定另一个已核验的比较文件。
+本次 500 条已用于方法开发，并非独立盲测。等截断 @5 与常规 @10 复核步骤见[RRL 与 IGSIL 复算](external-comparison-500.md#产物与复算)。
 
 入口：`scripts/retrieval/run_igsil.py`；配置：`configs/retrieval/igsil.json`。当前环境在 `.runtime/igsil-deps/` 安装 `libcst==1.8.6`，并复用 `.runtime/rrl-deps/` 的 `tiktoken`、`anthropic` 等依赖；模型服务复用之前构建的 CUDA llama.cpp 和已校验的 Qwen 7B GGUF。依赖及模型准备不修改原有项目虚拟环境。代码使用公开仓库接口，不把本地适配称为作者原始运行环境。

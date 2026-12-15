@@ -1,212 +1,206 @@
-"""Independently audit Agentless Java inputs, prompts, retrieval and scores."""
-
+"""Replay GHRB Java Agentless from frozen buggy sources and local vectors, offline."""
 import argparse
 from collections import Counter
-import hashlib
+from concurrent.futures import ProcessPoolExecutor
 import json
+import math
 from pathlib import Path
-import sqlite3
 import sys
 
 PROJECT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(PROJECT / item) for item in (".runtime/agentless-deps", "src")]
+sys.path[:0] = [str(PROJECT / p) for p in (".runtime/agentless-deps", "src", "scripts/analysis")]
 
-from bug_localization.agentless_core import combine_rankings, rank_chunks
+from audit_agentless import (artifact_checksums, audit_retrieval, independent_combine, independent_metrics,
+                             read, require, validate_generation, validate_gpu_evidence)
 from bug_localization.agentless_ghrb import (
-    JavaAuthorCode, build_java_chunks, build_java_structure, filter_java_irrelevant_response,
+    JavaAuthorCode, _verify_smoke, build_java_chunks, build_java_structure, filter_java_irrelevant_response,
     make_java_messages, parse_java_file_response, select_samples,
 )
-from bug_localization.agentless_runtime import LocalGenerator
 from bug_localization.batch import aggregate_results, write_json
-from bug_localization.bm25 import prepare_report, ranking_metrics
+from bug_localization.bm25 import prepare_report
 from bug_localization.embeddings import digest
 from bug_localization.ghrb_inputs import collect_files, get_snapshot
 from bug_localization.snapshot import sha256_file
 
 
-def read(path):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+def verify_calls(case, record, query, structure, pool, author, identity, usage):
+    calls = sorted(case.glob("call_*.json"))
+    require(calls == [case / f"call_{i:03d}.json" for i in range(1, len(calls) + 1)]
+            and 1 <= len(calls) == record["model_calls"] <= 2, "Missing calls or undeclared retry")
+    model_ranking, retained = None, None
+    candidates = set(pool)
+    for number, call in enumerate(calls):
+        stage, budget = (("files", 300), ("irrelevant", 2048))[number]
+        messages = make_java_messages(query, structure, author, stage=stage)
+        saved = read(call)
+        raw, call_usage = validate_generation(saved, messages, stage, budget,
+                                              identity["generation"], identity["config"])
+        usage.update(call_usage)
+        if raw is None:
+            require(record["status"] == "failed" and number == len(calls) - 1
+                    and saved["error"] == record["error"] and saved["error_type"] == record["error_type"],
+                    "A failed call was retried, changed or counted successful")
+            if saved["error"].startswith("Context overflow:"):
+                require(saved["input_tokens"] + budget > identity["config"]["max_context_tokens"]
+                        and "server_response" not in saved, "Invalid context failure")
+            else:
+                require("server_response" in saved, "Missing failed model response")
+            break
+        lines = raw.strip().split("\n")
+        if stage == "files":
+            model_ranking, parsed = parse_java_file_response(raw, pool)
+            require(model_ranking == list(dict.fromkeys(line for line in lines if line in candidates))
+                    and read(case / "file_localization.json") == {
+                        "raw_response": raw, "ranking": model_ranking, "parse_audit": parsed},
+                    "File prediction differs from exact lines in saved response")
+        else:
+            retained, parsed = filter_java_irrelevant_response(raw, pool)
+            prefixes = tuple(line for line in lines if line.endswith(("/", ".java")))
+            require(retained == [p for p in pool if not p.startswith(prefixes)]
+                    and read(case / "irrelevant.json") == {
+                        "raw_response": raw, "retained_files": retained, "parse_audit": parsed},
+                    "Directory filtering differs from saved response")
+    return model_ranking, retained
 
 
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
+def audit_case(job):
+    folder, identity, sample, record = job
+    entry, row = sample["identity"], sample["report"]
+    config, base = identity["config"], identity["base"]
+    author = JavaAuthorCode(PROJECT / config["author_checkout"])
+    case = folder / "cases" / f'{entry["position"]:04d}'
+    require(read(case / "record.json") == record and all(record.get(k) == v for k, v in entry.items())
+            and record["status"] in ("ok", "failed") and math.isfinite(record["elapsed_seconds"])
+            and record["elapsed_seconds"] >= 0, "Terminal record or report identity differs")
+    _, gold, query = prepare_report(row, {**base, "repository": row["repo_name"], "issue_id": row["issue_id"]})
+    source, manifest = get_snapshot(PROJECT, row["repo_name"], row["before_fix_sha"])
+    docs, skipped = collect_files(source, manifest, base)
+    inputs = {"query": query, "source_commit": row["before_fix_sha"],
+              "candidate_files": [{"file_path": d["file_path"], "sha256": d["sha256"]} for d in docs]}
+    require(read(case / "inputs.json") == inputs, "Report or source inventory differs")
+    pool = [d["file_path"] for d in docs]
+    structure, diagnostics = build_java_structure(docs, author)
+    require(read(case / "structure.json") == structure and read(case / "java_parse_audit.json") == diagnostics,
+            "Java declarations or source parsing differs")
+    usage = Counter(java_parse_error_files_encountered=sum(d["parse_error"] for d in diagnostics))
+    model_ranking, retained = verify_calls(case, record, query, structure, pool, author, identity, usage)
+    retrieval = None
+    if retained is not None:
+        paths = set(retained)
+        chunks, parsed = build_java_chunks([d for d in docs if d["file_path"] in paths], author)
+        require(read(case / "chunks.json") == chunks and read(case / "chunk_parse_audit.json") == parsed,
+                "Java chunks differ from retained source")
+        if (case / "retrieval.json").exists():
+            retrieval = audit_retrieval(PROJECT, config, identity["embedding"], case, query, chunks)
+            usage.update(retrievals=1, source_chunks=len(chunks))
+        else:
+            require(record["status"] == "failed" and record["error"].startswith("Agentless embedding input exceeds"),
+                    "Missing retrieval evidence")
+    else:
+        require(not (case / "retrieval.json").exists() and read(case / f'call_{record["model_calls"]:03d}.json')[
+            "status"] == "failed", "Invalid incomplete generation")
+    target = case / "result.json"
+    if record["status"] == "failed":
+        error = read(case / "error.json")
+        require(not target.exists() and retrieval is None
+                and all(error[k] == record[k] for k in (*entry, "status", "error_type", "error")),
+                "Contradictory failure evidence")
+        return usage
+    require(model_ranking is not None and retrieval is not None and not (case / "error.json").exists()
+            and folder / record["result_file"] == target and sha256_file(target) == record["result_sha256"],
+            "Successful case omits a branch or its result checksum differs")
+    ranking = independent_combine(model_ranking, retrieval)
+    metrics = independent_metrics(ranking, gold)
+    missing = sorted(set(gold) - set(pool))
+    expected = {**entry, **inputs, "gold_files": gold, "missing_gold": missing, "skipped_files": skipped,
+                "metrics": metrics, "model_calls": 2, "ranking": ranking, "model_ranking": model_ranking,
+                "retrieval_ranking": retrieval, "retained_files": len(retained), "retrieval_chunks": len(chunks),
+                "query_truncated": False, "java_parse_errors": usage["java_parse_error_files_encountered"],
+                "chunk_parse_errors": sum(d["parse_error"] for d in parsed)}
+    require(read(target) == expected and set(ranking) <= set(pool) and len(ranking) <= 6
+            and record["metrics"] == metrics and record["indexed_files"] == len(pool)
+            and record["missing_gold"] == missing and not record["query_truncated"],
+            "Agentless Java ranking, merge or metrics differ")
+    usage.update(verified_complete_pipelines=1)
+    return usage
 
 
-def _load_vector(database, text, audit, dimension):
-    key = hashlib.sha256(text.encode("utf-8")).hexdigest()
-    require(audit.get("text_sha256") == key, "Cached embedding text identity differs")
-    require(audit.get("original_tokens") == audit.get("used_tokens")
-            and not audit.get("truncated") and not audit.get("over_budget"),
-            "Embedding input was truncated or exceeds its declared token limit")
-    row = database.execute("SELECT data, checksum, tokens FROM vectors WHERE key=?", (key,)).fetchone()
-    require(row is not None, "Missing Agentless Java cached vector")
-    raw, checksum, tokens = row
-    require(hashlib.sha256(raw).hexdigest() == checksum and tokens == audit["used_tokens"],
-            "Agentless Java cache checksum/token count differs")
-    import numpy as np
-    vector = np.frombuffer(raw, dtype="<f4").copy()
-    require(vector.shape == (dimension,) and np.isfinite(vector).all()
-            and abs(float(np.linalg.norm(vector)) - 1.0) < 1e-3,
-            "Agentless Java cached vector is invalid")
-    return vector
-
-
-def audit(run_folder, config_path, *, smoke=False):
-    folder = Path(run_folder).resolve()
+def audit(folder, config_path=Path("configs/experiments/agentless_ghrb_20261214.json"), *, smoke=False, workers=1):
+    folder = Path(folder).resolve()
+    require(1 <= workers <= 16, "Invalid worker count")
     config = read(PROJECT / config_path)
     base = read(PROJECT / config["base_config"])
     selected, selection = select_samples(PROJECT, base, config, smoke=smoke)
     provenance = read(folder / "provenance.json")
     identity = provenance["identity"]
-    require(digest(identity) == provenance["identity_sha256"], "Agentless Java identity checksum differs")
-    require(identity["selection_sha256"] == selection["selection_sha256"], "Selection identity differs")
-    records = read(folder / "samples.json")
-    summary = read(folder / "summary.json")
-    require(len(records) == len(selected) and summary["pending_samples"] == 0,
-            "Agentless Java run is incomplete")
-    require(summary["attempted_samples"] == len(selected), "Attempt count differs from selection")
-
-    author = JavaAuthorCode(PROJECT / config["author_checkout"])
-    generator = LocalGenerator(PROJECT, config)
-    require(generator.identity == identity["generation"], "Generation server/model identity differs")
-    from bug_localization.agentless_embedding import AgentlessEmbedding
-    embedder = AgentlessEmbedding(PROJECT, config["embedding"])
-    require(embedder.identity == identity["embedding"], "Embedding model identity differs")
-    cache = sqlite3.connect((embedder.cache_dir / "vectors.sqlite3").as_uri() + "?mode=ro", uri=True)
+    records, summary = read(folder / "samples.json"), read(folder / "summary.json")
+    require(read(folder / "effective_config.json") == {"agentless": config, "base": base, "smoke": smoke}
+            and identity["config"] == config and identity["base"] == base
+            and digest(identity) == provenance["identity_sha256"] == summary["identity_sha256"],
+            "Agentless Java protocol or identity differs")
+    require((base["dataset"], base["split"], base["extensions"], base["query_fields"], base["top_k"])
+            == ("ghrb_formatted", "test", [".java"], ["body"], 10)
+            and (config["chunk_tokens"], config["chunk_overlap"], config["retrieval_chunk_limit"],
+                 config["combine_top_n"], config["seed"]) == (512, 0, 100, 3, 42),
+            "Java pool, retrieval or generation policy differs")
+    require(read(folder / "selection.json") == selection and selection["selection_sha256"] == identity["selection_sha256"]
+            and len(records) == len(selected) == (3 if smoke else 134) and summary["is_final"]
+            and summary["pending_samples"] == 0, "Incomplete or changed GHRB selection")
+    if not smoke:
+        gate = read(folder / "smoke_gate.json")
+        require(gate == summary["smoke_gate"] == _verify_smoke(PROJECT, gate["folder"], identity),
+                "Smoke gate differs")
+    for name, checksum in identity["implementation"].items():
+        require(sha256_file(folder / "implementation" / name) == checksum
+                == sha256_file(PROJECT / "src/bug_localization" / name), "Implementation changed: " + name)
+    require(identity["dependency_manifest_sha256"] == sha256_file(PROJECT / ".runtime/agentless-deps/environment.json")
+            and JavaAuthorCode(PROJECT / config["author_checkout"]).provenance == identity["author"],
+            "Dependency manifest or author code changed")
+    manifest_path = PROJECT / config["server_manifest"]
+    setup = manifest_path.parent
+    manifest, generation = read(manifest_path), identity["generation"]
+    require(sha256_file(manifest_path) == generation["server_manifest_sha256"]
+            and manifest["model_alias"] == generation["model_alias"]
+            and manifest["source_model_sha256"] == generation["source_model_sha256"]
+            and manifest["no_context_shift"] and manifest["thinking"] is False
+            and Path(manifest["gguf_path"]).resolve() == (PROJECT / config["generation_model"]).resolve()
+            and manifest["per_slot_context"] == generation["max_context_tokens"] == config["max_context_tokens"],
+            "Agentless server manifest differs")
+    gpu = validate_gpu_evidence(manifest, generation, identity["embedding"], config["embedding"],
+                                read(setup / "gpu_verification.json"), read(setup / "server_process.json"),
+                                (setup / "server.log").read_text(errors="replace"),
+                                read(PROJECT / "models/Qwen3-8B/config.json")["num_hidden_layers"] + 1)
     usage = Counter()
-    successful = 0
-    tool_calls = 0
-    parse_errors = 0
-    try:
-        for record, sample in zip(records, selected):
-            expected = sample["identity"]
-            require(all(record.get(key) == value for key, value in expected.items()),
-                    "Agentless Java report identity differs")
-            case = folder / "cases" / f'{record["position"]:04d}'
-            calls = sorted(case.glob("call_*.json"))
-            require([path.name for path in calls] == [f"call_{i:03d}.json" for i in range(1, len(calls) + 1)],
-                    "Agentless Java model call order has gaps")
-            row = sample["report"]
-            _, gold, query = prepare_report(
-                row, {**base, "repository": row["repo_name"], "issue_id": row["issue_id"]})
-            source, manifest = get_snapshot(PROJECT, row["repo_name"], row["before_fix_sha"])
-            documents, skipped = collect_files(source, manifest, base)
-            inputs = read(case / "inputs.json")
-            require(inputs == {"query": query, "source_commit": row["before_fix_sha"],
-                               "candidate_files": [{"file_path": doc["file_path"], "sha256": doc["sha256"]}
-                                                   for doc in documents]},
-                    "Agentless Java query, commit or candidate pool differs")
-            structure, structure_audit = build_java_structure(documents, author)
-            require(read(case / "structure.json") == structure, "Agentless Java directory structure differs")
-            require(read(case / "java_parse_audit.json") == structure_audit,
-                    "Agentless Java parse diagnostics differ")
-            parse_errors += sum(item["parse_error"] for item in structure_audit)
-            paths = [doc["file_path"] for doc in documents]
-            expected_messages = [make_java_messages(query, structure, author, stage="files"),
-                                 make_java_messages(query, structure, author, stage="irrelevant")]
-            for call_index, call_path in enumerate(calls):
-                saved = read(call_path)
-                request = saved["request"]
-                require(saved["request_sha256"] == digest(request), "Agentless Java request checksum differs")
-                require(set(request) == {"messages", "stage", "max_new_tokens", "temperature", "identity"},
-                        "Unexpected Agentless Java generation request fields")
-                stage = "files" if call_index == 0 else "irrelevant"
-                require(request["messages"] == expected_messages[call_index]
-                        and request["stage"] == stage
-                        and request["max_new_tokens"] == (300 if stage == "files" else 2048)
-                        and request["temperature"] == 0
-                        and request["identity"] == digest(generator.identity),
-                        "Agentless Java model prompt or budget differs")
-                payload = saved["payload"]
-                expected_payload = {
-                    "model": generator.model_alias, "messages": expected_messages[call_index],
-                    "max_tokens": 300 if stage == "files" else 2048, "temperature": 0,
-                    "seed": config["seed"], "stream": False, "top_k": 0, "top_p": 1,
-                    "min_p": 0, "repeat_penalty": 1.0, "cache_prompt": True,
-                    "chat_template_kwargs": {"enable_thinking": False},
-                }
-                require(payload == expected_payload, "Agentless Java inference payload differs")
-                # Exact message replay above proves that requests are built from
-                # the report and source structure only. The evaluation labels
-                # are never arguments to the prompt builder.
-                usage["calls"] += 1
-                usage["input_tokens"] += saved.get("input_tokens", 0)
-                usage["output_tokens"] += saved.get("output_tokens", 0)
-            if record["status"] == "failed":
-                require((case / "error.json").exists(), "Failed Agentless Java report lacks diagnostics")
-                continue
-
-            successful += 1
-            result_path = folder / record["result_file"]
-            require(sha256_file(result_path) == record["result_sha256"], "Agentless Java result checksum differs")
-            result = read(result_path)
-            require(result["gold_files"] == gold and result["query"] == query
-                    and result["candidate_files"] == inputs["candidate_files"],
-                    "Agentless Java result inputs/labels differ")
-            localization = read(case / "file_localization.json")
-            ranking, ranking_audit = parse_java_file_response(localization["raw_response"], paths)
-            require(localization["ranking"] == ranking and localization["parse_audit"] == ranking_audit,
-                    "Agentless Java author file-list parsing differs")
-            irrelevant = read(case / "irrelevant.json")
-            retained, irrelevant_audit = filter_java_irrelevant_response(irrelevant["raw_response"], paths)
-            require(irrelevant["retained_files"] == retained
-                    and irrelevant["parse_audit"] == irrelevant_audit,
-                    "Agentless Java author irrelevant-file filter differs")
-            retained_docs = [doc for doc in documents if doc["file_path"] in set(retained)]
-            chunks, chunk_audit = build_java_chunks(retained_docs, author, config["chunk_tokens"],
-                                                    config["chunk_overlap"])
-            require(read(case / "chunks.json") == chunks
-                    and read(case / "chunk_parse_audit.json") == chunk_audit,
-                    "Agentless Java chunk inventory differs")
-            retrieval = read(case / "retrieval.json")
-            require(retrieval["embedding_identity"] == embedder.fingerprint
-                    and len(retrieval["documents"]) == len(chunks),
-                    "Agentless Java retrieval identity or inventory differs")
-            if chunks:
-                vector_audits = retrieval["documents"]
-                vectors = [_load_vector(cache, chunk["text"], audit_item, embedder.dimension)
-                           for chunk, audit_item in zip(chunks, vector_audits)]
-                query_audit = retrieval["query"]
-                query_vector = _load_vector(cache, query_audit["embedding_text"],
-                                            query_audit, embedder.dimension)
-                import numpy as np
-                scores = np.stack(vectors) @ query_vector
-                expected_files, expected_chunks = rank_chunks(chunks, scores,
-                                                              config["retrieval_chunk_limit"])
-            else:
-                expected_files, expected_chunks = [], []
-            require(retrieval["ranking"] == expected_files and retrieval["ranked_chunks"] == expected_chunks,
-                    "Agentless Java retrieval ranking does not match cached vectors")
-            combined = combine_rankings(ranking, expected_files, config["combine_top_n"])
-            require(result["model_ranking"] == ranking and result["retrieval_ranking"] == expected_files
-                    and result["ranking"] == combined and set(combined).issubset(set(paths)),
-                    "Agentless Java author ranking merge or candidate pool differs")
-            metrics = ranking_metrics(combined, gold, 10)
-            require(result["metrics"] == metrics == record["metrics"], "Agentless Java score differs")
-            tool_calls += 0
-    finally:
-        cache.close()
-        embedder.close()
-
-    recalculated = aggregate_results(records, 10, len(selected))
-    require(summary["metrics"] == recalculated["metrics"], "Agentless Java aggregate metrics differ")
-    result = {"status": "passed", "complete": True, "samples": len(records),
-              "successful": successful, "failed": len(records) - successful, "pending": 0,
-              "metrics": summary["metrics"], "metrics_successful_only": summary["metrics_successful_only"],
-              "usage": dict(usage), "java_parse_errors": parse_errors,
-              "selection_sha256": selection["selection_sha256"],
-              "identity_sha256": provenance["identity_sha256"]}
-    write_json(folder / "verification.json", result)
-    return result
+    jobs = [(folder, identity, sample, record) for sample, record in zip(selected, records)]
+    with ProcessPoolExecutor(max_workers=workers) as executor:
+        for i, counts in enumerate(executor.map(audit_case, jobs), 1):
+            usage.update(counts)
+            print(f"Agentless Java replay {i}/{len(records)}", flush=True)
+    recomputed = aggregate_results(records, 10, len(selected))
+    if recomputed["failed_samples"]:
+        recomputed["status"] = "completed_with_failures"
+    for key, value in recomputed.items():
+        require(summary[key] == value, "Summary differs: " + key)
+    artifacts = artifact_checksums(folder, workers=workers)
+    verification = {"status": "passed", "complete": True, "samples": len(records),
+                    "successful": recomputed["successful_samples"], "failed": recomputed["failed_samples"],
+                    "pending": 0, "usage": dict(usage), "gpu": gpu, "metrics": recomputed["metrics"],
+                    "metrics_successful_only": recomputed["metrics_successful_only"],
+                    "selection_sha256": selection["selection_sha256"], "identity_sha256": digest(identity),
+                    "samples_sha256": artifacts["samples.json"], "summary_sha256": artifacts["summary.json"],
+                    "artifacts_sha256": digest(artifacts), "audit_sha256": sha256_file(Path(__file__))}
+    write_json(folder / "verification_artifacts.json", artifacts)
+    write_json(folder / "verification.json", verification)
+    return verification
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run", type=Path, required=True)
+    parser.add_argument("--run", type=Path)
     parser.add_argument("--config", type=Path, default=Path("configs/experiments/agentless_ghrb_20261214.json"))
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--workers", type=int, default=1)
     args = parser.parse_args()
-    config_path = args.config if args.config.is_absolute() else PROJECT / args.config
-    run_path = args.run if args.run.is_absolute() else PROJECT / args.run
-    print(json.dumps(audit(run_path, config_path, smoke=args.smoke), ensure_ascii=False, indent=2))
+    path = args.run or Path("results/ghrb_java_adaptations/20261214_v1") / (
+        "smoke/agentless" if args.smoke else "agentless")
+    print(json.dumps(audit(PROJECT / path, args.config, smoke=args.smoke, workers=args.workers), indent=2))
