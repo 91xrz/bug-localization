@@ -1,8 +1,42 @@
 # GHRB Java 迁移实验
 
-SWE 为主实验。GHRB 的 134 条报告来自 16 个 Java 项目，用于迁移评估。本轮只比较 BM25、RRL、CoSIL、GenLoc、BLAgent 和 Agentless。HyRER 留待后续修改，本轮不运行、不计分。
+SWE 为主实验。GHRB 的 134 条报告来自 16 个 Java 项目，用于迁移评估。首轮六法对照包含 BM25、RRL、CoSIL、GenLoc、BLAgent 和 Agentless。后续 HyRER 单种子试跑单独保存，首轮结果保持不变。
 
-RRL、CoSIL（本地目录名 `igsil`）和 BLAgent 复用下方同一份清单上的全量结果。BM25、GenLoc 和 Agentless 使用同一批修复前源码和报告。查看[六种方法的阶段汇总](../results/ghrb_java_adaptations/20261214_v1/progress_report/report.md)。其中未通过全量核验的方法只显示已完成的条数。
+RRL、CoSIL（本地目录名 `igsil`）和 BLAgent 复用 12 月 3 日同一份清单上的全量结果。BM25、GenLoc 和 Agentless 使用同一批修复前源码和报告。BM25 已在上一轮完成，GenLoc 完整运行并复核后才启动 Agentless。
+
+## HyRER 当前基线单种子试跑
+
+2026 年 12 月 16 日，当前注册的 A+B 初排和完整蒸馏 BLRanker 0.6B 使用训练种子 `20261203` 完成 134 条，全部通过核验。A/B 复用已核验的两路检索分数和代码块。A 路有 40 条触发 512 词元的检索编码上限。重排阶段重新评分，输入上限 6,144 词元，最长 5,955 词元，保留原始完整报告和已选代码。未根据本轮结果选参。
+
+| 全部 134 条 | MAP@10 | MRR@10 | Top-1 | Top-5 | Top-10 |
+|---|---:|---:|---:|---:|---:|
+| A+B 初排 | 0.5051 | 0.6023 | 69 | 95 | 110 |
+| Max 逐块评分 | 0.5843 | 0.6934 | 85 | 104 | 113 |
+| HyRER 最终排名 | 0.5892 | 0.7028 | 85 | 108 | 113 |
+| BLAgent | 0.6097 | 0.7213 | 92 | 102 | 106 |
+
+Top-k 列为命中报告数。相对 BLAgent，HyRER 首位少命中 7 条，前五多命中 6 条，前十多命中 7 条。七法共同成功的 75 条中，HyRER 和 BLAgent 的 MAP@10 分别为 0.5879 和 0.5992。
+
+[七法对照与逐阶段结果](../results/hyrer/ghrb_20261215_current/comparison.md) · [逐条结果](../results/hyrer/ghrb_20261215_current/per_case.csv) · [分项目结果](../results/hyrer/ghrb_20261215_current/by_project.csv) · [独立复核](../results/hyrer/ghrb_20261215_current/full/verification.json)
+
+## 六种方法的结果
+
+[完整报告](../results/ghrb_java_adaptations/20261214_v1/report.md) · [指标对照表](../results/ghrb_java_adaptations/20261214_v1/comparison.csv) · [804 条逐例记录](../results/ghrb_java_adaptations/20261214_v1/per_case.csv) · [分项目结果](../results/ghrb_java_adaptations/20261214_v1/by_project.csv)
+
+每种方法都处理了 134 条报告。下表的前三项指标按各方法成功执行的报告计算。最后一列仅使用六种方法均成功的 75 条报告。这 75 条覆盖 12 个项目，其中 38 条来自 RocketMQ。
+
+| 方法 | 成功 | 失败 | MAP@10 | MRR@10 | Top-1 | 共同 75 条 MAP@10 |
+|---|---:|---:|---:|---:|---:|---:|
+| BM25 | 134 | 0 | 0.208937 | 0.271038 | 17.91% | 0.215926 |
+| RRL | 123 | 11 | 0.435428 | 0.541225 | 49.59% | 0.439902 |
+| CoSIL | 91 | 43 | 0.404784 | 0.498535 | 45.05% | 0.381907 |
+| GenLoc | 132 | 2 | 0.526573 | 0.651377 | 59.09% | 0.537030 |
+| BLAgent | 134 | 0 | 0.609737 | 0.721286 | 68.66% | 0.599177 |
+| Agentless | 83 | 51 | 0.370256 | 0.458032 | 38.55% | 0.383222 |
+
+GenLoc 的 2 条失败均为最终回复格式错误。[GenLoc 核验记录](../results/ghrb_java_adaptations/20261214_v1/genloc/verification.json)包含 625 次模型调用和 551 次工具调用。Agentless 在 42 条报告上因项目树和报告输入加预留输出超过 32,768 个词元而失败，涉及 OpenAPI Generator 15 条、AssertJ 4 条和 Checkstyle 23 条。另有 9 条在筛选无关目录时耗尽 2,048 个输出词元。两者都保留失败记录，未用中间排名补分。
+
+[Agentless 核验记录](../results/ghrb_java_adaptations/20261214_v1/agentless/verification.json)覆盖 134 条报告，包含 226 次模型请求记录和 83 次检索。输入超限的请求在实际生成前终止。BM25 的 `Hakky54_sslcontext-kickstart-167` 按原配置从 854 个不同查询词项中取前 512 个。
 
 ## 固定输入和评价口径
 
@@ -11,8 +45,8 @@ RRL、CoSIL（本地目录名 `igsil`）和 BLAgent 复用下方同一份清单�
 - 源码：GHRB原始`buggy_commit`，不应用修复补丁或测试补丁；运行时离线校验已下载源码的身份和文件SHA。仓库改名按已验证的别名表读取。
 - 候选：共同Java文件集合，包含测试源码；沿用既有GHRB实验的UTF-8替换解码，保留原始字节SHA；每个方法记录实际候选清单。
 - 标签：保留全部622个文件标签，包括3个XML标签以及修复中新增、在修复前无法召回的文件。不因源码中没有标签文件而移除报告或缩小AP分母。
-- 主指标：每个方法仅用执行成功的样本计算MAP、MRR、Hit、Recall，报告@5和@10；执行失败样本从指标分母排除，单列有效样本数及排除数量。有效排名未命中标签仍是成功执行，保留零分。IGSIL原生最多返回5个文件，不补造后五名。另报告三个方法均成功的共同样本，供同样本比较。基础设施、源码完整性或未知程序错误停止并保持未完成状态。
-- 复现边界：这是本项目本地模型与Java适配的复现配置，不等同论文原始闭源模型成绩。三组共用输入和评价，但保留各自模型及调用预算。
+- 每种方法仅用成功执行的样本计算 MAP、MRR、Hit 和 Recall，报告 @5 和 @10。单列失败数量，有效排名未命中标签仍保留零分。CoSIL 原生最多返回 5 个文件，Agentless 最多返回 6 个文件，均不补齐。另报同样本比较和全量失败计零的结果。基础设施、源码完整性或未知程序错误会停止运行并保留未完成状态。
+- 成绩反映本项目的本地模型和 Java 适配配置。各方法共用输入和评价规则，保留各自的模型和调用预算。
 
 ## 三个方法的具体配置
 

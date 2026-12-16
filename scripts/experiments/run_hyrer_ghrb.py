@@ -29,12 +29,20 @@ def read(path):
     return json.loads(Path(path).read_text(encoding='utf-8'))
 
 
-def save(path, value):
+def canonical_json(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False,
+                      separators=(',', ':')).encode('utf-8')
+
+
+def save(path, value, *, canonical=False):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + '.tmp')
-    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n',
-                         encoding='utf-8')
+    if canonical:
+        temporary.write_bytes(canonical_json(value))
+    else:
+        temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n',
+                             encoding='utf-8')
     temporary.replace(path)
 
 
@@ -47,9 +55,7 @@ def sha256_file(path):
 
 
 def json_sha(value):
-    raw = json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False,
-                     separators=(',', ':')).encode('utf-8')
-    return hashlib.sha256(raw).hexdigest()
+    return hashlib.sha256(canonical_json(value)).hexdigest()
 
 
 def legacy_fingerprint(value):
@@ -208,9 +214,11 @@ def context_preflight(cases):
             'per_report': reports}
 
 
-def method_identity():
+def method_identity(seed=SEEDS[0]):
     from run_current_baseline import load_current
 
+    if seed not in SEEDS:
+        raise ValueError('Unknown frozen HyRER seed')
     _baseline, baseline_sha = load_current()
     analysis_protocol = SOURCE / 'analysis/protocol.json'
     audit_path = SOURCE / 'analysis/verification.json'
@@ -223,7 +231,7 @@ def method_identity():
             'runner_sha256': sha256_file(Path(__file__)),
             'frozen_bundle': str(BUNDLE.relative_to(ROOT)),
             'bundle_manifest_sha256': sha256_file(BUNDLE / 'manifest.json'),
-            'variant': 'full_distilled', 'seeds': list(SEEDS),
+            'variant': 'full_distilled', 'seeds': [seed],
             'candidate_policy': 'Registered AB top-50 rebuilt from saved A/B rankings and anchors. '
                                 'Per file use the saved A-first then B chunk selection, capped at three.',
             'C_query': 'Complete original GHRB report body, as in the frozen full-distilled contract. '
@@ -239,8 +247,7 @@ def method_identity():
                                                  'report and code evidence; no silent truncation.'},
             'failure_policy': 'Preserve upstream report failures at zero; stop on model, source, '
                               'context, or integrity errors.',
-            'evaluation': 'All 134 reports, all original labels; report each seed and their '
-                          'unweighted metric mean. No seed ensemble or best-seed selection.'}
+            'evaluation': 'One preselected training seed, all original labels, all 134 reports.'}
 
 
 def require_smoke_gate(smoke_folder, identity):
@@ -250,9 +257,9 @@ def require_smoke_gate(smoke_folder, identity):
         raise ValueError('Full HyRER GHRB run requires an independently audited smoke run')
     receipt, previous = read(receipt_path), read(folder / 'protocol.json')
     if (receipt.get('status') != 'passed' or receipt.get('selected_reports') != 3 or
-            receipt.get('completed_reports') != 3 or receipt.get('seeds') != list(SEEDS) or
+            receipt.get('completed_reports') != 3 or receipt.get('seeds') != identity['seeds'] or
             receipt.get('all_predictions_audited') is not True):
-        raise ValueError('HyRER GHRB smoke must pass for all three reports and both seeds')
+        raise ValueError('HyRER GHRB smoke must pass for all three reports with the selected seed')
     expected = {path.relative_to(folder).as_posix() for path in folder.rglob('*')
                 if path.is_file() and path.name not in ('verification.json', '.run.lock')
                 and not path.name.endswith('.tmp')}
@@ -266,8 +273,8 @@ def require_smoke_gate(smoke_folder, identity):
             'method_identity_sha256': json_sha(identity)}
 
 
-def prepare_output(folder, mode, smoke_run=None):
-    identity = method_identity()
+def prepare_output(folder, mode, smoke_run=None, *, seed=SEEDS[0]):
+    identity = method_identity(seed)
     if mode == 'smoke':
         selected_positions = set(SMOKE_POSITIONS)
         if len(selected_positions) != 3:
@@ -302,8 +309,9 @@ def prepare_output(folder, mode, smoke_run=None):
         save(protocol_path, protocol)
         save(folder / 'selection.json', rows)
         for index, inp, prior in cases:
-            save(folder / index['input_file'], inp)
-            save(folder / index['prior_file'], prior)
+            # Both worker and independent audit check the exact bytes against json_sha.
+            save(folder / index['input_file'], inp, canonical=True)
+            save(folder / index['prior_file'], prior, canonical=True)
         save(folder / 'case_index.json', [item[0] for item in cases])
         preflight = context_preflight(cases)
         save(folder / 'context_preflight.json', preflight)
@@ -355,6 +363,8 @@ def run_worker(folder, seed):
     import run_frozen_distilled_baseline as frozen
 
     protocol = read(folder / 'protocol.json')
+    if protocol['method_identity']['seeds'] != [seed]:
+        raise ValueError('Worker seed differs from the prepared HyRER run')
     preflight = read(folder / 'context_preflight.json')
     if (preflight.get('status') != 'passed' or
             max(preflight.get('max_chunk_tokens_observed', CONTEXT_BUDGET + 1),
@@ -471,30 +481,28 @@ def adapted_score(pipeline, frozen, inp, prior):
     return result
 
 
-def run(output, *, mode, smoke_run=None):
+def run(output, *, mode, smoke_run=None, seed=SEEDS[0]):
     folder = Path(output).resolve()
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / '.run.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        protocol = prepare_output(folder, mode, smoke_run)
+        protocol = prepare_output(folder, mode, smoke_run, seed=seed)
         if read(folder / 'context_preflight.json').get('status') != 'passed':
             raise ValueError('HyRER GHRB context preflight failed')
         save(folder / 'status.json', {'status': 'running', 'mode': mode,
-             'selected_reports': protocol['selected_reports'], 'seeds': list(SEEDS),
+             'selected_reports': protocol['selected_reports'], 'seeds': [seed],
              'started_unix': time.time()})
-        for seed in SEEDS:
-            command = [sys.executable, str(Path(__file__).resolve()), '--worker',
-                       '--output', str(folder), '--seed', str(seed)]
-            completed = subprocess.run(command, env={**os.environ, 'CUDA_VISIBLE_DEVICES': '0'},
-                                       check=False)
-            if completed.returncode != 0:
-                save(folder / 'status.json', {'status': 'stopped', 'mode': mode,
-                     'seed': seed, 'returncode': completed.returncode,
-                     'selected_reports': protocol['selected_reports'],
-                     'message': 'Worker stopped. Preserve committed checkpoints and diagnose before resume.'})
-                raise RuntimeError(f'HyRER GHRB model worker failed for seed {seed}')
+        command = [sys.executable, str(Path(__file__).resolve()), '--worker',
+                   '--output', str(folder), '--seed', str(seed)]
+        completed = subprocess.run(command, env={**os.environ, 'CUDA_VISIBLE_DEVICES': '0'}, check=False)
+        if completed.returncode != 0:
+            save(folder / 'status.json', {'status': 'stopped', 'mode': mode,
+                 'seed': seed, 'returncode': completed.returncode,
+                 'selected_reports': protocol['selected_reports'],
+                 'message': 'Worker stopped. Preserve committed checkpoints and diagnose before resume.'})
+            raise RuntimeError(f'HyRER GHRB model worker failed for seed {seed}')
         save(folder / 'status.json', {'status': 'completed', 'mode': mode,
-             'selected_reports': protocol['selected_reports'], 'seeds': list(SEEDS),
+             'selected_reports': protocol['selected_reports'], 'seeds': [seed],
              'finished_unix': time.time()})
 
 
@@ -511,7 +519,8 @@ def main():
             raise ValueError('Worker requires an explicit frozen seed')
         run_worker(args.output.resolve(), args.seed)
         return
-    run(args.output, mode='smoke' if args.smoke else 'full', smoke_run=args.smoke_run)
+    run(args.output, mode='smoke' if args.smoke else 'full', smoke_run=args.smoke_run,
+        seed=args.seed if args.seed is not None else SEEDS[0])
 
 
 if __name__ == '__main__':

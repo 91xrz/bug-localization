@@ -36,13 +36,16 @@
 
 ## 泛化实验
 
-GHRB 三种外部方法按各自成功数计分，只有共同成功的 84 条可直接配对。BM25 另有 134 条独立验证。详细分母与输入见[GHRB 协议](ghrb-external-20261203.md)。
+GHRB 六种方法各处理了 134 条报告。主表按各方法的成功数计分。下表只比较六种方法均成功的 75 条，其中 38 条来自 RocketMQ。此前 RRL、CoSIL 和 BLAgent 三者共同成功的 84 条只适用于原三法对照。各方法成功数与失败原因见[GHRB 协议和结果](ghrb-external-20261203.md)。
 
-| GHRB共同成功84条 | MAP@10 | Top1 |
+| GHRB 共同成功 75 条 | MAP@10 | Top-1 |
 | --- | ---: | ---: |
-| RRL | 0.466182 | 51.19% |
-| IGSIL／CoSIL | 0.406465 | 45.24% |
-| BLAgent | 0.614345 | 65.48% |
+| BM25 | 0.215926 | 21.33% |
+| RRL | 0.439902 | 49.33% |
+| CoSIL | 0.381907 | 42.67% |
+| GenLoc | 0.537030 | 58.67% |
+| BLAgent | 0.599177 | 65.33% |
+| Agentless | 0.383222 | 40.00% |
 
 GHRB/SWE 开发项目选择的共同系数未在两套验证项目上一致改善。迁移至 Bench4BL 251 条、BeetleBox 245 条时，原始共同参数均未优于默认 MAP。见[系数与迁移](coefficient-generalization.md)及[标签和候选诊断](dataset-diagnostics.md)。
 
@@ -55,4 +58,4 @@ GHRB/SWE 开发项目选择的共同系数未在两套验证项目上一致改�
 | [GenLoc](genloc-full-swe-20261209.md) | 两个种子各 2,294 条，分别 44、45 失败 | 两次审计通过，取消 seed 44 |
 | [LocAgent](locagent-full-swe-20261211.md) | 2,283 条终态，11 条待处理 | 服务错误后停止，未列入主表 |
 | [Bench4BL 适配](external-baselines.md#bench4bl-冒烟验证) | RRL、CoSIL、BLAgent 各三例 | 仅验证可执行性，未完成全量 |
-| GHRB 后续适配 | HyRER、GenLoc、Agentless 有单独实现和审计入口 | 无已通过的全量结果，暂不计分 |
+| [GHRB Java 适配](ghrb-external-20261203.md) | 六种方法全量复核通过，GenLoc 132 条成功，Agentless 83 条成功 | 各自成功、共同成功、全量失败计零三种口径分列 |

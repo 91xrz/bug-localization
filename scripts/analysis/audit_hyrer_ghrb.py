@@ -1,4 +1,4 @@
-"""Independently audit prepared evidence and two-seed HyRER GHRB predictions."""
+"""Independently audit prepared evidence and single-seed HyRER GHRB predictions."""
 import argparse
 import hashlib
 import json
@@ -191,6 +191,8 @@ def audit_prediction(record, item, inp, prior, seed, pipeline_model, budget, gol
             record['adapter_sha256'] == pipeline_model['adapter_sha256'],
             'Prediction model or adapter identity differs')
     require(record['status'] == inp['status'], 'Prediction and input status differ')
+    require(record['prior'] == prior and record['fresh_joint_requested'] is True,
+            'Prediction retained a different prior or reused scores')
     if inp['status'] != 'ok':
         require(not record['chunk_scores'] and not record['joint_scores'] and
                 not record['orders']['Max'] and not record['orders']['C'],
@@ -217,6 +219,10 @@ def audit_prediction(record, item, inp, prior, seed, pipeline_model, budget, gol
     joint_scores = record['joint_scores']
     require([value['file_path'] for value in joint_scores] == head,
             'Joint scores must freshly cover the Max head ten in rank order')
+    packets = {packet['file_path']: packet for packet in inp['packets']}
+    require(all(value['packet_sha256'] == legacy_fingerprint(
+        {'query': inp['query'], 'packet': packets[value['file_path']]}) for value in joint_scores),
+        'Joint evidence packet differs from the selected source')
     require(all(value.get('scoring_mode') == 'fresh_joint' and value.get('source') == 'fresh_distilled_0.6B'
                 and math.isfinite(value['score']) and 0 < value['input_tokens'] <= budget
                 for value in joint_scores), 'Invalid joint score identity or token count')
@@ -250,21 +256,34 @@ def audit(run):
     require(protocol['selected_reports'] == len(selected) and protocol['selection_sha256'] == json_sha(selected),
             'HyRER selection protocol differs')
     method_identity = protocol['method_identity']
+    seeds = method_identity['seeds']
+    require(len(seeds) == 1 and seeds[0] in SEEDS and state['seeds'] == seeds
+            and {p.name for p in folder.glob('seed*') if p.is_dir()} == {f'seed{seeds[0]}'},
+            'Expected exactly one matching frozen training seed')
     require(method_identity['bundle_manifest_sha256'] == sha256_file(BUNDLE / 'manifest.json'),
             'Frozen model bundle manifest changed')
+    files = read(BUNDLE / 'manifest.json')['files']
+    config = read(BUNDLE / 'inference.json')
+    if mode == 'full':
+        gate = protocol['smoke_gate']
+        smoke = Path(gate['folder'])
+        require(sha256_file(smoke / 'verification.json') == gate['verification_sha256']
+                and gate['method_identity_sha256'] == json_sha(method_identity)
+                and read(smoke / 'protocol.json')['method_identity'] == method_identity,
+                'HyRER GHRB smoke gate differs from the full run')
     require(method_identity['runner_sha256'] == sha256_file(ROOT / 'scripts/experiments/run_hyrer_ghrb.py'),
             'HyRER runner implementation changed after freeze')
     require(read(SOURCE / 'analysis/verification.json')['status'] == 'passed',
             'GHRB retrieval source is no longer independently audited')
-    require(protocol['source_analysis_protocol_sha256'] ==
+    require(method_identity['source_analysis_protocol_sha256'] ==
             sha256_file(SOURCE / 'analysis/protocol.json') and
-            protocol['source_analysis_audit_sha256'] ==
+            method_identity['source_analysis_audit_sha256'] == protocol['source_audit_sha256'] ==
             sha256_file(SOURCE / 'analysis/verification.json') and
             protocol['source_study_protocol_sha256'] == sha256_file(SOURCE / 'protocol.json'),
             'Audited GHRB source-study protocol changed')
     baseline, baseline_sha = load_current()
     source_protocol = read(SOURCE / 'protocol.json')
-    require(method_identity['registered_AB_config_sha256'] == baseline_sha,
+    require(method_identity['registered_AB_config_sha256'] == protocol['baseline_config_sha256'] == baseline_sha,
             'Registered AB baseline identity changed')
     indexes = read(folder / 'case_index.json')
     require([entry['position'] for entry in indexes] == expected_positions,
@@ -317,13 +336,21 @@ def audit(run):
             'GHRB context adaptation differs from frozen protocol')
 
     per_report, seed_summaries, by_project = [], {}, {}
-    for seed in SEEDS:
+    for seed in seeds:
         seed_folder = folder / f'seed{seed}'
         status = read(seed_folder / 'status.json')
         require(status.get('status') == 'completed' and
                 status.get('completed_reports') == len(expected_positions),
                 f'HyRER seed {seed} is incomplete')
         model = read(seed_folder / 'model.json')
+        adapters = config['variants']['full_distilled']
+        expected = {stage: files[adapters[stage + '_adapter'].format(seed=seed)
+                                 + '/adapter.safetensors']['sha256'] for stage in ('max', 'joint')}
+        require(model['verification']['manifest_sha256'] == method_identity['bundle_manifest_sha256']
+                and model['verification']['status'] == 'passed' and model['adapter_sha256'] == expected
+                and all(files[config['model_path'] + '/' + name]['sha256'] == sha
+                        for name, sha in model['model_files_sha256'].items()),
+                'HyRER model or seed adapter differs from the frozen bundle')
         require(model['seed'] == seed and model['variant'] == 'full_distilled' and
                 model['runtime_context_tokens'] == CONTEXT_BUDGET and
                 model['runtime_batch_size'] == 4, 'HyRER seed model metadata differs')
@@ -337,6 +364,8 @@ def audit(run):
             require(marker.is_file() and marker.read_text().strip() == sha256_file(case_path),
                     'HyRER prediction checkpoint checksum mismatch')
             prediction = read(case_path)
+            require(prediction['bundle_manifest_sha256'] == method_identity['bundle_manifest_sha256'],
+                    'Prediction points to another frozen bundle')
             outcome = audit_prediction(prediction, item, inp, prior, seed, model, CONTEXT_BUDGET,
                                        row['gold'])
             rec = {'position': item['position'], 'dataset_row': item['dataset_row'],
@@ -355,9 +384,7 @@ def audit(run):
         for rec in records:
             per_report.append({'seed': seed, **rec})
 
-    means = {stage: {metric: statistics.mean(seed_summaries[str(seed)][stage][metric]
-                                             for seed in SEEDS)
-                     for metric in METRICS} for stage in ('Max', 'C')}
+    metrics = {stage: seed_summaries[str(seeds[0])][stage] for stage in ('Max', 'C')}
     project_summary = {}
     for project, seed_map in sorted(by_project.items()):
         project_summary[project] = {}
@@ -366,35 +393,30 @@ def audit(run):
                 'reports': len(rows),
                 'C': {metric: statistics.mean(item['C'][metric] for item in rows) for metric in METRICS}}
     summary = {'status': 'passed', 'mode': mode, 'reports': len(expected_positions),
-               'seeds': list(SEEDS), 'seed_policy': 'Two independent seeds; arithmetic mean of metrics, no ensemble.',
+               'seeds': seeds, 'seed_policy': 'One preselected training seed.',
                'denominator_policy': 'All selected reports, including upstream failures at zero.',
-               'successful_reports': seed_summaries[str(SEEDS[0])]['successful_reports'],
-               'upstream_failed_reports': seed_summaries[str(SEEDS[0])]['upstream_failed_reports'],
-               'mean_of_seed_metrics': means, 'per_seed': seed_summaries,
+               'successful_reports': seed_summaries[str(seeds[0])]['successful_reports'],
+               'upstream_failed_reports': seed_summaries[str(seeds[0])]['upstream_failed_reports'],
+               'stage_metrics': metrics, 'per_seed': seed_summaries,
                'context_preflight': {key: value for key, value in context_summary.items()
                                      if key != 'reports'},
                'metrics': 'MAP@10, MRR@10, Top-1/5/10, Recall@10'}
     save(folder / 'summary.json', summary)
     save(folder / 'per_report.json', per_report)
     save(folder / 'per_project.json', project_summary)
-    lines = ['# HyRER full-distilled on GHRB 134', '',
-             '本地适配结果，使用完整蒸馏0.6B两个独立种子。两个种子分别计分，表内均值是指标算术平均，不做预测集成。',
-             '', 'GHRB长报告超过冻结SWE输入长度，因此将Max与joint的输入上限统一适配至6144 tokens，批量降至4；完整报告与证据均保留，没有静默截断。',
-             '', '全部134条均纳入分母。上游失败保留为零分，成功运行但未命中标签的记录也保留。标签仍包括修复前候选库中不存在的新增文件及XML文件。',
-             '', '| 阶段 | MAP@10 | MRR@10 | Top-1 | Top-5 | Top-10 | Recall@10 |',
+    lines = [f'# GHRB · HyRER 完整蒸馏基线 · {len(selected)} 条报告', '',
+             f'使用 BLRanker 0.6B 的单个训练种子 {seeds[0]}。沿用已核验的 A/B 检索分数和代码块，'
+             '按当前注册配置重建候选顺序，重新运行 Max 逐块评分和 Joint 联合评分。', '',
+             '为容纳完整报告和已选代码证据，两个阶段的输入上限设为 6,144 个词元，批量大小为 4。'
+             '所有报告和原始标签均纳入评价，上游失败和有效排名未命中均计零。', '',
+             '| 阶段 | MAP@10 | MRR@10 | Top-1 | Top-5 | Top-10 | Recall@10 |',
              '|---|---:|---:|---:|---:|---:|---:|']
-    for seed in SEEDS:
-        for stage in ('Max', 'C'):
-            metric = seed_summaries[str(seed)][stage]
-            lines.append(f"| {stage}, seed {seed} | {metric['MAP@10']:.6f} | {metric['MRR@10']:.6f} | "
-                         f"{metric['Top1']:.2%} | {metric['Top5']:.2%} | {metric['Top10']:.2%} | {metric['Recall@10']:.6f} |")
     for stage in ('Max', 'C'):
-        metric = means[stage]
-        lines.append(f"| {stage}, 两种子均值 | {metric['MAP@10']:.6f} | {metric['MRR@10']:.6f} | "
+        metric = metrics[stage]
+        lines.append(f"| {stage} | {metric['MAP@10']:.6f} | {metric['MRR@10']:.6f} | "
                      f"{metric['Top1']:.2%} | {metric['Top5']:.2%} | {metric['Top10']:.2%} | {metric['Recall@10']:.6f} |")
-    lines += ['', f"上游失败：{summary['upstream_failed_reports']} 条；成功执行：{summary['successful_reports']} 条。",
-              '候选及A/B分数复用已通过独立审计的GHRB检索研究。C阶段重新按注册AB配置构建50个候选，使用原始完整报告与已保存代码证据。',
-              '这属于本地Java数据适配版，不代表原论文权重或原始实验分数复现。逐条排名、标签和分项目结果保存在JSON记录中。']
+    lines += ['', f"成功执行 {summary['successful_reports']} 条，上游失败 {summary['upstream_failed_reports']} 条。"
+              '逐条排名和分项目结果分别见 [per_report.json](per_report.json) 和 [per_project.json](per_project.json)。']
     (folder / 'report.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
     artifacts = {path.relative_to(folder).as_posix(): sha256_file(path)
@@ -405,7 +427,7 @@ def audit(run):
                     'selected_reports': len(expected_positions), 'completed_reports': len(expected_positions),
                     'successful_reports': summary['successful_reports'],
                     'upstream_failed_reports': summary['upstream_failed_reports'],
-                    'seeds': list(SEEDS), 'all_predictions_audited': True,
+                    'seeds': seeds, 'all_predictions_audited': True,
                     'source_inputs_independently_rebuilt': True,
                     'full_report_context_preflight_independently_recomputed': True,
                     'candidate_order_and_prior_independently_rebuilt': True,
@@ -415,7 +437,7 @@ def audit(run):
                     'artifact_sha256': artifacts}
     save(folder / 'verification.json', verification)
     print(json.dumps({'status': 'passed', 'mode': mode,
-                      'reports': len(expected_positions), 'summary': summary['mean_of_seed_metrics']},
+                      'reports': len(expected_positions), 'summary': summary['stage_metrics']},
                      ensure_ascii=False), flush=True)
 
 

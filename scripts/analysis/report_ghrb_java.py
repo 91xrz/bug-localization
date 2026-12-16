@@ -42,7 +42,7 @@ def summarize(outcomes, count, audited):
         methods[key] = {
             "name": name, "audited": key in audited, "successful": len(good), "failed": len(failed),
             "pending": count - len(rows), "successful_rows": sorted(successful[key]),
-            "failure_counts": dict(Counter(failure_reason(r["error"]) for r in failed)),
+            "failure_counts": dict(Counter(failure_reason(r["error"], r.get("failed_stage")) for r in failed)),
             "success_only": scores(good, len(good)) if key in audited else None,
             "all_reports": scores(good, count) if key in audited else None,
         }
@@ -56,7 +56,13 @@ def summarize(outcomes, count, audited):
             "common_success_rows": sorted(common) if final else None}
 
 
-def failure_reason(message):
+def failure_reason(message, stage=None):
+    if stage in ("files", "irrelevant"):
+        label = {"files": "文件预测", "irrelevant": "无关目录筛选"}[stage]
+        if message.startswith("Context overflow:"):
+            return label + "时输入与预留输出超出上下文"
+        if message == "Generation truncated or output budget exhausted":
+            return label + "时输出超限"
     text = message.lower()
     for tokens, reason in [
         (("context",), "上下文超限"),
@@ -95,6 +101,16 @@ def local_outcomes(folder, key, selection, source_inputs, audit_hashes):
             require(err["error"] == rec["error"] and err["error_type"] == rec["error_type"]
                     and not (case / "result.json").exists(), "Conflicting failure status")
             item.update(error=rec["error"], error_type=rec["error_type"])
+            if key == "agentless" and rec["model_calls"]:
+                call = read(case / f'call_{rec["model_calls"]:03d}.json')
+                if call["status"] == "failed":
+                    require(call["error"] == rec["error"], "Failure differs from the last model call")
+                    item.update(failed_stage=call["request"]["stage"], input_tokens=call.get("input_tokens"),
+                                output_budget=call["request"]["max_new_tokens"], output_tokens=call.get("output_tokens"))
+                    if rec["error"] == "Generation truncated or output budget exhausted":
+                        reply = call["server_response"]
+                        require(reply.get("truncated") or reply["choices"][0]["finish_reason"] != "stop",
+                                "Successful generation classified as truncated")
         else:
             target = case / "result.json"
             require(rec["status"] == "ok" and sha256_file(target) == rec["result_sha256"]
@@ -190,6 +206,9 @@ def generate(run, *, partial=False):
     report = summarize(outcomes, len(dataset), audit_hashes)
     require(partial or report["status"] == "completed", "All six audits must be complete for final reporting")
     require(not partial or report["status"] != "completed", "Rerun without --partial to verify all final seals")
+    if not partial:
+        paired = [selection["samples"][i] for i in report["common_success_rows"]]
+        report["common_success_projects"] = dict(Counter(s["repository"] for s in paired).most_common())
     report.update(selection_sha256=SELECTION, verified_audit_sha256=audit_hashes,
                   report_script_sha256=sha256_file(Path(__file__)), generated_at=datetime.now(timezone.utc).isoformat(),
                   projects=len(set(e["repository"] for e in selection["samples"])),
@@ -208,6 +227,9 @@ def generate(run, *, partial=False):
     target = output / "report.md"
     target.with_suffix(".md.tmp").write_text(render(report), encoding="utf-8")
     target.with_suffix(".md.tmp").replace(target)
+    snapshot = run / "progress_report/report.md"
+    if not partial and snapshot.is_file():
+        snapshot.write_text("本轮六种方法均已完成。请查看[全量结果与复核说明](../report.md)。\n", encoding="utf-8")
     return target
 
 
@@ -254,7 +276,9 @@ def write_tables(output, selection, report, source_inputs, outcomes):
                           **{f"{label}@{k}": item.get(f"metrics_at_{k}", {}).get(field)
                              for k in (5, 10) for label, field in (("AP", "average_precision_at_k"),
                                                                     ("RR", "reciprocal_rank_at_k"))},
-                          "failure_reason": failure_reason(item["error"]) if status == "failed" else "",
+                          "failure_reason": failure_reason(item["error"], item.get("failed_stage"))
+                          if status == "failed" else "",
+                          **{k: item.get(k) for k in ("failed_stage", "input_tokens", "output_budget", "output_tokens")},
                           "error": item.get("error", "")})
         if method["audited"]:
             for repo, n in counts.items():
@@ -287,9 +311,14 @@ def render(report):
     for m in methods.values():
         lines.append(f'| {m["name"]} | {m["successful"]} | {m["failed"]} | {m["pending"]} | {row(m["success_only"])} |')
     if final:
+        projects = report["common_success_projects"]
+        distribution = f"共同样本覆盖 {len(projects)} 个项目。"
+        if projects:
+            largest = max(projects, key=projects.get)
+            distribution += f"其中 {largest} 占 {projects[largest]}/{len(common)} 条。"
         for scope, heading, explanation in [
             ("common_success", f"六种方法均成功的 {len(common)} 条报告",
-             "各方法在完全相同的报告上比较。该子集排除了任一方法失败的样本，可能偏向较小或较容易处理的项目。"),
+             distribution + "该子集排除了任一方法失败的样本，不能代表全部 134 条报告的项目分布。"),
             ("all_reports", "全部 134 条报告", "补充口径将所有执行失败的报告记为零，用于观察失败率对全量结果的影响。")]:
             lines.extend(["", "## " + heading, "", explanation, "",
                           "| 方法 | MAP@10 | MRR@10 | Top-1 | Top-5 | Top-10 | 平均召回率@10 |",

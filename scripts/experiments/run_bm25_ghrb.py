@@ -1,6 +1,7 @@
 """Run the frozen 134-report Java GHRB BM25 baseline sequentially."""
 
 import argparse
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import sys
@@ -8,7 +9,18 @@ import sys
 PROJECT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT / "src"))
 
+from bug_localization.batch import write_json
 from bug_localization.bm25_ghrb import run
+
+
+def finish_progress(folder, summary):
+    """Publish completion only after the final batch summary is committed."""
+    if (summary["status"] == "completed" and summary["is_final"] and not summary["pending_samples"]
+            and summary["attempted_samples"] == summary["selected_samples"]):
+        write_json(folder / "progress.json", {
+            "status": summary["status"], "completed": summary["attempted_samples"],
+            "selected": summary["selected_samples"], "updated_at": datetime.now(timezone.utc).isoformat(),
+        })
 
 
 def main():
@@ -20,6 +32,7 @@ def main():
     args = parser.parse_args()
     config = json.loads(args.config.read_text(encoding="utf-8"))
     summary = run(PROJECT, config, args.output, selection_path=args.selection)
+    finish_progress(PROJECT / args.output, summary)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 

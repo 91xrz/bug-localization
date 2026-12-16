@@ -1,4 +1,5 @@
 import sys
+import tempfile
 import unittest
 from types import SimpleNamespace
 from pathlib import Path
@@ -8,12 +9,33 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts/experiments'))
 sys.path.insert(0, str(ROOT / 'scripts/retrieval'))
 
-from run_hyrer_ghrb import adapted_score, build_case_input
+from run_hyrer_ghrb import adapted_score, build_case_input, read, run, save, sha256_file
 sys.path.insert(0, str(ROOT / 'scripts/analysis'))
-from audit_hyrer_ghrb import audit_prediction
+from audit_hyrer_ghrb import audit_prediction, json_sha
 
 
 class HyRERGHRBInputTests(unittest.TestCase):
+    def test_only_the_requested_seed_is_launched(self):
+        with (tempfile.TemporaryDirectory() as tmp,
+              patch('run_hyrer_ghrb.prepare_output', return_value={'selected_reports': 3}) as prepare,
+              patch('run_hyrer_ghrb.subprocess.run', return_value=SimpleNamespace(returncode=0)) as worker):
+            folder = Path(tmp).resolve()
+            save(folder / 'context_preflight.json', {'status': 'passed'})
+            run(folder, mode='smoke', seed=20261203)
+            prepare.assert_called_once_with(folder, 'smoke', None, seed=20261203)
+            worker.assert_called_once()
+            self.assertEqual(worker.call_args.args[0][-2:], ['--seed', '20261203'])
+            self.assertEqual(read(folder / 'status.json')['seeds'], [20261203])
+
+    def test_prepared_file_and_independent_content_hash_agree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, data in (('input', {'query': '中文\nreport', 'new_order': ['Foo.java']}),
+                               ('prior', {'Z.java': .75, 'A.java': 1.25})):
+                path = Path(tmp) / (name + '.json')
+                save(path, data, canonical=True)
+                self.assertEqual(read(path), data)
+                self.assertEqual(sha256_file(path), json_sha(data))
+
     def setUp(self):
         self.row = {
             'position': 93, 'dataset_row': 92, 'repository': 'checkstyle/checkstyle',

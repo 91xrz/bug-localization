@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="376" viewBox="0 0 1100 376">
+<rect width="1100" height="376" fill="#ffffff"/>
+<g font-family="Noto Sans CJK SC,Microsoft YaHei,sans-serif" fill="#17354b">
+<text x="35" y="44" font-size="25" font-weight="700">冻结确认 · 1,294 条报告 · MAP@10 变化</text>
+<text x="35" y="80" font-size="16">NoF 相对冻结基线，单位为百分点。横线为项目内配对 Bootstrap 95% 置信区间。</text>
+<text x="802" y="119" font-size="16">均值差　 [95% 置信区间]</text>
+<path d="M155.0 105 V316" stroke="#658292"/>
+<text x="155.0" y="345" font-size="16" text-anchor="middle">0</text>
+<path d="M356.66666666666663 105 V316" stroke="#d9e4e9"/>
+<text x="356.66666666666663" y="345" font-size="16" text-anchor="middle">5</text>
+<path d="M558.3333333333333 105 V316" stroke="#d9e4e9"/>
+<text x="558.3333333333333" y="345" font-size="16" text-anchor="middle">10</text>
+<path d="M760.0 105 V316" stroke="#d9e4e9"/>
+<text x="760.0" y="345" font-size="16" text-anchor="middle">15</text>
+<text x="36" y="159" font-size="21" font-weight="600">B</text>
+<path d="M638.9050813178235 152 H729.3620941320099" stroke="#275887" stroke-width="5" stroke-linecap="round"/>
+<circle cx="684.6500750154805" cy="152" r="9" fill="#275887" stroke="white" stroke-width="2"/>
+<text x="800" y="158" font-size="18" fill="#275887">+13.13　[+12.00, +14.24]</text>
+<text x="36" y="227" font-size="21" font-weight="600">AB</text>
+<path d="M439.75467049004055 220 H512.70454798836" stroke="#007868" stroke-width="5" stroke-linecap="round"/>
+<circle cx="476.09102080132396" cy="220" r="9" fill="#007868" stroke="white" stroke-width="2"/>
+<text x="800" y="226" font-size="18" fill="#007868">+7.96　[+7.06, +8.87]</text>
+<text x="36" y="295" font-size="21" font-weight="600">ABC</text>
+<path d="M186.05699981529978 288 H213.47836427260216" stroke="#275887" stroke-width="5" stroke-linecap="round"/>
+<circle cx="199.3897887999629" cy="288" r="9" fill="#275887" stroke="white" stroke-width="2"/>
+<text x="800" y="294" font-size="18" fill="#275887">+1.10　[+0.77, +1.45]</text>
+</g></svg>

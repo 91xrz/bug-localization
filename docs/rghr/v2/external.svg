@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="634" viewBox="0 0 1140 634" role="img" aria-labelledby="title desc">
+<title id="title">调用与参数证据的外部迁移</title>
+<desc id="desc">两个外部队列比较 Trace 与 B0 在三个排序阶段的差异，并列出定义测试函数的目标文件前十命中数。</desc>
+<rect width="1140" height="634" fill="#fff"/>
+<g font-family="Noto Sans CJK SC,Microsoft YaHei,sans-serif">
+<text x="40" y="44" font-size="27" font-weight="700" fill="#132f44" text-anchor="start">调用与参数证据能否跨项目迁移？</text>
+<text x="40" y="78" font-size="17" font-weight="400" fill="#526c7c" text-anchor="start">Trace 相对原方法 B0 的 MAP@10 变化，单位为百分点。横线表示 95% 项目整群重采样区间。</text>
+<line x1="286" y1="119" x2="286" y2="363" stroke="#e1eaef" stroke-width="1"/>
+<text x="286" y="110" font-size="14" font-weight="400" fill="#526c7c" text-anchor="middle">-2</text>
+<line x1="368" y1="119" x2="368" y2="363" stroke="#e1eaef" stroke-width="1"/>
+<text x="368" y="110" font-size="14" font-weight="400" fill="#526c7c" text-anchor="middle">-1</text>
+<line x1="450" y1="119" x2="450" y2="363" stroke="#708a9d" stroke-width="2"/>
+<text x="450" y="110" font-size="14" font-weight="400" fill="#526c7c" text-anchor="middle">0</text>
+<line x1="532" y1="119" x2="532" y2="363" stroke="#e1eaef" stroke-width="1"/>
+<text x="532" y="110" font-size="14" font-weight="400" fill="#526c7c" text-anchor="middle">+1</text>
+<line x1="614" y1="119" x2="614" y2="363" stroke="#e1eaef" stroke-width="1"/>
+<text x="614" y="110" font-size="14" font-weight="400" fill="#526c7c" text-anchor="middle">+2</text>
+<line x1="696" y1="119" x2="696" y2="363" stroke="#e1eaef" stroke-width="1"/>
+<text x="696" y="110" font-size="14" font-weight="400" fill="#526c7c" text-anchor="middle">+3</text>
+<line x1="778" y1="119" x2="778" y2="363" stroke="#e1eaef" stroke-width="1"/>
+<text x="778" y="110" font-size="14" font-weight="400" fill="#526c7c" text-anchor="middle">+4</text>
+<line x1="860" y1="119" x2="860" y2="363" stroke="#e1eaef" stroke-width="1"/>
+<text x="860" y="110" font-size="14" font-weight="400" fill="#526c7c" text-anchor="middle">+5</text>
+<line x1="942" y1="119" x2="942" y2="363" stroke="#e1eaef" stroke-width="1"/>
+<text x="942" y="110" font-size="14" font-weight="400" fill="#526c7c" text-anchor="middle">+6</text>
+<text x="40" y="156" font-size="18" font-weight="700" fill="#007869" text-anchor="start">Long Code Arena</text>
+<text x="40" y="183" font-size="14" font-weight="400" fill="#526c7c" text-anchor="start">50 条 · 48 个项目</text>
+<text x="245" y="149" font-size="16" font-weight="600" fill="#132f44" text-anchor="middle">B</text>
+<line x1="410.80808295540436" y1="143" x2="878.9886522633743" y2="143" stroke="#007869" stroke-width="2.5"/>
+<line x1="410.80808295540436" y1="138" x2="410.80808295540436" y2="148" stroke="#007869" stroke-width="2"/>
+<line x1="878.9886522633743" y1="138" x2="878.9886522633743" y2="148" stroke="#007869" stroke-width="2"/>
+<circle cx="620.1771164021163" cy="143" r="6.5" fill="#007869" stroke="white" stroke-width="1.1"/>
+<text x="1090" y="149" font-size="17" font-weight="600" fill="#007869" text-anchor="end">+2.075</text>
+<text x="245" y="185" font-size="16" font-weight="600" fill="#132f44" text-anchor="middle">AB</text>
+<line x1="462.7632167692473" y1="179" x2="646.4211520421658" y2="179" stroke="#007869" stroke-width="2.5"/>
+<line x1="462.7632167692473" y1="174" x2="462.7632167692473" y2="184" stroke="#007869" stroke-width="2"/>
+<line x1="646.4211520421658" y1="174" x2="646.4211520421658" y2="184" stroke="#007869" stroke-width="2"/>
+<circle cx="538.6858201058201" cy="179" r="6.5" fill="#007869" stroke="white" stroke-width="1.1"/>
+<text x="1090" y="185" font-size="17" font-weight="600" fill="#007869" text-anchor="end">+1.082</text>
+<text x="245" y="221" font-size="16" font-weight="600" fill="#132f44" text-anchor="middle">ABC</text>
+<line x1="394.18248132586365" y1="215" x2="479.29634816889717" y2="215" stroke="#007869" stroke-width="2.5"/>
+<line x1="394.18248132586365" y1="210" x2="394.18248132586365" y2="220" stroke="#007869" stroke-width="2"/>
+<line x1="479.29634816889717" y1="210" x2="479.29634816889717" y2="220" stroke="#007869" stroke-width="2"/>
+<circle cx="445.71560846560845" cy="215" r="6.5" fill="#007869" stroke="white" stroke-width="1.1"/>
+<text x="1090" y="221" font-size="17" font-weight="600" fill="#007869" text-anchor="end">-0.052</text>
+<text x="40" y="285" font-size="18" font-weight="700" fill="#69468e" text-anchor="start">BeetleBox</text>
+<text x="40" y="312" font-size="14" font-weight="400" fill="#526c7c" text-anchor="start">114 条 · 4 个项目</text>
+<text x="245" y="278" font-size="16" font-weight="600" fill="#132f44" text-anchor="middle">B</text>
+<line x1="317.84857423795484" y1="272" x2="540.7079646017698" y2="272" stroke="#69468e" stroke-width="2.5"/>
+<line x1="317.84857423795484" y1="267" x2="317.84857423795484" y2="277" stroke="#69468e" stroke-width="2"/>
+<line x1="540.7079646017698" y1="267" x2="540.7079646017698" y2="277" stroke="#69468e" stroke-width="2"/>
+<circle cx="440.96881091617934" cy="272" r="6.5" fill="#69468e" stroke="white" stroke-width="1.1"/>
+<text x="1090" y="278" font-size="17" font-weight="600" fill="#69468e" text-anchor="end">-0.110</text>
+<text x="245" y="314" font-size="16" font-weight="600" fill="#132f44" text-anchor="middle">AB</text>
+<line x1="421.93452380952385" y1="308" x2="463.187134502924" y2="308" stroke="#69468e" stroke-width="2.5"/>
+<line x1="421.93452380952385" y1="303" x2="421.93452380952385" y2="313" stroke="#69468e" stroke-width="2"/>
+<line x1="463.187134502924" y1="303" x2="463.187134502924" y2="313" stroke="#69468e" stroke-width="2"/>
+<circle cx="446.603313840156" cy="308" r="6.5" fill="#69468e" stroke="white" stroke-width="1.1"/>
+<text x="1090" y="314" font-size="17" font-weight="600" fill="#69468e" text-anchor="end">-0.041</text>
+<text x="245" y="350" font-size="16" font-weight="600" fill="#132f44" text-anchor="middle">ABC</text>
+<line x1="312.95322376738307" y1="344" x2="449.15845648604267" y2="344" stroke="#69468e" stroke-width="2.5"/>
+<line x1="312.95322376738307" y1="339" x2="312.95322376738307" y2="349" stroke="#69468e" stroke-width="2"/>
+<line x1="449.15845648604267" y1="339" x2="449.15845648604267" y2="349" stroke="#69468e" stroke-width="2"/>
+<circle cx="403.6480785296575" cy="344" r="6.5" fill="#69468e" stroke="white" stroke-width="1.1"/>
+<text x="1090" y="350" font-size="17" font-weight="600" fill="#69468e" text-anchor="end">-0.565</text>
+<line x1="37" y1="235" x2="1102" y2="235" stroke="#d2e0e6" stroke-width="1"/>
+<line x1="37" y1="380" x2="1102" y2="380" stroke="#d2e0e6" stroke-width="1"/>
+<text x="40" y="416" font-size="21" font-weight="700" fill="#132f44" text-anchor="start">修复前含测试函数定义的 Python 目标文件</text>
+<text x="40" y="444" font-size="16" font-weight="400" fill="#526c7c" text-anchor="start">两套队列共 36 个目标。数值为前十命中数，ABC 按两个种子平均。</text>
+<text x="243" y="480" font-size="16" font-weight="600" fill="#132f44" text-anchor="middle">原方法</text>
+<text x="46" y="512" font-size="16" font-weight="600" fill="#132f44" text-anchor="start">B</text>
+<line x1="157" y1="506" x2="298" y2="506" stroke="#e7edf1" stroke-width="11"/>
+<line x1="157" y1="506" x2="270.5833333333333" y2="506" stroke="#347e8d" stroke-width="11"/>
+<text x="333" y="512" font-size="16" font-weight="600" fill="#132f44" text-anchor="end">29</text>
+<text x="46" y="546" font-size="16" font-weight="600" fill="#132f44" text-anchor="start">AB</text>
+<line x1="157" y1="540" x2="298" y2="540" stroke="#e7edf1" stroke-width="11"/>
+<line x1="157" y1="540" x2="266.6666666666667" y2="540" stroke="#347e8d" stroke-width="11"/>
+<text x="333" y="546" font-size="16" font-weight="600" fill="#132f44" text-anchor="end">28</text>
+<text x="46" y="580" font-size="16" font-weight="600" fill="#132f44" text-anchor="start">ABC</text>
+<line x1="157" y1="574" x2="298" y2="574" stroke="#e7edf1" stroke-width="11"/>
+<line x1="157" y1="574" x2="243.16666666666669" y2="574" stroke="#347e8d" stroke-width="11"/>
+<text x="333" y="580" font-size="16" font-weight="600" fill="#132f44" text-anchor="end">22</text>
+<text x="480" y="480" font-size="16" font-weight="600" fill="#132f44" text-anchor="middle">强降权</text>
+<line x1="394" y1="506" x2="535" y2="506" stroke="#e7edf1" stroke-width="11"/>
+<line x1="394" y1="506" x2="394.0" y2="506" stroke="#b95531" stroke-width="11"/>
+<text x="570" y="512" font-size="16" font-weight="600" fill="#132f44" text-anchor="end">0</text>
+<line x1="394" y1="540" x2="535" y2="540" stroke="#e7edf1" stroke-width="11"/>
+<line x1="394" y1="540" x2="464.5" y2="540" stroke="#b95531" stroke-width="11"/>
+<text x="570" y="546" font-size="16" font-weight="600" fill="#132f44" text-anchor="end">18</text>
+<line x1="394" y1="574" x2="535" y2="574" stroke="#e7edf1" stroke-width="11"/>
+<line x1="394" y1="574" x2="480.1666666666667" y2="574" stroke="#b95531" stroke-width="11"/>
+<text x="570" y="580" font-size="16" font-weight="600" fill="#132f44" text-anchor="end">22</text>
+<text x="717" y="480" font-size="16" font-weight="600" fill="#132f44" text-anchor="middle">调用和参数证据</text>
+<line x1="631" y1="506" x2="772" y2="506" stroke="#e7edf1" stroke-width="11"/>
+<line x1="631" y1="506" x2="740.6666666666666" y2="506" stroke="#347e8d" stroke-width="11"/>
+<text x="807" y="512" font-size="16" font-weight="600" fill="#132f44" text-anchor="end">28</text>
+<line x1="631" y1="540" x2="772" y2="540" stroke="#e7edf1" stroke-width="11"/>
+<line x1="631" y1="540" x2="740.6666666666666" y2="540" stroke="#347e8d" stroke-width="11"/>
+<text x="807" y="546" font-size="16" font-weight="600" fill="#132f44" text-anchor="end">28</text>
+<line x1="631" y1="574" x2="772" y2="574" stroke="#e7edf1" stroke-width="11"/>
+<line x1="631" y1="574" x2="717.1666666666666" y2="574" stroke="#347e8d" stroke-width="11"/>
+<text x="807" y="580" font-size="16" font-weight="600" fill="#132f44" text-anchor="end">22</text>
+<text x="954" y="480" font-size="16" font-weight="600" fill="#132f44" text-anchor="middle">分段保护</text>
+<line x1="868" y1="506" x2="1009" y2="506" stroke="#e7edf1" stroke-width="11"/>
+<line x1="868" y1="506" x2="981.5833333333334" y2="506" stroke="#347e8d" stroke-width="11"/>
+<text x="1044" y="512" font-size="16" font-weight="600" fill="#132f44" text-anchor="end">29</text>
+<line x1="868" y1="540" x2="1009" y2="540" stroke="#e7edf1" stroke-width="11"/>
+<line x1="868" y1="540" x2="977.6666666666666" y2="540" stroke="#347e8d" stroke-width="11"/>
+<text x="1044" y="546" font-size="16" font-weight="600" fill="#132f44" text-anchor="end">28</text>
+<line x1="868" y1="574" x2="1009" y2="574" stroke="#e7edf1" stroke-width="11"/>
+<line x1="868" y1="574" x2="954.1666666666666" y2="574" stroke="#347e8d" stroke-width="11"/>
+<text x="1044" y="580" font-size="16" font-weight="600" fill="#132f44" text-anchor="end">22</text>
+<text x="40" y="618" font-size="15" font-weight="400" fill="#526c7c" text-anchor="start">外部 AB 的 12 项预定比较经 Holm 校正后均未显著。子集统计仅用于解释测试路径的风险。</text>
+</g></svg>
