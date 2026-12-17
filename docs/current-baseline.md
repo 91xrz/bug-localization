@@ -1,16 +1,12 @@
-# A+B 初排子阶段：冻结基线与注册说明
+# 原 B 的 A+B 结构初排实验
 
-**项目主线是完整 [A+B+C](main-method.md)。本页仅说明其中 A+B 初排的注册与重放；`run_current_baseline.py` 不执行 C，不能将其输出当作完整方法结果。**
+2026-11-22 固定的 `ab_structure_v1` 将两路语义分数与结构匹配分融合。早期实验中称为“新 AB”。[BLRanker 蒸馏实验](blranker-distillation.md)使用这批候选，分别评测原始 0.6B、仅 Max 蒸馏和完整蒸馏。
 
-2026-12-04起，后续蒸馏／C重排实验默认采用[完整蒸馏0.6B冻结版本](frozen-distilled-baseline-20261204.md)，通过`configs/baselines/current_reranking.json`单独注册，并保留原始0.6B与仅Max蒸馏对照。本页的A+B初排注册仍负责其原有阶段。
-
-本页技术名称为“结构分数初排（`ab_structure_v1`）”。历史“新 AB”即此方案；它可分别接逐块 Max 或 Max＋联合证据＋先验融合，具体组合见[历史名称与版本差异](main-method.md#历史名称与版本差异)。
-
-2026-11-22 将**分数融合＋结构匹配**登记为 `ab_structure_v1`。后续召回/初排改进默认与此方案配对比较，不再重新搜索本版本参数。
+**版本差异**　本页的 B 直接取功能假设检索的前 50 个文件。论文定稿使用 [UnionPlainClip](current-b.md)，会跳过测试路径、补齐 B 候选，并在过滤后的并集上重算结构分。两版的初排先验不能混用。[历史名称对照](main-method.md#历史名称与版本差异)列出了各次实验的组合。
 
 ## 冻结定义
 
-- 原报告语义检索为 A，现有功能推测语义检索为 B。
+- 原报告语义检索为 A，完整功能假设检索为原 B（B0）。
 - 候选范围：A Top50 与 B Top50 的去重并集；最终输出最多50个文件。
 - 分数：`0.5*N(A) + 0.5*N(B) + 0.5*E`。
 - `N(s)=clip((s-s50)/(s1-s50),0,1)`；不足50时使用末位，全同分时为零。
@@ -19,28 +15,26 @@
 - 生成或检索依赖失败保留报告并计零，不回退到另一条路线；基础设施和完整性错误停止执行。
 - 固定的是 `score_a0.5_e0.5` 组合，不是只在B Top50内改排序的消融版本。
 
-当前注册信息：[current.json](../configs/baselines/current.json)。版本定义与依赖校验和：[ab_structure_v1.json](../configs/baselines/ab_structure_v1.json)。修改算法或参数应另建版本，不能继续使用相同基线名称覆盖已有成绩。
+[基线配置](../configs/baselines/current.json)指定了[版本定义与依赖校验和](../configs/baselines/ab_structure_v1.json)。该版本固定初排参数，未重新选参。
 
-## 默认入口
+## 复算历史排名
 
-从项目根目录验证当前基线：
-
-```bash
-.venv/bin/python scripts/retrieval/run_current_baseline.py --check-only
-```
-
-复算已保存的A/B分数及结构特征，导出标准逐报告结果；输出目录必须不存在：
+从仓库根目录核对配置、实现和历史实验记录。`--check-only` 不调用模型，但会校验 `results/b_lightweight/20261122_v1/` 下的 7 份 JSON 文件。文件名和摘要列在[版本定义](../configs/baselines/ab_structure_v1.json)的 `files_sha256` 中。
 
 ```bash
-.venv/bin/python scripts/retrieval/run_current_baseline.py \
-  --output results/baselines/<new-run>
+python3 -B scripts/retrieval/run_current_baseline.py --check-only
 ```
 
-入口读取当前注册的固定参数，逐条重新计算最终排名，并要求与已通过独立审计的参考实验完全一致。该入口是已有参考数据的固定重放，不重新生成推测、编码或调用模型，也不执行开发集选参。输出 `cases/*/result.json`、`samples.json`、`summary.json`、`protocol.json` 和 `verification.json`。
+已有 `results/b_lightweight/20261122_v1/` 中的 A/B 分数、结构特征和参考记录时，可将逐报告结果写入一个尚不存在的目录。
 
-参考导出：[results/baselines/20261122_ab_structure_v1](../results/baselines/20261122_ab_structure_v1)。以后新数据应按相同规则生成 A/B 排名与结构特征，并使用固定组合，不能直接把此参考导出的成绩套用于新数据。
+```bash
+.venv/bin/python -B scripts/retrieval/run_current_baseline.py \
+  --output results/baselines/ab_structure_v1_replay
+```
 
-## 冻结成绩
+脚本重建每条报告的初排结果，并与原实验中已核验的排名和指标核对。历史导出保存在[参考目录](../results/baselines/20261122_ab_structure_v1)。输出包括 `cases/*/result.json`、`samples.json`、`summary.json`、`protocol.json` 和 `verification.json`。这一步不调用模型，也不执行 C 阶段。
+
+## 早期 500 / 1,794 条划分的结果
 
 | 范围 | 总报告 | MAP@10 | Top10 | Top50 |
 |---|---:|---:|---:|---:|

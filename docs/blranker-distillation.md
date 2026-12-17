@@ -2,6 +2,8 @@
 
 更新于 2026-12-12。**BLRanker** 是缺陷定位流程中对候选源文件重排的 0.6B 模型，在此前的实验记录中称为“完整蒸馏 0.6B”。它对应 2026-12-04 冻结的版本 `full_distilled_0p6b_20261204_v1`，运行配置名为 `full_distilled`。模型包含两个独立训练的评分器，Max 选出前十，Joint 的分数与 Max 分、初排先验共同决定最终次序。[原实验提交](https://github.com/91xrz/bug-localization/commit/38c47a7408bd6eaa91666282b0551ccfef300398)
 
+本次蒸馏实验固定[原 B 的 A+B 初排](current-baseline.md)。这两组学生也用于[后续 B 阶段选型](rghr/v3/README.md)。新候选上的[共享 LoRA 与标签对照](shared-lora/README.md)另行报告。
+
 ## 1. 实验回答什么问题
 
 给定相同的缺陷报告、候选文件与代码证据，0.6B 学生学习离线教师 Qwen3-Reranker-4B 的文件间分差后，有多少报告能把修复文件排到第一位？三组都执行完整的 C 阶段重排。先比较原始模型与仅 Max 组，再在同一种子的 Max 前十内比较仅 Max 组与 BLRanker。

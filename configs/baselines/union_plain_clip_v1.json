@@ -1,0 +1,94 @@
+{
+  "id": "union_plain_clip_v1",
+  "method": "UnionPlainClip",
+  "status": "frozen",
+  "adopted_on": "2026-12-16",
+  "scope": "Default B for implementation-only localization, including its candidate policy at AB fusion.",
+  "entrypoint": "scripts/retrieval/run_current_b.py",
+  "api": "bug_localization.current_b.rank_current_b",
+  "top_n_files": 50,
+  "hypothesis": {
+    "generator": "Qwen3-8B",
+    "prompt": "PROMPT_DIRECT",
+    "input": "original_report",
+    "thinking": false,
+    "do_sample": false,
+    "max_input_tokens": 16384,
+    "max_new_tokens": 1024,
+    "query_fields": [
+      "context",
+      "functionality",
+      "logic"
+    ],
+    "join": "\n",
+    "independent_logic_query": false,
+    "call_graph": false
+  },
+  "retrieval": {
+    "embedding": "Qwen3-Embedding-0.6B",
+    "chunks": "AST64",
+    "file_aggregation": "max",
+    "configuration": "configs/retrieval/cache_20261113/swe_0.6B.json",
+    "input": "Complete original A and Q0 file rankings from the same pre-fix snapshot."
+  },
+  "exclude": {
+    "case_sensitive": false,
+    "directory_segments": [
+      "test",
+      "tests",
+      "testing"
+    ],
+    "filename_prefix": "test_",
+    "filename_suffix": "_test.py"
+  },
+  "B": {
+    "selection": "First 50 eligible paths in Q0 order, or all if fewer exist.",
+    "scores": "Min-max over original Q0 top 50, zero outside that window. If all eligible scores are zero, min-max raw Q0 over the selected eligible files.",
+    "equal_scores": "Zero normalized scores. Preserve Q0 order.",
+    "empty_scope": "Return empty B, AB and prior."
+  },
+  "AB": {
+    "A": "Preserve original top 50 and normalization without refill.",
+    "pool": "Remove excluded paths from the union before computing anchors and IDF.",
+    "structure": "lightweight_hypothesis.definitions and anchors on original report and pre-fix symbols",
+    "prior": "0.5 * N(A) + 0.5 * N(selected B) + 0.5 * E, missing channel scores are zero",
+    "tie_break": [
+      "B rank, then Q0 order outside B50",
+      "A rank",
+      "path"
+    ]
+  },
+  "failure_policy": "Upstream generation or model input failures retain their reports and score zero. Integrity and infrastructure errors stop the run.",
+  "reference": {
+    "study": "rghr_v3/inventory",
+    "phase": "exploratory, repeatedly used validation split",
+    "train": 600,
+    "validation": 400,
+    "validation_map_at_10": {
+      "B": 0.6412482631941665,
+      "AB": 0.6923632630366964,
+      "ABC": 0.7285222222916945
+    },
+    "abc_protocol": "full_distilled_0p6b_20261204_v1 on the new candidates with both seeds",
+    "formal_test_evaluated": false
+  },
+  "files_sha256": {
+    "scripts/retrieval/run_current_b.py": "e9b7cb4b539162d3347bd0461f01b6f049b47beb6eec3febacbcf4f7ce347fca",
+    "src/bug_localization/current_b.py": "81c14871605d287332ef4e1a3577427ec901a0b0b894779c575aa0be1e582cc7",
+    "src/bug_localization/rghr3_plain.py": "ea8e4b87f5a8bb00b57177e32de02a6587076dca6d99cc9342a165895baf626a",
+    "src/bug_localization/nof_reference.py": "3133b9242cbe6d68015a8665d1f5990f960e51ee3e90b4f7fe6f7523a4dd3740",
+    "src/bug_localization/rghr.py": "c1324f169a1048702248f292dad9becb289198e38549f6f14bfdb81bc1a30077",
+    "src/bug_localization/lightweight_hypothesis.py": "d5ef0e8c4d7d1279e344a131081432b7b5514f94e487302d35d7b412e9ce16a4",
+    "src/bug_localization/report_hypothesis.py": "6fd0c2cac6154be9e192290d2dc44f5c2da87a51a5f9340703358dc4f7101916",
+    "src/bug_localization/ast_chunking.py": "b2b3bc2faeaeb45d98422ae2bf010b05f5c9698a4fc6fd3766209847b7212995",
+    "src/bug_localization/aggregation.py": "a678c8aa01403a2ce3e0cdde7c78ca94753984b8b21a60320583434d59643f80",
+    "src/bug_localization/embeddings.py": "4ea4bedf315868ee9966b0ac4d82518855e843832df52df45e9b1d0ac76d521f",
+    "src/bug_localization/vector.py": "84ed95b0cf1abcf2a4c85af31cd437b9e782d716897589aaadc6e0c458a90029",
+    "scripts/experiments/run_direct_hypothesis.py": "92c43e8fe7e85d23e1261bb26243dbe43ff18fa0a956224c7a003d428226576b",
+    "configs/retrieval/cache_20261113/swe_0.6B.json": "9d3db3fb7151b38028b0ca780ceca4a618bc672d7ce4dbc097923ff799d9951e",
+    "configs/retrieval/cache_20261113/swe_candidates.json": "cde3936ac5a6018af346fbf7f2e55c3b341a9a36bddfea5e6d8feb12945627b7",
+    "docs/rghr/v3/reference.json": "7039347e1da8dfb2800e535ff4f008a5fb1ca6b5cbb0c8475b70a13c8b860d29",
+    "docs/rghr/v3/receipts.json": "c95f5a29a7b967a37df90cbdf5806fe6b63c90092dbb98e68585734839bfeba7",
+    "docs/rghr/v3/plain_replay.json": "b2d95518345dc42202a65257bf0fc30321e67c2030a57976109ff1697efb8da0"
+  }
+}

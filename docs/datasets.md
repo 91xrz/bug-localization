@@ -1,8 +1,29 @@
-# 本地数据与评测口径
+# 论文实验数据与标签
 
-本页集中记录当前数据版本、来源、标签、源码协议和论文采用边界。完整基准范围和选型依据如下。
+主实验使用 SWE-bench 格式化版。其余数据用于跨项目与跨语言对照、标签诊断或小样本验证。数据集和模型需另行准备。下表中的样本数对应[实验使用的版本](#实验数据版本)，每项结果的评价范围见[评测协议](evaluation.md)。
 
-仓库不包含数据集和模型。当前已接入的数据使用 Hugging Face `save_to_disk` 格式，放在项目根目录的 `datasets/`：
+## 数据集与用途
+
+| 数据集 | 规模 | 实验用途与限制 |
+|---|---|---|
+| SWE-bench formatted | 2,294 条，12 个 Python 项目 | [主实验](experiment-overview.md)、消融与外部对比。与官方 Lite 300、Verified 500 的实例范围不同 |
+| GHRB | 134 条，16 个 Java 项目 | [跨语言迁移](ghrb-external-20261203.md)。数据曾用于系数选择和验证 |
+| BeetleBox | 清洗后测试集 8,955 条 | [固定 500 条诊断](dataset-diagnostics.md)分析配置、模板等文件的覆盖及 issue 与 PR 的关联 |
+| Bench4BL | 51 个包中适配 46 个项目，共 9,459 条 | 按作者发布版本取源码。外部方法各完成[三例验证](external-baselines.md#bench4bl-冒烟验证) |
+| LCA | 人工核验测试集 150 条，Java、Python、Kotlin 各 50 条 | 按 PR 的 base SHA 构建快照。原 train、dev 有重叠 |
+| Ye / BugLocator | Ye 派生版 22,709 条，BugLocator 四个项目 3,479 条 | Ye 缺修复前 SHA，划分也有差异。BugLocator 仅配齐 SWT 源码 |
+
+## SWE 主实验
+
+[格式化数据](https://huggingface.co/datasets/Partha117/swe_bench_formatted)的 `test` 目录包含全部 2,294 条报告。[固定划分](../configs/experiments/swe_protocol_v1.json)按原始报告身份分出训练 600 条、开发 400 条和测试 1,294 条。清单导出及组内序号与原始行号的对应关系见[划分复核](evaluation.md#获取清单与复核)。
+
+- 查询取 `body`，其中已含原始问题标题。单独的 `title` 可能来自修复 PR，不拼入查询。
+- 检索和重排使用 `before_fix_sha` 对应的修复前源码。功能假设只由报告生成。
+- 修复文件标签来自 `updated_files`，用 `ast.literal_eval` 解析列表字符串。候选中缺失的标签仍计入评价分母。
+
+## 本地存储格式
+
+下列三份数据按 Hugging Face `save_to_disk` 格式保存在仓库根目录下。其他数据的准备方式见各自小节。
 
 ```text
 datasets/
@@ -19,19 +40,6 @@ datasets/
 ```
 
 划分目录保留 `data-*.arrow`、`dataset_info.json` 和 `state.json`。只有 Parquet 文件时，需要先转换为上述本地格式。
-
-## 基准范围与选型原则
-
-| 数据集 | 本地评价范围 | 采用方式与限制 |
-|---|---|---|
-| SWE-bench formatted | 2,294条，12项目 | 主实验；不等于官方Lite 300或Verified 500。若复现论文分数，需按官方实例/报告/标签重新对齐 |
-| GHRB | 134条，16个Java项目 | 跨数据集/跨语言RQ；已用于系数开发，不能称完全未见盲测 |
-| BeetleBox | 清洗测试8,955条；历史固定500诊断 | 需披露配置/模板等标签类型覆盖及issue-PR关联审计限制 |
-| Bench4BL | 作者51个包，本地适配46项目、9,459条 | 作者发布版本分组，不是逐缺陷修复前SHA；本项目外部方法只完成三例冒烟 |
-| LCA | 人工核验test 150条，Java/Python/Kotlin各50 | 以PR base SHA构建源码；原train/dev不可拼成独立测试 |
-| Ye/BugLocator | Ye派生22,709条；BugLocator四项目3,479条 | Ye缺修复前SHA且划分不同；BugLocator仅SWT源码配齐，不应称四项目完整复现 |
-
-样本数量不决定是否为完整标准测试；划分语义以来源协议为准，不能把目录名`train/test`直接解释为本研究的独立拆分。相关工作采用范围见[外部基线综述](external-baselines.md)。
 
 ## Bench4BL 作者原始包
 
@@ -58,7 +66,7 @@ datasets/
 
 ## LCA
 
-本项目接入 Long Code Arena 的 **150 条人工核验测试报告**：Java、Python、Kotlin 各 50 条。原始数据来自 [JetBrains Research](https://huggingface.co/datasets/JetBrains-Research/lca-bug-localization)，论文为 [Long Code Arena (2024)](https://arxiv.org/abs/2406.11612)。固定 HF 修订为 `f2bb26a1c3320ccc1d7b02d2630077ff327a80f6`。
+Long Code Arena 实验使用 **150 条人工核验测试报告**，Java、Python、Kotlin 各 50 条。原始数据来自 [JetBrains Research](https://huggingface.co/datasets/JetBrains-Research/lca-bug-localization)，论文为 [Long Code Arena (2024)](https://arxiv.org/abs/2406.11612)。固定 HF 修订为 `f2bb26a1c3320ccc1d7b02d2630077ff327a80f6`。
 
 运行 `python scripts/datasets/prepare_lca.py` 可准备数据。它只读取本地压缩包和 Git 对象，不联网、不 checkout、不执行仓库中的程序。ZIP 路径经过校验；归档工作区中的符号链接保存为普通文本，**实验不读取这个工作区**。源码由 Git 对象按精确 `base_sha` 提取，跳过符号链接与子模块，逐 blob 校验 Git SHA1，并保存源码 SHA256 清单。已有缓存被修改时拒绝复用。
 
@@ -72,7 +80,7 @@ datasets/
 
 使用 [audit_lca.py](../scripts/datasets/audit_lca.py) 核验全部 150 份快照及标签覆盖。分语言配置在 [configs/retrieval/lca](../configs/retrieval/lca/)。历史 C3 使用其中 Python 的 47 条固定留出，不能外推至全部 150 条。
 
-## GHRB来源与准备口径
+## GHRB 来源与准备
 
 [GHRB官方仓库](https://github.com/coinse/GHRB)固定提交为`49729ca84ef96a5921eab9f189afc3cad7c82128`。按`verified_bug/*.json`有效清单导出134条缺陷、16个Java项目；废弃的`checkstyle_checkstyle-10857`不计入，未采用陈旧派生表中的135条。浅克隆保留该版本全部文件，不代表完整Git历史；`ghrb_formatted/test`中的`test`仅为评价语料目录名，不构成预先划定的训练／测试集。
 
@@ -80,15 +88,15 @@ datasets/
 | --- | --- |
 | `datasets/GHRB/` | 原始元数据、生产／测试补丁和工具；347个普通跟踪文件生成SHA256清单 |
 | `datasets/GHRB_acquisition/` | 133份不同issue的原始页面、提取正文、来源和下载校验、转换审计、`compatibility_check.json` |
-| `datasets/ghrb_formatted/` | 本项目HF格式的134条完整记录 |
+| `datasets/ghrb_formatted/` | 转换为 Hugging Face 格式的 134 条记录 |
 | `repos/` | 未施加补丁的修复前源码快照；当前134条对应129个快照 |
 
-本机`datasets`、`repos`符号链接指向`/data/xrz/bug-localization/`对应目录。官方仓库未包含其元数据引用的`bug_report_all/`正文或完整项目源码，单独clone不等于准备完成。采集仅提取元数据指定GitHub issue的原始标题和Markdown正文，保存页面SHA256；`body`已包含标题，查询只读`body`，不加入评论、PR描述、提交消息、测试信息或补丁。正文为下载时版本，未自动恢复到修复前编辑历史；部分issue创建于2021年9月之前，不能据收集日期推断模型未见过。
+官方仓库未包含其元数据引用的`bug_report_all/`正文或完整项目源码，单独clone不等于准备完成。采集仅提取元数据指定GitHub issue的原始标题和Markdown正文，保存页面SHA256；`body`已包含标题，查询只读`body`，不加入评论、PR描述、提交消息、测试信息或补丁。正文为下载时版本，未自动恢复到修复前编辑历史；部分issue创建于2021年9月之前，不能据收集日期推断模型未见过。
 
 - **标签：** 生产补丁的修改前路径，共622个文件实例（619 Java、3 XML），不混入测试补丁。保留70个修复中新建文件及`added_file`标记，它们来自OpenAPI Generator #20887和Nacos #10755，在修复前源码不可召回；仅Java候选也不能覆盖3个XML标签。OpenAPI的一条补丁含331个标签，不据补丁大小删样本或按模型结果缩小AP分母。
 - **身份和去重：** 134条对应133份issue；`sslcontext-kickstart-197`与`-217`共用issue 196，仍是两条缺陷。为避免通用选择器按`(repo_name, issue_id)`误删，适配`issue_id`为GHRB缺陷键，真实编号另存`original_issue_number`。划分数据时须把相同issue及相同／近重复正文分在同一侧。
 - **报告和源码仓库：** `jackson-core-923`和`jackson-databind-3418`的issue属于其他仓库，查询按元数据issue URL，源码按PR仓库获取，不能强求相同。更名／迁移按已核验别名表处理；issue重定向不自动证明源码仓库映射，快照身份和SHA检查不能放宽。
-- **修复前源码：** 使用原始`buggy_commit`，不施加生产或测试补丁。作者CLI默认buggy检出还会施加新增测试补丁，本项目不沿用这一行为，避免引入修复过程中新增的信息；需要运行测试时另建隔离目录。
+- **修复前源码：** 使用原始`buggy_commit`，不施加生产或测试补丁。作者CLI默认buggy检出还会施加新增测试补丁，本实验跳过这一步，避免引入修复过程中新增的信息；需要运行测试时另建隔离目录。
 
 准备与CPU输入检查入口：
 
@@ -101,7 +109,7 @@ datasets/
 
 旧兼容性报告“完整AB/C不能直接切换”仅描述2026-11-24首次下载时状态：当时只完成Gson217个Java文件、1,655块的CPU检查，未运行模型，也未下载全量源码。后续多语言结构、独立入口和源码适配已经推进；当前129个快照、外部复现执行与**仅成功样本的最新计分规则**以[GHRB外部实验](ghrb-external-20261203.md)为准。历史系数实验的冻结划分和全分母结果仍按[原结果协议](coefficient-generalization.md)解释，不追溯改分。
 
-## 本项目当前数据版本
+## 实验数据版本
 
 | 数据集 | 划分 | 记录数 | 原始下载元数据中的 HF 修订 |
 | --- | --- | ---: | --- |
@@ -112,14 +120,14 @@ datasets/
 | Bench4BL，本地作者发布版本适配 | test（评价语料） | 9,459 | 本地51包中的46个现代项目；精确tag/SHA与文件映射见转换审计 |
 | GHRB，本地报告补全适配 | test（评价语料） | 134 | 官方Git提交`49729ca84ef96a5921eab9f189afc3cad7c82128`；正文采集版本见下载审计 |
 
-这些条数描述本项目使用的版本。远端数据可能变化，复现实验时应记录来源与修订。
+复算已报告的结果时，按表中修订获取数据，并核对对应实验的报告清单。
 
 ## 来源
 
 - [BeetleBox](https://huggingface.co/datasets/bug-localization/BeetleBox)
 - [BLAZE 格式化的 SWE-bench](https://huggingface.co/datasets/Partha117/swe_bench_formatted)
 - [SWE-bench 官方原始数据](https://huggingface.co/datasets/SWE-bench/SWE-bench)：字段与格式化版不同。
-- [BLAZE 作者发布包](https://zenodo.org/records/15122980)：[作者 readme](https://zenodo.org/records/15122980/files/readme.md?download=1) 将 Ye 数据标为 `Dataset.zip/apache_bugs`；本项目将该目录保存为 `datasets/ye`。
+- [BLAZE 作者发布包](https://zenodo.org/records/15122980)：[作者 readme](https://zenodo.org/records/15122980/files/readme.md?download=1) 将 Ye 数据标为 `Dataset.zip/apache_bugs`；本地目录为 `datasets/ye`。
 - [Ye 原始 bugfiles 发布说明](https://openscience.us/repo/issues/bugfiles.html)：包含 AspectJ、Birt、Eclipse Platform UI、JDT、SWT 和 Tomcat。
 
 ## BeetleBox 清洗
@@ -133,15 +141,19 @@ datasets/
 - BeetleBox 数据卡文字与当前 HF 划分规模不一致。
 - Ye 的 `before_fix_sha`、`issue_url`、`pull_url` 全部为空，部分 `body` 为空。需先核实修复前提交，再构建快照。
 - Ye 的 22,709 条记录保存为 `train`，与 BLAZE 论文报告的 16,314 条测试数据存在差异，筛选规则尚待核实。存储划分名称不等于实际实验用途。
-- `updated_files` 为字符串形式的列表，使用 `ast.literal_eval` 解析。
-- 本地 SWE-bench 格式化版的 `body` 包含原始问题标题；单独的 `title` 可能来自修复 PR，所以当前检索仅允许 `body`。
 
 ## 数据验证
 
-准备好三份数据后，在项目根目录执行：
+以下检查需要同时准备 BeetleBox、SWE-bench 格式化版和 Ye。仅复算 SWE 开发集均值时可直接使用[仓库内的逐例得分](paper-materials.md#复算开发集结果)。
+
+```bash
+.venv/bin/python -B scripts/environment/verify_environment.py --check-data
+```
+
+Windows PowerShell 使用相应的虚拟环境路径。
 
 ```powershell
 .\.venv\Scripts\python.exe -B scripts\environment\verify_environment.py --check-data
 ```
 
-检查划分、上述条数、首条样本标签和 BeetleBox 测试集正文空值。只有环境检查时省略 `--check-data`。
+脚本检查划分、样本数、首条样本标签和 BeetleBox 测试集正文空值，将检查结果写入 `results/environment/verification.json`。仅检查环境时省略 `--check-data`。

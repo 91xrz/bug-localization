@@ -1,0 +1,7 @@
+{
+  "id": "union_plain_clip_v1",
+  "definition": "configs/baselines/union_plain_clip_v1.json",
+  "definition_sha256": "794f42ad68c54f372e930987cee969addbbc6f58066bfe6d017fce507f614d5b",
+  "entrypoint": "scripts/retrieval/run_current_b.py",
+  "scope": "B-stage research default for non-test targets. Historical AB and C registrations remain unchanged."
+}

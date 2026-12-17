@@ -1,32 +1,38 @@
-# 项目文档入口
+# HyRER 论文实验索引
 
-项目研究文件级缺陷定位：A对原始报告检索，B从报告生成独立功能推测并检索，C用修复前代码证据重排A+B候选。本文只做导航；方法定义、正式成绩、数据口径和历史证据分别维护在对应专题。
+[方法与公式](main-method.md) · [实验总览](experiment-overview.md) · [数据与标签](datasets.md) · [划分与指标](evaluation.md) · [复现材料](paper-materials.md) · [代码与配置](project-layout.md)
 
-## 新接手项目
+## 检索与重排
 
-1. 先读[主方法](main-method.md)，再看[A+B初排注册](current-baseline.md)。
-2. 按[实验总览](experiment-overview.md)了解正式结果和缺口；需要复现实验材料时查[论文材料清单](paper-materials.md)。
-3. 查[数据集与标签](datasets.md)、[指标](evaluation.md)和[项目目录](project-layout.md)。原始数据、模型、源码快照和运行产物需要独立准备。
-
-## 研究专题
-
-| 主题 | 入口 |
+| 研究问题 | 实验记录 |
 |---|---|
-| A/B候选检索、结构初排及历史消融 | [A/B实验记录](ab-experiments.md) |
-| B生成模型替换 | [五模型SWE对照](b-generator-experiments.md) |
-| C重排、容量、融合及失效 | [C实验记录](c-experiments.md) |
-| 训练与蒸馏 | [BLRanker两阶段方法](blranker-distillation.md)、[冻结推理包](frozen-distilled-baseline-20261204.md) |
-| 参数与跨数据集迁移 | [系数泛化](coefficient-generalization.md) |
-| BeetleBox标签/候选缺口 | [数据诊断](dataset-diagnostics.md) |
-| 外部论文方法 | [基线状态与主表](external-baselines.md)、[500条历史配对表](external-comparison-500.md)、[IGSIL配对表](igsil-baseline.md) |
-| 已退役BLAZE | [清理记录与本地归档映射](blaze-archive.md) |
+| 旧 500 条实验换成训练 600 后，哪些参数和消融需要复查？ | [选参来源、缓存覆盖与重跑清单](swe-600-rerun-audit.md) |
+| 原报告与功能假设找到了哪些不同的文件？ | [A/B 候选互补、结构初排与消融](ab-experiments.md) · [历史 A+B 基线](current-baseline.md) |
+| 代码怎样分块、编码和聚合到文件？ | [语义检索与结构解析](semantic-retrieval.md) · [检索服务](semantic-retrieval.md#服务准备) |
+| 换用不同的功能假设生成器有何影响？ | [五种生成模型的效果、失败率与成本](b-generator-experiments.md) |
+| 选块、联合评分、初排先验和模型容量分别有什么作用？ | [C 阶段消融与负结果](c-experiments.md) |
+| 新候选上，共享 LoRA 与仅标签训练的差异有多大？ | [五组对照、选模与复现](shared-lora/README.md) |
+| 历史两阶段蒸馏各自带来多少增益？ | [BLRanker 训练与选模](blranker-distillation.md) · [冻结模型与推理](frozen-distilled-baseline-20261204.md) |
 
-## 数据与运行
+## B 阶段选型
 
-- [SWE、BeetleBox、GHRB与数据来源](datasets.md)
-- [Bench4BL 发布版本](datasets.md#bench4bl-作者原始包)、[LCA 150 条测试集](datasets.md#lca)
-- [语义检索、切块及结构解析](semantic-retrieval.md)、[Elasticsearch](semantic-retrieval.md#服务准备)
-- [GHRB三方法正式结果与协议](ghrb-external-20261203.md)、[Bench4BL外部冒烟](external-baselines.md#bench4bl-冒烟验证)
-- [GenLoc全量结果（seed42/43审计通过）](genloc-full-swe-20261209.md)、[Agentless全量审计](agentless-full-swe-20261205.md)、[LocAgent 中断记录](locagent-full-swe-20261211.md)
+| 实验 | 比较内容 | 结果与复现 |
+|---|---|---|
+| [第一轮](rghr/README.md) | 区分测试路径降权与调用图的贡献 | [B0 与 NoF 的测试结果](rghr/test.md) · [复现](rghr/reproduction.md) |
+| [第二轮](rghr/v2/README.md) | 调用行、实参与异常分支的作用，测试文件也可能是修复目标时的风险 | [案例](rghr/v2/examples.md) · [复现](rghr/v2/reproduction.md) |
+| [第三轮](rghr/v3/README.md) | 限定为非测试目标后，比较过滤时机、候选补位和归一化方式 | [UnionPlainClip 定稿规则](current-b.md) · [开发集逐例得分](rghr/v3/cases.csv) · [复现](rghr/v3/reproduction.md) |
 
-历史实验的逐例排名、输入、日志及审计位于本地`results/`，不随Git分发。
+第一轮在 SWE 测试集上比较了 B0 和 NoF。第二、三轮的 SWE 实验仅使用训练集和开发集。三轮的对照方案和评价范围见[实验总览](experiment-overview.md)。
+
+## 外部对比与迁移
+
+| 范围 | 实验记录 |
+|---|---|
+| SWE 外部对比 | [模型与预算](external-baselines.md) · [1,294 条测试集](external-baselines.md#本轮蒸馏测试集-1294-条) · [2,294 条全量描述](external-baselines.md#全量-2294-条) |
+| SWE 各方法运行记录 | [GenLoc 双种子](genloc-full-swe-20261209.md) · [Agentless](agentless-full-swe-20261205.md) · [LocAgent 中断记录](locagent-full-swe-20261211.md) |
+| 早期 500 条配对实验 | [RRL](external-comparison-500.md) · [IGSIL / CoSIL](igsil-baseline.md) |
+| 跨项目与跨语言 | [系数泛化](coefficient-generalization.md) · [GHRB 六种方法与 HyRER 单种子试跑](ghrb-external-20261203.md) |
+| 数据与候选覆盖 | [BeetleBox 标签诊断](dataset-diagnostics.md) · [LCA 150 条测试集](datasets.md#lca) · [Bench4BL 发布版本](datasets.md#bench4bl-作者原始包)及[小样本验证](external-baselines.md#bench4bl-冒烟验证) |
+| 历史材料 | [BLAZE 归档与保留范围](blaze-archive.md) |
+
+各篇中的 `results/` 链接指向本地实验文件。仅凭仓库可完成的核对见[复现说明](paper-materials.md)。

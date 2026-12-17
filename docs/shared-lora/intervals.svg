@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="508" viewBox="0 0 1100 508" role="img" aria-labelledby="title desc">
+<title id="title">SWE 测试集六组配对比较</title>
+<desc id="desc">项目内分层自助法 95% 置信区间。共享蒸馏相对标签训练以及相对仅 Max 蒸馏的区间均覆盖零。其余四项差值为正且区间不含零。</desc>
+<rect width="1100" height="508" fill="#fff"/>
+<g font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" fill="#18344a">
+<text x="30" y="41" font-size="25" font-weight="bold">SWE 测试集上的 MAP@10 差值</text>
+<text x="30" y="74" font-size="16" fill="#526778">左组减右组，单位为百分点。横线表示项目内分层 Bootstrap 的 95% 置信区间。</text>
+<text x="1068" y="41" text-anchor="end" font-size="17" fill="#526778">1,294 条报告</text>
+<path d="M30 96H1070" stroke="#cbd8df"/>
+<rect x="20" y="203" width="1060" height="100" rx="6" fill="#f3f6fa"/>
+<path d="M379 108V411" stroke="#dae3e9" stroke-width="1"/>
+<text x="379" y="440" text-anchor="middle" font-size="16" fill="#536577">-1</text>
+<path d="M500 108V411" stroke="#496277" stroke-width="1.7"/>
+<text x="500" y="440" text-anchor="middle" font-size="16">0</text>
+<path d="M621 108V411" stroke="#dae3e9" stroke-width="1"/>
+<text x="621" y="440" text-anchor="middle" font-size="16" fill="#536577">+1</text>
+<path d="M742 108V411" stroke="#dae3e9" stroke-width="1"/>
+<text x="742" y="440" text-anchor="middle" font-size="16" fill="#536577">+2</text>
+<path d="M863 108V411" stroke="#dae3e9" stroke-width="1"/>
+<text x="863" y="440" text-anchor="middle" font-size="16" fill="#536577">+3</text>
+<text x="30" y="134" font-size="18" font-weight="bold">E1 − E0</text><text x="137" y="134" font-size="17">标签训练与原始模型</text>
+<path d="M679.69 128H884.07M679.69 122v12M884.07 122v12" stroke="#1b7a72" stroke-width="3"/>
+<circle cx="780.82" cy="128" r="7" fill="#1b7a72" stroke="white" stroke-width="1.5"/>
+<text x="1065" y="134" text-anchor="end" fill="#1b7a72" font-size="18" font-weight="bold">+2.321</text>
+<text x="30" y="184" font-size="18" font-weight="bold">E2 − E0</text><text x="137" y="184" font-size="17">Max 蒸馏与原始模型</text>
+<path d="M648.93 178H821.22M648.93 172v12M821.22 172v12" stroke="#1b7a72" stroke-width="3"/>
+<circle cx="734.08" cy="178" r="7" fill="#1b7a72" stroke="white" stroke-width="1.5"/>
+<text x="1065" y="184" text-anchor="end" fill="#1b7a72" font-size="18" font-weight="bold">+1.935</text>
+<text x="30" y="234" font-size="18" font-weight="bold">E3 − E1</text><text x="137" y="234" font-size="17">共享蒸馏与标签训练</text>
+<path d="M382.10 228H555.78M382.10 222v12M555.78 222v12" stroke="#7256a0" stroke-width="3"/>
+<circle cx="468.45" cy="228" r="7" fill="#7256a0" stroke="white" stroke-width="1.5"/>
+<text x="1065" y="234" text-anchor="end" fill="#7256a0" font-size="18" font-weight="bold">-0.261</text>
+<text x="30" y="284" font-size="18" font-weight="bold">E3 − E2</text><text x="137" y="284" font-size="17">共享与原始 Joint</text>
+<path d="M476.68 278H554.60M476.68 272v12M554.60 272v12" stroke="#7256a0" stroke-width="3"/>
+<circle cx="515.19" cy="278" r="7" fill="#7256a0" stroke="white" stroke-width="1.5"/>
+<text x="1065" y="284" text-anchor="end" fill="#7256a0" font-size="18" font-weight="bold">+0.126</text>
+<text x="30" y="334" font-size="18" font-weight="bold">E3 − E0</text><text x="137" y="334" font-size="17">共享蒸馏与原始模型</text>
+<path d="M657.80 328H843.76M657.80 322v12M843.76 322v12" stroke="#1b7a72" stroke-width="3"/>
+<circle cx="749.27" cy="328" r="7" fill="#1b7a72" stroke="white" stroke-width="1.5"/>
+<text x="1065" y="334" text-anchor="end" fill="#1b7a72" font-size="18" font-weight="bold">+2.060</text>
+<text x="30" y="384" font-size="18" font-weight="bold">E4 − E3</text><text x="137" y="384" font-size="17">4B 教师与共享蒸馏</text>
+<path d="M593.95 378H825.61M593.95 372v12M825.61 372v12" stroke="#1b7a72" stroke-width="3"/>
+<circle cx="708.11" cy="378" r="7" fill="#1b7a72" stroke="white" stroke-width="1.5"/>
+<text x="1065" y="384" text-anchor="end" fill="#1b7a72" font-size="18" font-weight="bold">+1.720</text>
+<circle cx="40" cy="477" r="6" fill="#1b7a72"/><text x="55" y="483" font-size="16" fill="#475f71">Holm 校正后 p &lt; 0.05</text>
+<circle cx="280" cy="477" r="6" fill="#7256a0"/><text x="295" y="483" font-size="16" fill="#475f71">校正后未达显著</text>
+<text x="1068" y="483" text-anchor="end" font-size="16" fill="#526778">双侧配对随机化检验，20,000 次</text></g></svg>

@@ -1,6 +1,6 @@
 # C 阶段的证据、评分与容量
 
-[现行 C](main-method.md)使用 [BLRanker](blranker-distillation.md) 的两个学生模型。以下消融分别研究选块、分数融合和模型容量，均需注明候选池与重排范围。历史 500 条中 499 条成功，1 条上游失败计零。
+[现行 C](main-method.md)使用[共享 LoRA](shared-lora/README.md)，逐块和文件内联合评分共用一个蒸馏适配器。[双适配器方案](blranker-distillation.md)保留为历史结果。以下消融分别研究选块、分数融合和模型容量，均需注明候选池与重排范围。历史 500 条中 499 条成功，1 条上游失败计零。
 
 ## 选块能否解释改善
 

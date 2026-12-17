@@ -9,11 +9,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'src'), str(ROOT / 'scripts/experiments')]
-from bug_localization.bm25 import ranking_metrics
+from bug_localization.swe_protocol import FIELDS, SWEProtocol, score_ranking
 from run_frozen_distilled_baseline import aggregate_max, fuse, read_json, require
 
-FIELDS = {'Top1': 'top_1', 'Top5': 'top_5', 'Top10': 'top_10', 'MAP@10': 'average_precision_at_k',
-          'MRR@10': 'reciprocal_rank_at_k', 'Recall@10': 'recall_at_k'}
 IDENTITY = ('id', 'dataset_row', 'position', 'repository', 'issue_id', 'before_fix_sha', 'gold', 'status')
 
 
@@ -36,8 +34,7 @@ def verify_case(entry, case, source):
     require(rankings == case['orders'], f'{label}: ranking mismatch')
     metrics = {}
     for stage, paths in rankings.items():
-        values = ranking_metrics(paths, entry['gold'], 10)
-        metrics[stage] = {key: values[field] for key, field in FIELDS.items()}
+        metrics[stage] = score_ranking(entry['status'], paths, entry['gold'])
         check_metrics(metrics[stage], case['metrics'][stage], f'{label} {stage}')
     return metrics
 
@@ -57,12 +54,15 @@ def verify_splits(splits, counts):
 
 
 def verify_predictions(bundle, definition):
-    splits = {name: read_json(bundle / 'splits' / f'{name}.json') for name in definition['split_counts']}
+    protocol = SWEProtocol()
+    splits = protocol.verify_source(bundle)
+    require(definition['split_counts'] == protocol.counts and definition['seeds'] == protocol.config['blranker_seeds'],
+            'Registered BLRanker protocol differs')
     verify_splits(splits, definition['split_counts'])
     models = read_json(bundle / 'comparison.json')['models']
     fingerprints = read_json(bundle / 'archive_validation.json')['model_fingerprints']
     expected = {(model, split) for model in fingerprints for split in splits}
-    tests = defaultdict(list)
+    tests = defaultdict(dict)
     count = 0
     for group in read_json(bundle / 'predictions/index.json'):
         variant, seed, split = group['variant'], group['seed'], group['split']
@@ -90,13 +90,15 @@ def verify_predictions(bundle, definition):
             summary = {k: mean(row[stage][k] for row in scores) for k in FIELDS}
             check_metrics(summary, models[model][split]['methods'][stage], f'{model} {split} {stage}')
             if split == 'test' and stage == 'C':
-                tests[variant].append(summary)
+                tests[variant][seed] = summary
     require(not expected and count == definition['model_report_predictions'], 'Incomplete prediction groups')
     averages = {}
     for variant, registered in definition['test_metrics'].items():
-        averages[variant] = {k: mean(row[k] for row in tests[variant]) for k in FIELDS}
+        seeds = [None] if variant == 'original_0p6b' else definition['seeds']
+        require(set(tests[variant]) == set(seeds), f'{variant}: incomplete test seeds')
+        averages[variant] = {k: mean(tests[variant][seed][k] for seed in seeds) for k in FIELDS}
         check_metrics(averages[variant], registered, variant)
-    return {'predictions': count, 'splits': definition['split_counts'], 'test': averages}
+    return {'protocol': protocol.config['id'], 'predictions': count, 'splits': protocol.counts, 'test': averages}
 
 
 if __name__ == '__main__':

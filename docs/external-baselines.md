@@ -73,7 +73,7 @@ BLAgent 的 bounded-v2 恢复协议沿用作者查询改写、SAS 和 EAR。SAS 
 
 ## 3 跨数据集适配
 
-[GHRB 的 Java 协议](ghrb-external-20261203.md)按执行成功样本评价。三种方法在共同成功的 84 条上另行比较。修复前源码和标签规则见[数据来源](datasets.md)。
+[GHRB 的 Java 协议](ghrb-external-20261203.md)按执行成功样本评价。六种方法另在共同成功的 75 条上比较。84 条共同成功报告仅用于早期 RRL、CoSIL 和 BLAgent 三法对照。修复前源码和标签规则见[数据来源](datasets.md)。
 
 ### Bench4BL 冒烟验证
 
@@ -87,7 +87,7 @@ RRL、IGSIL 和 BLAgent 各 3/3 成功。[九次运行核验](../results/bench4b
 
 [统一准备](../scripts/experiments/prepare_bench4bl_external.py)、[范围控制](../scripts/experiments/control_bench4bl_external.py)及[冒烟审计](../scripts/analysis/audit_bench4bl_smoke.py)保留原执行范围。
 
-## 4 统一评测与记录要求
+## 4 评测与结果核验
 
 按修复前提交、报告正文和修改文件标签对齐输入。保留原始请求、工具访问、模型版本、候选范围与实际排名长度。完整执行后再检查独立审计，未处理的基础设施故障不计为模型失败。计分见[评测协议](evaluation.md)。
 
@@ -97,7 +97,7 @@ RRL、IGSIL 和 BLAgent 各 3/3 成功。[九次运行核验](../results/bench4b
 
 ### 全量 2,294 条
 
-HyRER 使用冻结的 A+B 结构初排和 0.6B 重排器。`w/o Distillation` 使用原始 0.6B，`Ours` 使用同一种子配对的 Max 与 Joint 蒸馏模型，再对两个种子取指标均值。全量汇总含 600 条蒸馏训练报告和 400 条开发选模报告，仅作描述。未蒸馏行使用冻结包同批重评值，与同包蒸馏行配对。早期容量实验另有 MAP@10 0.687220 的历史记录。[冻结包分组结果](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/comparison.json) · [历史容量实验](c-experiments.md)
+以下两张表中标为 B0 的 HyRER 均使用[原 B 的 A+B 结构初排](current-baseline.md)和 0.6B 重排器。未蒸馏组使用原始 0.6B，BLRanker 组使用同一种子配对的 Max 与 Joint 蒸馏模型，再对两个种子取指标均值。全量汇总含 600 条蒸馏训练报告和 400 条开发选模报告，仅作描述。未蒸馏行使用冻结包同批重评值，与同包蒸馏行配对。早期容量实验另有 MAP@10 0.687220 的历史记录。[冻结包分组结果](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/comparison.json) · [历史容量实验](c-experiments.md)
 
 | Method | MAP@10 | MRR@10 | Top-1 | Top-5 | Top-10 | 全量运行状态 |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -107,8 +107,8 @@ HyRER 使用冻结的 A+B 结构初排和 0.6B 重排器。`w/o Distillation` �
 | Agentless（本地8B适配） | 0.504831 | 0.572806 | 48.692% | 72.145% | 72.842% | 12月14日验收通过，2,160成功、134失败 |
 | GenLoc（seed 42/43均值） | 0.597674 | 0.685551 | 62.337% | 76.874% | 78.596% | 两种子均审计通过；分别2,250/2,249成功 |
 | BLAgent | 0.693666 | 0.773068 | 70.837% | 85.310% | 87.446% | 完成，2,290 成功、4 失败 |
-| HyRER w/o Distillation | 0.687038 | 0.758854 | 65.911% | 88.928% | 92.066% | 完成，2,293 成功、1 失败 |
-| **HyRER (Ours)** | **0.727479** | **0.801238** | **72.210%** | **90.432%** | **93.810%** | 两个种子均完成，各 2,293 成功、1 失败 |
+| HyRER（B0，未蒸馏） | 0.687038 | 0.758854 | 65.911% | 88.928% | 92.066% | 完成，2,293 成功、1 失败 |
+| **HyRER（B0，BLRanker）** | **0.727479** | **0.801238** | **72.210%** | **90.432%** | **93.810%** | 两个种子均完成，各 2,293 成功、1 失败 |
 
 GenLoc seed 42/43 均已完成并通过独立审计，seed 44 已取消。两种子MAP@10为0.597811/0.597537，均值0.597674；Top-1为62.467%/62.206%，均值62.337%。失败分别44/45条，完整分母均为2,294，不构成三种子重复。CoSIL 的文件级实现最多返回五个文件，因此 Top-5 等于 Top-10。[GenLoc 运行进度](../results/genloc/20261209_full_swe/controller_status.json) · [CoSIL 输出规则](igsil-baseline.md)
 
@@ -116,7 +116,7 @@ Agentless于2026年12月14日验收通过，使用原冻结全量预测，失败
 
 ### 本轮蒸馏测试集 1,294 条
 
-从各方法的全量逐报告结果中取同一份冻结测试清单。该集合与本轮 600 条训练、400 条开发报告分开，其中 286 条曾用于早期 500 条实验。GenLoc按seed42/43分别计分后取指标均值；两者均为1,270成功、24失败，失败计入1,294完整分母。[冻结测试清单](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/splits/test.json) · [划分与历史重叠](blranker-distillation.md)
+按[统一协议](evaluation.md#获取清单与复核)从各方法的全量逐报告结果中取[同一份冻结测试清单](../configs/experiments/swe_protocol_v1.json)。该集合与本轮 600 条训练、400 条开发报告分开，其中 286 条曾用于早期 500 条实验。GenLoc 按 seed 42/43 分别计分后取指标均值。两者均为 1,270 成功、24 失败，失败计入 1,294 完整分母。B0 行沿用更换 B 前的冻结输入。UnionPlainClip 行来自[单种子实验](shared-lora/README.md)，共享蒸馏为预定主方法，另列原始基座和得分最高的 0.6B 标签对照。见[划分与历史重叠](blranker-distillation.md)。
 
 | Method | MAP@10 | MRR@10 | Top-1 | Top-5 | Top-10 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -126,9 +126,12 @@ Agentless于2026年12月14日验收通过，使用原冻结全量预测，失败
 | Agentless（本地8B适配） | 0.501421 | 0.567117 | 47.836% | 71.947% | 72.720% |
 | GenLoc（seed 42/43均值） | 0.597106 | 0.681833 | 62.172% | 76.198% | 78.130% |
 | BLAgent | 0.693258 | 0.768319 | 70.325% | 84.930% | 87.326% |
-| HyRER w/o Distillation | 0.691513 | 0.759668 | 66.461% | 88.176% | 91.577% |
-| **HyRER (Ours)** | **0.732448** | **0.802175** | **72.604%** | **90.070%** | **93.431%** |
+| HyRER（B0，未蒸馏） | 0.691513 | 0.759668 | 66.461% | 88.176% | 91.577% |
+| HyRER（B0，BLRanker） | 0.732448 | 0.802175 | 72.604% | 90.070% | 93.431% |
+| HyRER（UnionPlainClip，E0） | 0.735882 | 0.799877 | 71.793% | 90.263% | 93.045% |
+| HyRER（UnionPlainClip，E1 标签训练） | 0.759091 | 0.820237 | 74.111% | 92.427% | 94.977% |
+| HyRER（UnionPlainClip，E3 共享蒸馏） | 0.756483 | 0.818770 | 74.034% | 91.654% | 94.822% |
 
 Agentless在同一冻结测试清单中为1,218成功、76失败，主指标以1,294条为分母。[测试分组核验](../results/agentless/20261209_gpu_v2/acceptance_20261214/test1294.json)绑定已通过的全量验收与原始逐例记录。
 
-各行可按 `dataset_row` 在本地逐报告记录中复核。HyRER 两组均使用最终融合排名 `C`，完整蒸馏按 `20261203` 和 `20261204` 两个种子等权平均。[BM25](../results/recall_full/20261118_swe2294_v2/L0/samples.json) · [RRL](../results/rrl/full2294-20261119/samples.json) · [CoSIL](../results/igsil/full2294-20261118/samples.json) · [GenLoc seed42](../results/genloc/20261209_full_swe/seed42/verification.json) · [seed43](../results/genloc/20261209_full_swe/seed43/verification.json) · [BLAgent](../results/blagent/recovery-20261118/dual-v4/full2294/samples.json) · [HyRER 预测索引](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/predictions/index.json)
+各行可按 `dataset_row` 在本地逐报告记录中复核。HyRER 各组均使用最终融合排名 `C`。[单种子测试记录](shared-lora/cases.csv)按全量 position 对齐，dataset_row 等于 position 减一。B0 完整蒸馏按 `20261203` 和 `20261204` 两个种子等权平均。[BM25](../results/recall_full/20261118_swe2294_v2/L0/samples.json) · [RRL](../results/rrl/full2294-20261119/samples.json) · [CoSIL](../results/igsil/full2294-20261118/samples.json) · [GenLoc seed42](../results/genloc/20261209_full_swe/seed42/verification.json) · [seed43](../results/genloc/20261209_full_swe/seed43/verification.json) · [BLAgent](../results/blagent/recovery-20261118/dual-v4/full2294/samples.json) · [HyRER 预测索引](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/predictions/index.json)

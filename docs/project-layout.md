@@ -1,40 +1,34 @@
-# 项目结构与常用入口
+# 实验代码与配置
 
-所有命令从仓库根目录执行，相对路径也以仓库根目录为基准。Python包位于`src/bug_localization/`，研究入口位于`scripts/`，配置在`configs/`，自动验证在`tests/`。
+下表按[论文方法](main-method.md)列出各阶段对应的实现。脚本路径相对于仓库根目录，Python 模块位于 [src/bug_localization/](../src/bug_localization/)。运行环境、所需数据和核验命令见[复现说明](paper-materials.md)。
 
-| 路径 | 职责 |
-|---|---|
-| `configs/baselines/` | A+B初排、C阶段及冻结版本注册及 SHA256 身份校验 |
-| `configs/retrieval/` | BM25、语义检索、数据集适配和外部方法配置 |
-| `configs/experiments/` | 正式/当前实验参数与冻结选择清单 |
-| `src/bug_localization/` | 可复用检索、分块、评分、统计、训练和外部适配模块 |
-| `scripts/retrieval/` | BM25、Embedding、A+B、Reranker及外部方法入口 |
-| `scripts/experiments/` | 冻结实验控制器、训练和配对评价入口 |
-| `scripts/analysis/` | 独立审计、统计和结果复算 |
-| `scripts/datasets/` | 数据、源码快照及本地模型服务准备 |
-| `scripts/figures/` | 论文图表生成 |
-| `references/` | 有明确来源和用途的第三方参考材料 |
-| `docs/` | 当前方法、正式协议、主要结果及论文复现说明 |
-| `results/`、`datasets/`、`models/`、`repos/`、`cache/`、`.runtime/` | 本地实验资产，不由Git管理 |
+## SWE 实验流程
 
-## 主线入口
-
-| 阶段 | 实现/入口 | 说明 |
+| 环节 | 实现与配置 | 输入或输出 |
 |---|---|---|
-| A报告检索 | `embeddings.py`、`vector.py`、`scripts/retrieval/run_vector_batch.py` | Qwen embedding、代码块索引与文件聚合 |
-| B功能推测 | `report_hypothesis.py`、`scripts/experiments/run_direct_hypothesis.py` | 只从原始报告生成假设，再独立检索 |
-| A+B冻结初排 | `lightweight_hypothesis.py`、`scripts/retrieval/run_current_baseline.py` | `ab_structure_v1`；`--check-only`只做身份校验 |
-| C评分 | `reranking.py`、`evidence_packets.py`、冻结包内推理器 | 逐块Max、同文件联合评分及初排先验 |
-| 当前C执行 | `scripts/experiments/run_current_reranking.py` | 复用冻结包的三组版本，不训练模型 |
-| GHRB新实验 | `scripts/experiments/run_bm25_ghrb.py`、`run_hyrer_ghrb.py`、`scripts/retrieval/run_genloc_ghrb.py` | BM25 全量已审计，其他适配进度见 GHRB 协议 |
-| 多语言结构 | `structural_matching.py`、`scripts/retrieval/run_structural_matching.py` | `structure_ast_v2`，与历史v1分开登记 |
+| 数据划分 | [swe_protocol.py](../scripts/experiments/swe_protocol.py) · [固定清单](../configs/experiments/swe_protocol_v1.json) | 训练 600、开发 400、测试 1,294 条报告的身份与分组 |
+| 修复前快照与分块 | [snapshot.py](../src/bug_localization/snapshot.py) · [ast_chunking.py](../src/bug_localization/ast_chunking.py) | 按提交读取源码，提取 AST64 代码块 |
+| B 的功能假设生成 | [run_direct_hypothesis.py](../scripts/experiments/run_direct_hypothesis.py) · [report_hypothesis.py](../src/bug_localization/report_hypothesis.py) | 仅从报告生成假设，将三个字段拼成完整查询 |
+| A 与 B 的语义检索 | [run_vector_batch.py](../scripts/retrieval/run_vector_batch.py) · [embeddings.py](../src/bug_localization/embeddings.py) · [vector.py](../src/bug_localization/vector.py) | 两路分别编码原始报告和功能假设，共用代码块表示 |
+| 定稿 B 与 A+B 初排 | [run_current_b.py](../scripts/retrieval/run_current_b.py) · [current_b.json](../configs/baselines/current_b.json) | [UnionPlainClip](current-b.md) 从完整排名生成 B、AB 与初排先验 |
+| C 的训练与选模 | [实验入口](../scripts/experiments/control_shared_lora.py) · [配置](../configs/experiments/shared_lora_distillation_v1.json) · [配对统计](../scripts/analysis/analyze_shared_lora.py) | [共享 LoRA](shared-lora/README.md) 只在 Max 上训练，E3 的两个评分环节共用一个适配器 |
+| C 的选块与重排 | [evidence_packets.py](../src/bug_localization/evidence_packets.py) · [reranking.py](../src/bug_localization/reranking.py) · [共享模型推理](../scripts/experiments/run_frozen_shared_lora.py) | 输入选定的代码块和对应先验，默认使用 E3 评分 |
+| 指标与统计 | [bm25.py](../src/bug_localization/bm25.py) · [batch.py](../src/bug_localization/batch.py) · [paired_statistics.py](../src/bug_localization/paired_statistics.py) | 逐报告计分、失败计数、配对差值和区间 |
 
-## 共享工具与复现约束
+## 对照实验
 
-- `batch.py`、`bm25.py`、`paired_statistics.py`：样本身份、指标、失败分母及配对检验。
-- `snapshot.py`、`ghrb_inputs.py`、`bench4bl.py`、`lca.py`：修复前快照和数据标签适配。
-- `chunking.py`、`ast_chunking.py`、`languages.py`、`chunk_cache.py`：切块、语言解析及缓存。
-- `utils.py`：共享JSON `digest()`，采用ASCII转义和默认JSON分隔符以维持RRL历史哈希合同。
-- `rrl_compat.py`：为既有RRL记录验证唯一核准的digest迁移；其他源码差异仍会拒绝。
+- [原 B 的 A+B 初排](current-baseline.md)使用 [current.json](../configs/baselines/current.json) 和 [run_current_baseline.py](../scripts/retrieval/run_current_baseline.py)。这组候选用于[历史双适配器蒸馏](blranker-distillation.md)。[current_reranking.json](../configs/baselines/current_reranking.json) 单独指定 C 的冻结包。
+- [多语言结构匹配](../scripts/retrieval/run_structural_matching.py)使用 `structure_ast_v2`，与 [v1 轻量声明扫描](../src/bug_localization/lightweight_hypothesis.py)的结果分列。
+- [GHRB 迁移实验](ghrb-external-20261203.md)的运行脚本包括 [BM25](../scripts/experiments/run_bm25_ghrb.py)、[HyRER](../scripts/experiments/run_hyrer_ghrb.py) 和 [GenLoc](../scripts/retrieval/run_genloc_ghrb.py)。其他数据适配见 [Bench4BL](../src/bug_localization/bench4bl.py) 和 [LCA](../src/bug_localization/lca.py)。
+- 历史 RRL 结果依赖 [utils.py](../src/bug_localization/utils.py) 的 JSON 序列化方式。[rrl_compat.py](../src/bug_localization/rrl_compat.py) 核对摘要函数迁移前后的实现，避免将其他源码变化计入同一实验。
 
-验证可单模块运行：`PYTHONPATH=src .venv/bin/python -B -m unittest discover -s tests -p 'test_模块名.py' -v`。外部方法依赖Tree-sitter/作者环境版本不同，跨模块全量回归需逐模块独立进程，步骤见[复现材料](paper-materials.md)。冻结文件不可直接改哈希或降低校验条件；方法变更应建立新版本与新输出目录。
+## 目录
+
+| 路径 | 内容 |
+|---|---|
+| [configs/](../configs/) | 方法版本、检索参数、实验清单与环境依赖 |
+| [scripts/datasets/](../scripts/datasets/) · [scripts/retrieval/](../scripts/retrieval/) | 准备数据、源码和模型服务，运行检索与外部方法 |
+| [scripts/experiments/](../scripts/experiments/) · [scripts/analysis/](../scripts/analysis/) | 训练、推理、对照实验、结果复算与核验 |
+| [scripts/figures/](../scripts/figures/) · [docs/](README.md) | 图表生成脚本、实验记录和部分逐报告得分 |
+| [tests/](../tests/) · [references/](../references/) | 测试样例与第三方参考材料 |
+| `datasets/`、`repos/`、`models/`、`cache/`、`results/`、`.runtime/`、`.venv/` | 数据、源码、模型、中间结果和运行环境，均在本地单独保存 |
