@@ -104,7 +104,7 @@ def verify_predictions(bundle, definition):
 if __name__ == '__main__':
     # Check the complete manifest, model files and inference contract before reading scores.
     subprocess.run([sys.executable, '-B', str(ROOT / 'scripts/experiments/run_current_reranking.py'),
-                    '--check-only'], check=True)
+                    '--legacy', '--check-only'], check=True)
     current = read_json(ROOT / 'configs/baselines/current_reranking.json')
     definition = read_json(ROOT / current['definition'])
     print(json.dumps(verify_predictions(ROOT / definition['bundle'], definition), indent=2))

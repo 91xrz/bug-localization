@@ -45,13 +45,13 @@ Max固定学习率5e-5、第3轮；联合固定学习率5e-5、第2轮。联合�
 在仓库根目录校验本地冻结包的文件和模型。
 
 ```bash
-.venv/bin/python scripts/experiments/run_current_reranking.py --check-only
+.venv/bin/python scripts/experiments/run_current_reranking.py --legacy --check-only
 ```
 
 下例用完整蒸馏模型处理包内第一条报告，显式指定种子和新的输出路径。
 
 ```bash
-.venv/bin/python scripts/experiments/run_current_reranking.py \
+.venv/bin/python scripts/experiments/run_current_reranking.py --legacy \
   --seed 20261203 \
   --input-json results/frozen_baselines/full_distilled_0p6b_20261204_v1/inputs/0001.json \
   --prior-json results/frozen_baselines/full_distilled_0p6b_20261204_v1/priors/0001.json \

@@ -2,7 +2,7 @@
 
 2026-12-17 完成。本轮固定 [UnionPlainClip](../current-b.md) 生成的非测试文件候选，研究在逐块 Max 上训练的同一套参数能否用于单文件多块 Joint 评分。方案编号为 [shared_lora_distillation_v1](../../configs/experiments/shared_lora_distillation_v1.json)。[历史实验](../blranker-distillation.md)使用原始 B 和两个单独训练的适配器，两个版本的结果分别报告。
 
-后续[双种子补充实验](../shared-lora-mixed/README.md)补齐了 E1 对照，并在相同选模次数下比较 E5 联合训练与 E6 教师错误过滤。下文保留原单种子实验的结果。
+后续[双种子补充实验](../shared-lora-mixed/README.md)补齐了 E1 对照，并在相同选模次数下比较 E5 联合训练与 E6 教师错误过滤。2026-12-18 起[默认 ABC 基线](../frozen-abc/README.md)采用 E5。下文保留原单种子实验的结果。
 
 ## 正式测试结果
 

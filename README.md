@@ -4,32 +4,36 @@
 
 [方法与公式](docs/main-method.md) · [实验总览](docs/experiment-overview.md) · [评测协议](docs/evaluation.md) · [实验索引](docs/README.md) · [复现说明](docs/paper-materials.md)
 
+**当前基线已冻结为 [HyRER ABC · E5](docs/frozen-abc/README.md)**，使用单一种子 20261203。版本与权重校验值见[默认登记](configs/baselines/current_abc.json)。
+
 ## 方法
 
 | 阶段 | 输入与处理 |
 |---|---|
 | A · 原始报告检索 | 用报告正文检索修复前的 AST64 代码块，按文件内最高分取前 50 个文件。 |
 | B · 功能假设引导检索 | 用 Qwen3-8B 从报告生成功能假设。按完整假设检索，用 [UnionPlainClip](docs/current-b.md) 保留原分数标尺，跳过测试路径并补足候选。 |
-| C · 证据重排 | [共享 LoRA 的 BLRanker](docs/shared-lora/README.md) 逐块评分，再用同一模型对 Max 前十中每个文件的代码块联合评分，融合两种分数与初排先验。 |
+| C · 证据重排 | [E5 标签与蒸馏联合训练](docs/shared-lora-mixed/README.md)得到的 0.6B 模型逐块评分，再用同一模型对 Max 前十中每个文件的代码块联合评分，融合两种分数与初排先验。 |
 
 A、B 合并后先排除测试路径，再计算结构匹配分，按融合分保留最多 50 个文件交给 C。若修复目标也包含测试文件，这一步可能排除正确答案。相关案例见[跨数据集分析](docs/rghr/v2/README.md)。
 
-## SWE 实验结果
+## SWE 冻结基线
 
-[固定划分](configs/experiments/swe_protocol_v1.json)覆盖 12 个 Python 项目，训练 600 条、开发 400 条、测试 1,294 条。下表为 [UnionPlainClip 上的单种子实验](docs/shared-lora/README.md)。各组均有一条上游失败，按零分保留。
+[固定划分](configs/experiments/swe_protocol_v1.json)覆盖 12 个 Python 项目，训练、开发、测试分别有 600、400、1,294 条报告。下表给出同一份 E5 适配器的结果。测试中有一条上游失败，按零分计入。
 
-| 配置 | MAP@10 | MRR@10 | Top-1 | Top-5 | Top-10 | Recall@10 | 首位命中数 |
+| 划分 | MAP@10 | MRR@10 | Top1 | Top5 | Top10 | Recall@10 | 首位命中 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| E0 原始 0.6B | 0.735882 | 0.799877 | 71.793% | 90.263% | 93.045% | 86.506% | 929 |
-| E1 仅标签训练 | 0.759091 | 0.820237 | 74.111% | 92.427% | 94.977% | 89.164% | 959 |
-| E2 仅替换 Max | 0.755228 | 0.817587 | 73.879% | 91.886% | 94.822% | 88.860% | 956 |
-| E3 共享蒸馏 | 0.756483 | 0.818770 | 74.034% | 91.654% | 94.822% | 88.860% | 958 |
-| E4 4B 教师 | 0.773682 | 0.833818 | 75.657% | 93.354% | 96.059% | 90.499% | 979 |
+| 开发 | 0.739905 | 0.803874 | 72.250% | 91.500% | 94.250% | 88.864% | 289 |
+| 测试 | **0.764178** | **0.826416** | **75.193%** | 92.117% | 94.822% | 88.932% | 973 |
 
-**共享蒸馏 E3 比原始 0.6B 提高 0.020601 MAP@10。** 仅标签训练 E1 在 0.6B 模型中得分最高，E3 与 E1 的差异未达到显著。E3 仍是测试前指定的主方法。训练组均使用开发集选定的种子 20261203。详见[选模、配对检验和模型成本](docs/shared-lora/README.md)。
+E5 在[双种子对照](docs/shared-lora-mixed/README.md)的开发集上选中学习率 5e-5、蒸馏权重 0.125、第 3 轮。基线采用该设置下开发集得分最高的种子。双种子测试均值为 0.763631。五项方法比较经 Holm 校正后均未达到 0.05 显著性水平。
 
-开发集已多次用于选型。测试集按报告留出，其中 286 条曾用于早期实验。使用历史双适配器的 [B 阶段对照](docs/experiment-overview.md#b-阶段选型)另行列出。
+开发集已多次用于选型，测试集中有 286 条曾用于早期实验。原 [E0–E4 单种子实验](docs/shared-lora/README.md)和[历史双适配器实验](docs/blranker-distillation.md)各自保留原始结果。
 
-## 复现范围
+## 复现
 
-[逐报告测试记录](docs/shared-lora/cases.csv)可直接复算五组指标。训练、模型校验和单条推理见[共享模型复现](docs/shared-lora/README.md#复现)。重新生成排名还需要数据、修复前源码、模型和检索环境。文档中指向 `results/` 的链接对应本地实验记录，未随仓库分发。
+```bash
+.venv/bin/python -B scripts/experiments/run_current_abc.py --check-config
+.venv/bin/python -B tests/test_frozen_abc.py
+```
+
+有本地冻结包时，使用 `--replay` 可从两路代码块相似度重建排名。详见[逐阶段指标、模型校验和单条推理](docs/frozen-abc/README.md)。本地模型与 `results/` 下的实验文件未随仓库分发。

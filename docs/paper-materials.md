@@ -10,9 +10,19 @@
 
 以下 Bash 命令从仓库根目录运行。示例使用 Python 3.12，`.venv/bin/python` 指向安装了相关依赖的虚拟环境。文档中指向 `results/` 的链接仅在备有相应实验文件时可用。
 
+## 复核现行 ABC 基线
+
+[现行版本](frozen-abc/README.md)的唯一权重为 E5、种子 20261203。前两条命令仅需要仓库文件，第三条从本地冻结包的两路原始相似度重建开发集与测试集的 A、B、AB、ABC 排名。阶段分数见[复算记录](frozen-abc/replay.json)。
+
+```bash
+.venv/bin/python -B scripts/experiments/run_current_abc.py --check-config
+.venv/bin/python -B tests/test_frozen_abc.py
+.venv/bin/python -B scripts/experiments/run_current_abc.py --replay
+```
+
 ## 复核共享 LoRA
 
-[本轮五组对照](shared-lora/README.md)使用 UnionPlainClip 和在开发集选定的单一种子。训练与测试的入口为 [control_shared_lora.py](../scripts/experiments/control_shared_lora.py)。拿到本轮冻结包后，以下命令会校验模型与输入，再从原始分数重建 6,470 份测试预测。
+[原 E0–E4 五组对照](shared-lora/README.md)使用 UnionPlainClip 和在开发集选定的单一种子。训练与测试的入口为 [control_shared_lora.py](../scripts/experiments/control_shared_lora.py)。拿到本轮冻结包后，以下命令会校验模型与输入，再从原始分数重建 6,470 份测试预测。
 
 ```bash
 .venv/bin/python -B scripts/experiments/run_frozen_shared_lora.py --replay
@@ -41,7 +51,7 @@ for method in ("B0", "NoF", "UnionClip", "UnionPlainClip"):
 PY
 ```
 
-UnionPlainClip 的三项 MAP@10 依次为 **0.641248、0.692363、0.728522**。完整对照见[第三轮结果](rghr/v3/README.md)。这里从已保存的 AP@10 求均值，未重新计算单条报告的排名或 AP。该表只记录 B 选型。新版 C 的 1,294 条测试记录见[共享 LoRA 逐例得分](shared-lora/cases.csv)。
+UnionPlainClip 的三项 MAP@10 依次为 **0.641248、0.692363、0.728522**。完整对照见[第三轮结果](rghr/v3/README.md)。这里从已保存的 AP@10 求均值，未重新计算单条报告的排名或 AP。该表只记录 B 选型。现行 E5 的 1,294 条测试记录见[补充实验逐例得分](shared-lora-mixed/test-cases.csv)中的 `E5_20261203_*` 列。
 
 ## 核对划分和实现
 
@@ -77,7 +87,7 @@ PYTHONPATH=src .venv/bin/python -B -m unittest discover -s tests -p 'test_curren
 .venv/bin/python -B scripts/analysis/verify_distilled_predictions.py
 ```
 
-冻结包位于 `results/frozen_baselines/full_distilled_0p6b_20261204_v1/`，包含[校验记录](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/archive_validation.json)、[预测索引](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/predictions/index.json)和[分组结果](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/comparison.json)。只校验包内容可运行 `.venv/bin/python -B scripts/experiments/run_current_reranking.py --check-only`。完整预测复核已包含这一步。
+冻结包位于 `results/frozen_baselines/full_distilled_0p6b_20261204_v1/`，包含[校验记录](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/archive_validation.json)、[预测索引](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/predictions/index.json)和[分组结果](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/comparison.json)。只校验包内容可运行 `.venv/bin/python -B scripts/experiments/run_current_reranking.py --legacy --check-only`。完整预测复核已包含这一步。
 
 ## 从原始输入运行实验
 

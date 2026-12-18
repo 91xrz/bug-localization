@@ -99,10 +99,10 @@ Max 蒸馏使最终 Top-1 提高 **4.869 个百分点**、MAP@10 增加 **0.0328
 
 例如，测试报告 `django/django#13218`（`position=421`，种子 `20261203`）的 Max 已将修复文件 `django/db/migrations/loader.py` 排第一。加入原始 Joint 分和先验后，它以 0.286 分落后于同目录的 `questioner.py`，排第二。替换为 Joint 学生后，两者的最终分差变为 +0.183，修复文件回到第一。该例对应两个配置下的 `test/cases/0421.json`。
 
-服务器注册文件为 `configs/baselines/current_reranking.json`。冻结包的 `inference.json` 保存评分规则，`predictions/index.json` 按配置、种子和划分给出 `directory`，其下的 `cases/` 按报告编号保存原始分数与排名。BLRanker 的逐块分通过索引的 `chunk_scores_source` 关联到同种子的 `max_only` 记录。全部划分合计 11,470 份模型－报告预测，其中补齐的训练预测仅作归档。可在实验服务器仓库根目录核验冻结包，并查看逐种子测试结果。
+历史双适配器的注册文件为 `configs/baselines/current_reranking.json`。冻结包的 `inference.json` 保存评分规则，`predictions/index.json` 按配置、种子和划分给出 `directory`，其下的 `cases/` 按报告编号保存原始分数与排名。BLRanker 的逐块分通过索引的 `chunk_scores_source` 关联到同种子的 `max_only` 记录。全部划分合计 11,470 份模型－报告预测，其中补齐的训练预测仅作归档。可在实验服务器仓库根目录核验冻结包，并查看逐种子测试结果。
 
 ```bash
-.venv/bin/python scripts/experiments/run_current_reranking.py --check-only
+.venv/bin/python scripts/experiments/run_current_reranking.py --legacy --check-only
 jq '.models | map_values(.test.methods.C)' \
   results/frozen_baselines/full_distilled_0p6b_20261204_v1/comparison.json
 ```

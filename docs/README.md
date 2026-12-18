@@ -2,6 +2,8 @@
 
 [方法与公式](main-method.md) · [实验总览](experiment-overview.md) · [数据与标签](datasets.md) · [划分与指标](evaluation.md) · [复现材料](paper-materials.md) · [代码与配置](project-layout.md)
 
+**当前基线**　[HyRER ABC · E5 单种子](frozen-abc/README.md) · [版本登记](../configs/baselines/current_abc.json) · [分阶段复算结果](frozen-abc/replay.json)
+
 ## 检索与重排
 
 | 研究问题 | 实验记录 |

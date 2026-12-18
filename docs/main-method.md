@@ -1,22 +1,28 @@
 # HyRER 三阶段文件级缺陷定位方法
 
-HyRER 根据缺陷报告对修复前仓库中的非测试文件排序。三阶段实验方案于 2026-12-16 定稿。
+HyRER 根据缺陷报告对修复前仓库中的非测试文件排序。2026-12-18 冻结[三阶段基线](frozen-abc/README.md)，版本为 `hyrer_abc_e5_v1`。
 
 | 阶段 | 冻结方法 | 输出 |
 |---|---|---|
 | A · Original-Report Retrieval | 原始报告、Qwen3-Embedding-0.6B、AST64、文件内 Max | 原报告候选 A50 |
 | B · Hypothesis-Guided Retrieval | Qwen3-8B 生成功能假设，按 [UnionPlainClip](current-b.md) 检索和筛选 | 非测试候选 B50 |
-| C · Evidence Reranking | [共享 LoRA 的 BLRanker](shared-lora/README.md)，版本 `shared_lora_distillation_v1`，主方法 E3 | 最多 50 个文件的最终排名 |
+| C · Evidence Reranking | [E5 联合训练](shared-lora-mixed/README.md)的 BLRanker，Max 与 Joint 共享种子 20261203 的同一份 LoRA | 最多 50 个文件的最终排名 |
 
 候选合并、结构匹配与初排是 A、B 到 C 的衔接步骤。NoF、调用图增强和独立 logic 查询仅保留在历史实验及消融对照中。
 
-[B 阶段选型](rghr/v3/README.md)使用历史双适配器，400 条开发报告的 B、AB、ABC MAP@10 分别为 0.641248、0.692363、0.728522。新版 C 在相同的 UnionPlainClip 候选上训练，E3 的开发 MAP@10 为 0.730912。两次实验都使用过这批开发报告。
+[B 阶段选型](rghr/v3/README.md)使用历史双适配器。保留相同 A、B 和初排后，当前 E5 单种子的开发集 MAP@10 为 0.739905，测试集为 0.764178。开发集和测试集均已用于先前的实验。
 
-**C 只训练一个蒸馏适配器。** 在 592 条有正负候选的训练报告上，0.6B 学生拟合 4B 教师的文件间 Max 分差。推理时同一份参数先对单块评分，再对单文件内拼接的代码块评分。Joint 没有单独训练。E1 标签对照采用同一批 7,104 个文件对，用真实标签训练另一份适配器。E2 复用 E3 的 Max 分数，只将 Joint 换回未训练的基座。详见[五组实验与选模](shared-lora/README.md)和[历史两阶段训练](blranker-distillation.md)。
+**C 只训练一份适配器。** 在 592 条有正负候选的训练报告上，0.6B 学生使用 7,104 个文件对，同时学习真实标签和 4B 教师的 Max 分差。设学生、教师在修复文件与未标注文件间的分差分别为 $s$、$t$。每对损失为
+
+$$
+L=\log(1+e^{-s})+0.125\left(\frac{s-t}{4.9077237351}\right)^2.
+$$
+
+分母为训练对上原始 0.6B 与 4B 的分差残差均方根。E5 保留所有教师分差，在 Max 上训练。推理时同一套参数先对单块评分，再对单文件内拼接的代码块评分。Joint 无需单独训练。详见[联合训练、冲突过滤与选模](shared-lora-mixed/README.md)及[早期五组对照](shared-lora/README.md)。
 
 ## 输入、输出与流程
 
-输入是缺陷报告正文与对应的修复前源码快照，输出是最多 50 个候选文件的排名。修复文件标签用于评价或预先划定的开发集选参，不进入推测生成、结构特征和重排输入。
+输入是缺陷报告正文与对应的修复前源码快照，输出是最多 50 个候选文件的排名。修复文件标签用于训练、开发集选参和评价，不进入推测生成、结构特征和重排输入。
 
 ```mermaid
 flowchart TD

@@ -11,7 +11,7 @@ exp=scripts/experiments
 ana=scripts/analysis
 run=results/rghr/v1
 "$py" -B scripts/retrieval/run_current_baseline.py --check-only
-"$py" -B "$exp/run_current_reranking.py" --check-only
+"$py" -B "$exp/run_current_reranking.py" --legacy --check-only
 "$py" -B "$exp/rghr_prepare.py"
 PYTHONPATH=src "$py" -B -m unittest discover -s tests -p 'test_rghr*.py'
 ```

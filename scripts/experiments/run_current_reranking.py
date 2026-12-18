@@ -1,4 +1,4 @@
-"""Use the registered complete distilled baseline and its two fixed controls."""
+"""Score prepared UnionPlainClip evidence with the current E5 model, or run a historical control."""
 import argparse
 import hashlib
 import json
@@ -20,8 +20,9 @@ def read(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--legacy', action='store_true', help='Use the historical two-adapter model')
     parser.add_argument('--check-only', action='store_true')
-    parser.add_argument('--variant', choices=('original_0p6b', 'max_only', 'full_distilled'))
+    parser.add_argument('--variant', choices=('E5', 'original_0p6b', 'max_only', 'full_distilled'))
     parser.add_argument('--seed', type=int, choices=(20261203, 20261204))
     parser.add_argument('--device', default='cuda:0')
     parser.add_argument('--fresh-joint', action='store_true', help='Diagnostic: bypass original-joint reference cache')
@@ -29,6 +30,19 @@ def main():
     parser.add_argument('--prior-json', type=Path)
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
+    legacy = args.legacy or args.variant not in (None, 'E5')
+    if not legacy:
+        if args.prior_json or args.fresh_joint or args.seed not in (None, 20261203):
+            parser.error('E5 uses seed 20261203 and embedded priors. Use --legacy for historical inputs.')
+        from run_current_abc import main as abc
+        if args.check_only:
+            return abc(['--check-only'])
+        if not args.input_json or not args.output:
+            parser.error('Provide --input-json and a new --output, or use --check-only')
+        return abc(['--prepared-json', str(args.input_json), '--output', str(args.output),
+                    '--device', args.device])
+    if args.variant == 'E5':
+        parser.error('--legacy cannot be combined with E5')
     current = read(ROOT / 'configs/baselines/current_reranking.json')
     definition_path = ROOT / current['definition']
     if sha(definition_path) != current['definition_sha256']:
