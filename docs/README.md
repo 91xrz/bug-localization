@@ -7,11 +7,13 @@
 | 研究问题 | 实验记录 |
 |---|---|
 | 旧 500 条实验换成训练 600 后，哪些参数和消融需要复查？ | [选参来源、缓存覆盖与重跑清单](swe-600-rerun-audit.md) |
-| 原报告与功能假设找到了哪些不同的文件？ | [A/B 候选互补、结构初排与消融](ab-experiments.md) · [历史 A+B 基线](current-baseline.md) |
+| 训练 600 条筛选的权重在开发 400 条上效果如何？ | [初排 α、γ](coefficient-generalization.md#unionplainclip-初排权重复核) · [共享 BLRanker 的 β、λ](c-weights/README.md) |
+| 原报告与功能假设找到了哪些不同的文件？ | [1,294 条检索消融与双路互补](ab-test/README.md) · [历史实验](ab-experiments.md) · [历史 A+B 基线](current-baseline.md) |
 | 代码怎样分块、编码和聚合到文件？ | [语义检索与结构解析](semantic-retrieval.md) · [检索服务](semantic-retrieval.md#服务准备) |
 | 换用不同的功能假设生成器有何影响？ | [五种生成模型的效果、失败率与成本](b-generator-experiments.md) |
 | 选块、联合评分、初排先验和模型容量分别有什么作用？ | [C 阶段消融与负结果](c-experiments.md) |
 | 新候选上，共享 LoRA 与仅标签训练的差异有多大？ | [五组对照、选模与复现](shared-lora/README.md) |
+| 真实标签与教师分差联合训练有何收益？过滤教师错误是否有帮助？ | [双种子对照与冲突过滤](shared-lora-mixed/README.md) |
 | 历史两阶段蒸馏各自带来多少增益？ | [BLRanker 训练与选模](blranker-distillation.md) · [冻结模型与推理](frozen-distilled-baseline-20261204.md) |
 
 ## B 阶段选型

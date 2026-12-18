@@ -1,0 +1,111 @@
+{
+  "protocol": "swe_600_400_1294_v1",
+  "split": "test",
+  "reports": 1294,
+  "protocol_sha256": "07bbb30f07a3faba9a2a42374ec8cb905c7bb365785f3cd53488496c432f3421",
+  "bundle": "shared_lora_distillation_v1",
+  "manifest_sha256": "446128adffd622ea5f3b52695260ada4b9ac02c95fb6af6e95f6a0877031ffda",
+  "source_samples_sha256": {
+    "L0": "2a32a259d620395929db81f2cce941a021bd1a7dd60a551824c11604347578a2",
+    "S0": "2447d1d993d4f28dcabca7d8ca45555165c8dea69a7266594d858e58bb3ec6c6",
+    "H0": "7e325fc7083b36562fd8344f14bff06eff4639437a46889c103d73de88a2f915"
+  },
+  "script_sha256": "d200649288ab35ab9c17deafee8836ecc92055af003d1bedf1556dc7e968c119",
+  "methods": [
+    "L0",
+    "A",
+    "A_filtered",
+    "H0",
+    "RRF60",
+    "interleave",
+    "old_no_structure",
+    "H0_structure",
+    "old_AB",
+    "B",
+    "no_structure",
+    "no_A_score",
+    "no_B_score",
+    "AB",
+    "ABC"
+  ],
+  "historical": {
+    "RRF60": "current_RRF60",
+    "interleave": "balanced_pool_Border",
+    "old_no_structure": "score_a0.5_e0",
+    "H0_structure": "B50_anchor_e0.5",
+    "old_AB": "score_a0.5_e0.5"
+  },
+  "current": {
+    "no_structure": [
+      0.5,
+      0
+    ],
+    "no_A_score": [
+      0,
+      0.5
+    ],
+    "no_B_score": [
+      1,
+      0.5
+    ],
+    "AB": [
+      0.5,
+      0.5
+    ]
+  },
+  "independent": [
+    "L0",
+    "A",
+    "A_filtered"
+  ],
+  "primary": "MAP@10",
+  "contrasts": [
+    [
+      "H0",
+      "A"
+    ],
+    [
+      "B",
+      "H0"
+    ],
+    [
+      "B",
+      "A_filtered"
+    ],
+    [
+      "B",
+      "A"
+    ],
+    [
+      "AB",
+      "A"
+    ],
+    [
+      "AB",
+      "B"
+    ],
+    [
+      "AB",
+      "no_structure"
+    ],
+    [
+      "AB",
+      "no_A_score"
+    ],
+    [
+      "AB",
+      "no_B_score"
+    ],
+    [
+      "old_AB",
+      "RRF60"
+    ],
+    [
+      "ABC",
+      "AB"
+    ]
+  ],
+  "repetitions": 20000,
+  "seed": 20261217,
+  "policy": "Replay AST64 Max, historical fusion and UnionPlainClip. Reuse L0 top ten and E3 ranking. B failure zero for dependent methods. Overlap on paired successes. No tuning."
+}

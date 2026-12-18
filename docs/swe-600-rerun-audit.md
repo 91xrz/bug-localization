@@ -1,8 +1,8 @@
 # SWE 旧 500 条实验迁移清单
 
-2026-12-16 核对。本文按[固定划分](evaluation.md)记录当时使用 UnionPlainClip 与两个独立训练的 BLRanker 评分器的方案。2026-12-17 已完成[共享 LoRA 和标签对照](shared-lora/README.md)，[当前 C](main-method.md)在两处使用同一个蒸馏适配器。本轮沿用既有融合权重，没有重新选取 β、λ。
+2026-12-16 首次核对，2026-12-17 更新。按[固定划分](evaluation.md)迁移早期的 SWE 实验。[共享 LoRA 主方法 E3](shared-lora/README.md)已经完成训练，以下将当前模型和历史双评分器分开记录。
 
-**初排权重已复核。** [训练 600 条扫描和开发 400 条复核](coefficient-generalization.md#unionplainclip-初排权重复核)支持沿用 α=.5、γ=.5。下一组是固定候选检查 C 的 β、λ，顺带重做去联合项、去先验的消融。若论文还要说明为什么只排前十、为什么采用双路选块，再补深度和选块对照。旧方法有全量逐例结果的，直接按新划分汇总。
+**四个权重均已复核。** [初排](coefficient-generalization.md#unionplainclip-初排权重复核)沿用 α=.5、γ=.5。[共享 E3 的重排实验](c-weights/README.md)在训练 600 条筛选、开发 400 条选择后得到 β=.55、λ=3，相对原值的增益未达显著。已完成去联合项、去先验和仅 Max 对照。原测试结果仍对应 β=.25、λ=4。若论文还要说明为什么只排前十、为什么采用双路选块，再补深度和选块对照。
 
 ## 旧数据用到了哪些报告
 
@@ -42,20 +42,21 @@
 | 目标 | 已核对的本地记录 | 还需做什么 |
 |---|---|---|
 | 当前 B 与 AB | [第三轮结果](rghr/v3/runs.csv)已覆盖训练、开发。默认 AB MAP@10 分别为 .712049、.692363。 | 用[原始排名和符号缓存](../scripts/retrieval/run_current_b.py)做 CPU 回放。先复现默认值，再扫 α、γ。无需重新生成功能假设或向量。 |
-| 当前双评分器 C，训练 600 | 第三轮该方案只保存了开发集完整 C。[共享 LoRA 的训练缓存](../results/shared_lora_distillation/v1/supervision/base/)有 600 条**原始 0.6B** 的逐块分，可做无联合项的基座对照。 | 若要完整替换旧 500 的 C 表，需补齐当前候选下两个种子的 Max、Joint。每条最多 50 个文件，K=10 时共需覆盖 12,000 个文件与种子的联合分。两套学生与基座分开计分。 |
-| 当前双评分器 C，开发 400 | [逐例缓存](../results/rghr/v3/rerank/inventory/UnionPlainClip/validation/cases/)有两种子的逐块分、先验和 8,000 份前十 Joint 分。[默认 ABC](../results/rghr/v3/rerank/inventory/UnionPlainClip/validation/summary.json)为 .728522。 | 候选和 Max 前十不变时，β、λ 及上述四组消融可用 CPU 回放。相对 K=10，K=20、50 分别多需覆盖 8,000、31,874 份联合分，先核对可复用缓存。 |
-| 当前双评分器 C，测试 1,294 | [已报告测试结果](experiment-overview.md)覆盖 B0 和 NoF。 | 方案锁定后补 UnionPlainClip 的正式评测。共享 LoRA 的 E3 是另一组模型，单独报告。 |
+| 共享 E3，训练 600 和开发 400 | 已补齐[训练分数](../results/coefficient_sensitivity/20261217_shared_e3_train600_v1/train_scores/cases/)，复用所选检查点的开发分数。 | [378 组权重、9 组开发复核与消融](c-weights/README.md)已完成。K 超过 10 时仍需补算额外 Joint 分数。 |
+| 历史双评分器 C，训练 600 | 第三轮该方案只保存了开发集完整 C。[共享 LoRA 的训练缓存](../results/shared_lora_distillation/v1/supervision/base/)有 600 条**原始 0.6B** 的逐块分，可做无联合项的基座对照。 | 若要完整替换旧 500 的 C 表，需补齐当前候选下两个种子的 Max、Joint。每条最多 50 个文件，K=10 时共需覆盖 12,000 个文件与种子的联合分。两套学生与基座分开计分。 |
+| 历史双评分器 C，开发 400 | [逐例缓存](../results/rghr/v3/rerank/inventory/UnionPlainClip/validation/cases/)有两种子的逐块分、先验和 8,000 份前十 Joint 分。[默认 ABC](../results/rghr/v3/rerank/inventory/UnionPlainClip/validation/summary.json)为 .728522。 | 候选和 Max 前十不变时，β、λ 及上述四组消融可用 CPU 回放。相对 K=10，K=20、50 分别多需覆盖 8,000、31,874 份联合分，先核对可复用缓存。 |
+| 历史双评分器 C，测试 1,294 | [已报告测试结果](experiment-overview.md)覆盖 B0 和 NoF。 | 只有单独报告历史双评分器时才需补其 UnionPlainClip 正式评测。共享 LoRA 的 E3 是另一组模型，单独报告。 |
 
-**建议顺序**　先在训练 600 上筛 AB，保留默认值及少量备选。对进入比较的配置重建候选和先验，核对选块、模型、种子、查询及批次，按[原复用规则](rghr/v3/reproduction.md)补分。再在固定分数上扫描 β、λ。开发 400 最终按完整 ABC 的双种子平均 MAP@10 比较，不能只看 AB 选择端到端方案。各组模型失败计零，配对差值和区间在新分组内重算。
+**复用范围**　只改 β、λ 时可以固定候选、选块和模型，直接重放已存分数。若改动 α、γ，须重建候选和先验，核对选块、模型、种子、查询及批次，按[原复用规则](rghr/v3/reproduction.md)补分。共享 E3 使用一个种子，历史双评分器使用两个种子的指标均值。各组模型失败计零，配对差值和区间在新分组内重算。
 
-如果仅复核推理公式，模型保持冻结。若要把新系数用于训练和选模，[Joint 难例及配对](../src/bug_localization/joint_margin_data.py)依赖融合结果，需要重新核对。训练候选或 Max 检查点改变后，还要重新准备受影响的训练对。正在进行的共享 LoRA 实验保留原协议，新系数另列为分析。
+共享 E3 只在逐块 Max 上训练，β 和 λ 用于推理和选模。历史双评分器的 [Joint 难例及配对](../src/bug_localization/joint_margin_data.py)还依赖融合结果。若按新系数重做历史训练，需要重新核对这些训练对。
 
 ## 其余实验的取舍
 
 | 处理 | 涉及实验 | 理由 |
 |---|---|---|
 | 建议补做 | [C1/C2/C3 和召回×选块](c-experiments.md) | 旧结论来自 B40+A 补足池。若要证明双路选块有效，在新池固定候选比较 A 三块、B 三块、A 首块+B 补足，重算改变的模型输入。这个实验没有比较块数，不能据此声称三块最优。 |
-| 按论文论点补做 | [A/B 互补、结构初排与模块消融](ab-experiments.md) | 原始 A、当前 B、AB、ABC 分列。要归因给结构 E，需区分固定候选只去掉先验中的 E 和从初排就去掉 E、重建候选的完整消融。 |
+| 已重跑检索阶段 | [1,294 条 A/B 检索消融与双路互补](ab-test/README.md) | 已分列原始 A、当前 B、AB 和冻结 ABC，并从初排去掉 E 后重建前 50。若要分析 E 对完整系统的影响，还需分别评测固定候选去掉先验中的 E，以及重建候选后再运行 C。 |
 | 直接重汇总 | [外部方法](external-baselines.md)、旧召回、旧结构池、原始 0.6B/4B/8B 容量、[生成器对照](b-generator-experiments.md) | 已有全量记录的版本按身份分组。外部对比无需重跑旧 500。生成器的成功子集口径须单列。若改用当前 B 比较生成器或模型容量，需重建对应输入和下游排名。 |
 | 沿用现有实验 | [BLRanker 学习率与轮次](blranker-distillation.md)、[共享 LoRA](shared-lora/README.md)、[RGHR 三轮](rghr/README.md) | 已采用 600/400 划分。双评分器按开发 Top-1 再 MAP 选模，共享 LoRA 按开发 MAP 优先，不能混用。共享训练中 592 条能构造文件对，训练集诊断仍保留全部 600 条。 |
 | 有迁移论点才重选 | [GHRB/SWE 共享系数](coefficient-generalization.md)、[截断 T=12 与归一化 η=.5](../results/bounded_c/20261202_v2/frozen_choice.json) | 涉及旧 SWE 500 按项目拆出的 221/279，结构版本和目标也不同。若保留跨项目选择，在训练 600 内按项目留出，再复核迁移。600/400 共享项目。BeetleBox 的 500 条独立于 SWE。 |

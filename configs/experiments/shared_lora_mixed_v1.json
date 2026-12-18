@@ -1,0 +1,21 @@
+{
+  "id": "shared_lora_mixed_v1",
+  "output": "results/shared_lora_distillation/mixed_v1",
+  "source_protocol_sha256": "e7d808494cc0e51180408bcdbecf0e9e12aae4ed0a5cea4d4a1a4b747ab4be21",
+  "seeds": [20261203, 20261204],
+  "epochs": 3,
+  "arms": {
+    "E1": {"objective": "label", "grid": [[0.00002, 0], [0.00005, 0]]},
+    "E3": {"objective": "kd", "grid": [[0.00002, 0], [0.00005, 0]]},
+    "E5": {"objective": "mixed", "grid": [[0.00005, 0.125], [0.00005, 0.5]]},
+    "E6": {"objective": "filtered", "grid": [[0.00005, 0.125], [0.00005, 0.5]]}
+  },
+  "scale": "RMS of untrained 0.6B minus 4B file-Max margins across the frozen 7104 training pairs. Both margins use the same fixed divisor. E1 and E3 retain their original objectives.",
+  "filter": "Only strictly positive teacher margins contribute to E6 KD. Divide by all 12 pairs per report.",
+  "primary_fusion": [0.25, 4.0],
+  "secondary_fusion": [0.55, 3.0],
+  "selection": "Within each arm maximize the two-seed mean full-ranking validation MAP@10, then total Top1 hits, earlier epoch, smaller learning rate, smaller eta. Share this setting across both seeds. Never pool ranked lists. Report every arm and seed.",
+  "test_policy": "Rebuild and seal development comparisons for all 48 checkpoints before accessing any test ranking. Evaluate the same four locked arms on both seeds and all 1294 reports including failures. Secondary fusion is descriptive only on the same locked predictions.",
+  "contrasts": [["E5", "E1"], ["E6", "E1"], ["E5", "E3"], ["E6", "E3"], ["E6", "E5"]],
+  "statistics": {"seed": 20261217, "repetitions": 20000, "family": "Holm for five paired primary MAP@10 contrasts on within-report means across seeds, independently by split"}
+}

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 500" width="1140" height="500" role="img" aria-labelledby="title description">
+<title id="title">四种训练方法的测试集 MAP@10 配对差值</title>
+<desc id="description">两个种子各自的差值、均值和按报告分层抽样的区间。冲突过滤相对联合训练的差值在两个种子上方向不同。</desc>
+<rect width="1140" height="500" fill="white"/>
+<g font-family="Noto Sans CJK SC,Microsoft YaHei,sans-serif" fill="#17334b">
+<text x="28" y="40" text-anchor="start" font-size="25" fill="#17334b" font-weight="bold">联合训练与冲突过滤的测试集表现</text>
+<text x="28" y="72" text-anchor="start" font-size="16" fill="#52687a" font-weight="normal">左组减右组的 MAP@10 差值，单位为百分点</text>
+<circle cx="605" cy="66" r="4.6" fill="#00887d"/>
+<text x="625" y="72" text-anchor="start" font-size="15" fill="#17334b" font-weight="normal">20261203</text>
+<rect x="744" y="62" width="8" height="8" fill="#c45c23"/>
+<text x="768" y="72" text-anchor="start" font-size="15" fill="#17334b" font-weight="normal">20261204</text>
+<path d="M888 66 L918 66" stroke="#143b56" stroke-width="2.5"/>
+<circle cx="903" cy="66" r="6" fill="#143b56" stroke="white" stroke-width="1.5"/>
+<text x="923" y="72" text-anchor="start" font-size="15" fill="#17334b" font-weight="normal">均值与 95% 区间</text>
+<path d="M28 92 L1112 92" stroke="#c0cfd8" stroke-width="1"/>
+<text x="28" y="122" text-anchor="start" font-size="15" fill="#52687a" font-weight="normal">比较</text>
+<text x="931" y="122" text-anchor="end" font-size="15" fill="#52687a" font-weight="normal">均值</text>
+<text x="1095" y="122" text-anchor="end" font-size="15" fill="#52687a" font-weight="normal">Holm 校正 p</text>
+<text x="259.0" y="122" text-anchor="middle" font-size="14" fill="#52687a" font-weight="normal">-0.4</text>
+<path d="M259 134 L259 431" stroke="#e0e8ec" stroke-width="1"/>
+<text x="394.0" y="122" text-anchor="middle" font-size="14" fill="#52687a" font-weight="normal">0</text>
+<path d="M394 134 L394 431" stroke="#8095a3" stroke-width="1.5"/>
+<text x="529.0" y="122" text-anchor="middle" font-size="14" fill="#52687a" font-weight="normal">+0.4</text>
+<path d="M529 134 L529 431" stroke="#e0e8ec" stroke-width="1"/>
+<text x="664.0" y="122" text-anchor="middle" font-size="14" fill="#52687a" font-weight="normal">+0.8</text>
+<path d="M664 134 L664 431" stroke="#e0e8ec" stroke-width="1"/>
+<text x="799.0" y="122" text-anchor="middle" font-size="14" fill="#52687a" font-weight="normal">+1.2</text>
+<path d="M799 134 L799 431" stroke="#e0e8ec" stroke-width="1"/>
+<text x="28" y="169" text-anchor="start" font-size="16" fill="#17334b" font-weight="normal">E5 联合训练 − E1 仅标签</text>
+<path d="M382.641 164 L713.473 164" stroke="#143b56" stroke-width="2.5"/>
+<path d="M382.641 159 L382.641 169" stroke="#143b56" stroke-width="2"/>
+<path d="M713.473 159 L713.473 169" stroke="#143b56" stroke-width="2"/>
+<circle cx="546.506" cy="164" r="6" fill="#143b56" stroke="white" stroke-width="1.5"/>
+<circle cx="546.05" cy="151" r="4.6" fill="#00887d"/>
+<rect x="542.963" y="173" width="8" height="8" fill="#c45c23"/>
+<text x="931" y="170" text-anchor="end" font-size="17" fill="#17334b" font-weight="bold">+0.452</text>
+<text x="1095" y="170" text-anchor="end" font-size="17" fill="#17334b" font-weight="normal">0.2023</text>
+<text x="28" y="228" text-anchor="start" font-size="16" fill="#17334b" font-weight="normal">E6 冲突过滤 − E1 仅标签</text>
+<path d="M352.569 223 L703.724 223" stroke="#143b56" stroke-width="2.5"/>
+<path d="M352.569 218 L352.569 228" stroke="#143b56" stroke-width="2"/>
+<path d="M703.724 218 L703.724 228" stroke="#143b56" stroke-width="2"/>
+<circle cx="526.08" cy="223" r="6" fill="#143b56" stroke="white" stroke-width="1.5"/>
+<circle cx="460.766" cy="210" r="4.6" fill="#00887d"/>
+<rect x="587.395" y="232" width="8" height="8" fill="#c45c23"/>
+<text x="931" y="229" text-anchor="end" font-size="17" fill="#17334b" font-weight="bold">+0.391</text>
+<text x="1095" y="229" text-anchor="end" font-size="17" fill="#17334b" font-weight="normal">0.2841</text>
+<text x="28" y="287" text-anchor="start" font-size="16" fill="#17334b" font-weight="normal">E5 联合训练 − E3 纯蒸馏</text>
+<path d="M433.939 282 L774.673 282" stroke="#143b56" stroke-width="2.5"/>
+<path d="M433.939 277 L433.939 287" stroke="#143b56" stroke-width="2"/>
+<path d="M774.673 277 L774.673 287" stroke="#143b56" stroke-width="2"/>
+<circle cx="602.703" cy="282" r="6" fill="#143b56" stroke="white" stroke-width="1.5"/>
+<circle cx="653.713" cy="269" r="4.6" fill="#00887d"/>
+<rect x="547.692" y="291" width="8" height="8" fill="#c45c23"/>
+<text x="931" y="288" text-anchor="end" font-size="17" fill="#17334b" font-weight="bold">+0.618</text>
+<text x="1095" y="288" text-anchor="end" font-size="17" fill="#17334b" font-weight="normal">0.0712</text>
+<text x="28" y="346" text-anchor="start" font-size="16" fill="#17334b" font-weight="normal">E6 冲突过滤 − E3 纯蒸馏</text>
+<path d="M402.176 341 L762.758 341" stroke="#143b56" stroke-width="2.5"/>
+<path d="M402.176 336 L402.176 346" stroke="#143b56" stroke-width="2"/>
+<path d="M762.758 336 L762.758 346" stroke="#143b56" stroke-width="2"/>
+<circle cx="582.277" cy="341" r="6" fill="#143b56" stroke="white" stroke-width="1.5"/>
+<circle cx="568.43" cy="328" r="4.6" fill="#00887d"/>
+<rect x="592.124" y="350" width="8" height="8" fill="#c45c23"/>
+<text x="931" y="347" text-anchor="end" font-size="17" fill="#17334b" font-weight="bold">+0.558</text>
+<text x="1095" y="347" text-anchor="end" font-size="17" fill="#17334b" font-weight="normal">0.1508</text>
+<text x="28" y="405" text-anchor="start" font-size="16" fill="#17334b" font-weight="normal">E6 冲突过滤 − E5 联合训练</text>
+<path d="M305.17 400 L441.846 400" stroke="#143b56" stroke-width="2.5"/>
+<path d="M305.17 395 L305.17 405" stroke="#143b56" stroke-width="2"/>
+<path d="M441.846 395 L441.846 405" stroke="#143b56" stroke-width="2"/>
+<circle cx="373.574" cy="400" r="6" fill="#143b56" stroke="white" stroke-width="1.5"/>
+<circle cx="308.716" cy="387" r="4.6" fill="#00887d"/>
+<rect x="434.432" y="409" width="8" height="8" fill="#c45c23"/>
+<text x="931" y="406" text-anchor="end" font-size="17" fill="#17334b" font-weight="bold">-0.061</text>
+<text x="1095" y="406" text-anchor="end" font-size="17" fill="#17334b" font-weight="normal">0.5671</text>
+<path d="M28 438 L1112 438" stroke="#c0cfd8" stroke-width="1"/>
+<text x="28" y="474" text-anchor="start" font-size="16" fill="#52687a" font-weight="normal">1,294 条报告，每条先对两个种子的差值取平均。区间按项目分层抽样，五项检验共同校正。</text>
+</g></svg>
