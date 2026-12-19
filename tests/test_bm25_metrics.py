@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from bug_localization.bm25 import ranking_metrics
+from hyrer.retrieval.bm25 import ranking_metrics
 
 
 class RankingMetricsTests(unittest.TestCase):

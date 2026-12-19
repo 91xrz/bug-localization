@@ -1,0 +1,41 @@
+id: hyrer_abc_e5_v1
+seed: 20261203
+retrieval:
+  endpoint: http://127.0.0.1:9200
+  cluster_name: bug-localization-local
+  model_path: models/Qwen3-Embedding-0.6B
+  device: cuda
+  gpu_count: 1
+  embedding_batch_size: 64
+  max_tokens: 512
+  prefix_max_tokens: 64
+  ast_max_chars: 1500
+  dynamic_general_cost: 50
+  dynamic_max_lines: 30
+  fixed_chunk_tokens: 400
+  language_overrides: {}
+  query_instruction: Given a bug report, retrieve source code that contains the bug and needs to be modified to fix it.
+  extensions: [.py]
+  exclude_directories: [.git, .venv, __pycache__, node_modules]
+  max_file_bytes: 2097152
+hypothesis:
+  generation_model: models/Qwen3-8B
+  device: cuda:0
+  max_new_tokens: 1024
+  max_input_tokens: 16384
+reranking:
+  model_path: models/Qwen3-Reranker-0.6B
+  adapter: models/HyRER-E5
+  device: cuda:0
+  batch_size: 16
+  joint_batch_size: 8
+  max_tokens: 1536
+  joint_max_tokens: 4096
+  top_n_files: 50
+  chunks_per_file: 3
+  evaluation_k: 10
+  instruction: Given a bug report, retrieve source code that contains the bug and needs to be modified to fix it.
+fusion:
+  head: 10
+  joint_weight: 0.25
+  prior_weight: 4.0

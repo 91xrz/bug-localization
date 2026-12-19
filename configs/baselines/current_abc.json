@@ -1,8 +1,0 @@
-{
-  "id": "hyrer_abc_e5_v1",
-  "definition": "configs/baselines/hyrer_abc_e5_v1.json",
-  "definition_sha256": "199473372620f5447d580f8bdd83e310f52d5607cc163490b3be388b014b8057",
-  "entrypoint": "scripts/experiments/run_current_abc.py",
-  "arm": "E5",
-  "seed": 20261203
-}

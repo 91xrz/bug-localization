@@ -1,0 +1,2 @@
+# CoSIL runtime; also prepare the RRL dependencies used by its loader.
+libcst==1.8.6

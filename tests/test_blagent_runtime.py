@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 PROJECT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(PROJECT/'src'))
-from bug_localization.blagent_runtime import ServerGenerator
+from hyrer.baselines.blagent_runtime import ServerGenerator
 
 
 class FakeTokenizer:
@@ -25,7 +25,7 @@ class RuntimeTests(unittest.TestCase):
         reply={'content':'answer','tokens_predicted':3,'truncated':False,'stop_type':'eos','timings':{'predicted_ms':1}}
         with tempfile.TemporaryDirectory() as tmp:
             g=self.generator(Path(tmp))
-            with patch('bug_localization.blagent_runtime.request_json',return_value=reply) as transport:
+            with patch('hyrer.baselines.blagent_runtime.request_json',return_value=reply) as transport:
                 self.assertEqual(g.complete([{'role':'user','content':'abc'}]),'answer')
                 payload=transport.call_args.args[2]
                 self.assertEqual(payload['prompt'],[0,1,2]);self.assertTrue(payload['cache_prompt'])
@@ -38,7 +38,7 @@ class RuntimeTests(unittest.TestCase):
         for truncated,stop in [(True,'eos'),(False,'limit')]:
             with tempfile.TemporaryDirectory() as tmp:
                 g=self.generator(Path(tmp))
-                with patch('bug_localization.blagent_runtime.request_json',return_value={'content':'x','truncated':truncated,'stop_type':stop}):
+                with patch('hyrer.baselines.blagent_runtime.request_json',return_value={'content':'x','truncated':truncated,'stop_type':stop}):
                     with self.assertRaisesRegex(ValueError,'truncated'):
                         g.complete([{'role':'user','content':'abc'}])
                 self.assertEqual(json.loads((Path(tmp)/'call_001.json').read_text())['status'],'failed')
@@ -46,7 +46,7 @@ class RuntimeTests(unittest.TestCase):
     def test_context_overflow_never_sends_request(self):
         with tempfile.TemporaryDirectory() as tmp:
             g=self.generator(Path(tmp))
-            with patch('bug_localization.blagent_runtime.request_json') as transport:
+            with patch('hyrer.baselines.blagent_runtime.request_json') as transport:
                 with self.assertRaisesRegex(ValueError,'overflow'):
                     g.complete([{'role':'user','content':'a'*81}])
                 transport.assert_not_called()
@@ -56,7 +56,7 @@ class RuntimeTests(unittest.TestCase):
         reply={'content':'{"a.py":9}','tokens_predicted':8,'truncated':False,'stop_type':'eos'}
         with tempfile.TemporaryDirectory() as tmp:
             g=self.generator(Path(tmp))
-            with patch('bug_localization.blagent_runtime.request_json',return_value=reply) as transport:
+            with patch('hyrer.baselines.blagent_runtime.request_json',return_value=reply) as transport:
                 g.complete([{'role':'user','content':'abc'}],stage='SAS_repair',response_schema=schema)
                 self.assertEqual(transport.call_args.args[2]['json_schema'],schema)
             record=json.loads((Path(tmp)/'call_001.json').read_text())
@@ -69,7 +69,7 @@ class RuntimeTests(unittest.TestCase):
         reply={'content':'ok','tokens_predicted':1,'truncated':False,'stop_type':'word'}
         with tempfile.TemporaryDirectory() as a,tempfile.TemporaryDirectory() as b:
             ga,gb=self.generator(Path(a)),self.generator(Path(b));gb.calls=1
-            with patch('bug_localization.blagent_runtime.request_json',return_value=reply) as transport:
+            with patch('hyrer.baselines.blagent_runtime.request_json',return_value=reply) as transport:
                 for g in (ga,gb):g.complete([{'role':'user','content':'abc'}])
                 self.assertEqual(transport.call_args_list[0].args[2]['seed'],transport.call_args_list[1].args[2]['seed'])
 

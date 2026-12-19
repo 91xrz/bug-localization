@@ -11,7 +11,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "src"))
 sys.path.insert(0, str(PROJECT / ".runtime/agentless-deps"))
 
-from bug_localization.agentless_core import (
+from hyrer.baselines.agentless_core import (
     AuthorCode, DEFAULT_CHECKOUT, REVISION, build_chunks, build_structure,
     combine_rankings, filter_irrelevant_response, make_messages,
     parse_file_response, rank_chunks,

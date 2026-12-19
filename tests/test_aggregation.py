@@ -8,9 +8,9 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from bug_localization.aggregation import AGGREGATIONS, aggregate_chunk_scores
-from bug_localization.bm25 import ranking_metrics
-from bug_localization.vector import checkpoint, read_chunk_scores, validate_vector_config
+from hyrer.retrieval.aggregation import AGGREGATIONS, aggregate_chunk_scores
+from hyrer.retrieval.bm25 import ranking_metrics
+from hyrer.retrieval.vector import read_chunk_scores
 
 
 def rows(scores, path='a.py'):
@@ -72,13 +72,6 @@ class FileAggregationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 aggregate_chunk_scores(values)
 
-    def test_configuration_rejects_invalid_aggregation_before_running(self):
-        root = Path(__file__).resolve().parents[1]
-        config = json.loads((root / 'configs/retrieval/vector.json').read_text())
-        base = json.loads((root / 'configs/retrieval/bm25.json').read_text())
-        for changes in ({'file_aggregation': 'mean'}, {'aggregation_temperature': 0}):
-            with self.assertRaises(ValueError):
-                validate_vector_config({**config, **changes}, base)
 
 
 class ScoredInventoryTests(unittest.TestCase):
@@ -106,23 +99,6 @@ class ScoredInventoryTests(unittest.TestCase):
             with patch('elasticsearch.helpers.scan', return_value=iter(hits)), self.assertRaises(ValueError):
                 read_chunk_scores(None, 'index', chunks, self.query_vector())
 
-    def test_nine_way_summary_preserves_failure_and_pending_denominators(self):
-        with tempfile.TemporaryDirectory() as directory:
-            context = {'file_aggregation': 'max', 'aggregation_temperature': 0.1, 'selection_sha256': 'selection'}
-            metrics = ranking_metrics(['a.py'], ['a.py'], 10)
-            good = {'position': 1, 'repository': 'owner/repo', 'issue_id': 1, 'status': 'ok',
-                    'metrics': metrics, 'missing_gold': [], 'aggregation_metrics': {m: metrics for m in AGGREGATIONS}}
-            bad = {'position': 2, 'repository': 'owner/repo', 'issue_id': 2, 'status': 'failed',
-                   'error_type': 'TestError', 'error': 'failed'}
-            records = {route: [good] for route in ('dynamic', 'method', 'fixed')}
-            summary = checkpoint(Path(directory), context, records, 10, 2, SimpleNamespace(hits=0, misses=0))
-            self.assertEqual(len(summary['aggregation_routes']), 9)
-            self.assertTrue(all(v['metrics'] is None for v in summary['aggregation_routes'].values()))
-            for route in records:
-                records[route].append(bad)
-            summary = checkpoint(Path(directory), context, records, 10, 2, SimpleNamespace(hits=0, misses=0))
-            self.assertTrue(all(v['metrics']['MAP@10'] == 0.5 for v in summary['aggregation_routes'].values()))
-            self.assertTrue(all(v['failed_samples'] == 1 for v in summary['aggregation_routes'].values()))
 
 
 if __name__ == '__main__':

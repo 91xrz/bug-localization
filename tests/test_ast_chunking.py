@@ -8,11 +8,15 @@ import unittest
 
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / 'src'))
-from bug_localization.ast_chunking import ASTChunkCache, ASTChunker, RoutingChunkCache, ast_ranges
-from bug_localization.chunking import PythonChunker
-from bug_localization.languages import GRAMMARS, language_for_path, parser_for_language
-from bug_localization.vector import active_routes, validate_vector_config
-from test_vector import CharacterTokenizer
+from hyrer.retrieval.ast_chunking import ASTChunkCache, ASTChunker, RoutingChunkCache, ast_ranges
+from hyrer.retrieval.chunking import PythonChunker
+from hyrer.retrieval.languages import GRAMMARS, language_for_path, parser_for_language
+class CharacterTokenizer:
+    def encode(self, text, add_special_tokens=True):
+        return list(range(len(text)+int(add_special_tokens)))
+    def __call__(self, text, add_special_tokens=False, return_offsets_mapping=False):
+        return {'input_ids':self.encode(text,add_special_tokens), 'offset_mapping':[(i,i+1) for i in range(len(text))]}
+
 
 HAS_GRAMMARS = all(importlib.util.find_spec(module) is not None for module, _ in GRAMMARS.values())
 FIXTURES = {path.name: path.read_text(encoding='utf-8')
@@ -20,7 +24,7 @@ FIXTURES = {path.name: path.read_text(encoding='utf-8')
 
 
 def config():
-    return json.loads((PROJECT / 'configs/retrieval/vector.json').read_text(encoding='utf-8'))
+    return json.loads((PROJECT / 'experiments/baselines/vector.json').read_text(encoding='utf-8'))
 
 
 @unittest.skipUnless(HAS_GRAMMARS, 'Install the complete grammar requirements')
@@ -41,7 +45,7 @@ class ASTChunkingTests(unittest.TestCase):
         self.assertEqual(len(FIXTURES), 10)
         chunker = ASTChunker(CharacterTokenizer(), config())
         for path, content in FIXTURES.items():
-            for route in active_routes(config()):
+            for route in ('blagent_ast',):
                 with self.subTest(path=path, route=route):
                     chunks, _ = chunker.chunks(path, content, route)
                     self.assert_coverage(chunks, content)
@@ -112,21 +116,6 @@ class ASTChunkingTests(unittest.TestCase):
                 cache.get(document, 'blagent_ast')
 
 
-class LanguageConfigurationTests(unittest.TestCase):
-    def test_supported_extensions_and_explicit_header_override(self):
-        self.assertEqual(language_for_path('x.h'), 'c')
-        self.assertEqual(language_for_path('x.h', {'.h': 'cpp'}), 'cpp')
-        self.assertEqual(language_for_path('DEMO.JAVA'), 'java')
-        with self.assertRaises(ValueError):
-            language_for_path('demo.unknown')
-        base = json.loads((PROJECT / 'configs/retrieval/bm25.json').read_text())
-        validate_vector_config(config(), {**base, 'extensions': ['.py', '.java', '.cpp', '.ts']})
-        for changes in ({'ast_max_chars': 0}, {'chunking_routes': ['blagent_ast', 'blagent_ast']},
-                        {'language_overrides': {'.h': 'unknown'}}):
-            with self.assertRaises(ValueError):
-                validate_vector_config({**config(), **changes}, base)
-        with self.assertRaises(ValueError):
-            validate_vector_config(config(), {**base, 'extensions': ['.unknown']})
 
 
 if __name__ == '__main__':

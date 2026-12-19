@@ -1,0 +1,101 @@
+{
+  "id": "hyrer_abc_e5_v1",
+  "manifest_sha256": "e85cf62cbc7a79649d70d3b161c2c65dd431a328e7d089f84f1249993b26db2a",
+  "splits": "swe_600_400_1294_v1",
+  "A": {
+    "query": "original_report",
+    "encoder": "Qwen3-Embedding-0.6B",
+    "chunks": "AST64",
+    "max_tokens": 512,
+    "prefix_tokens": 64,
+    "aggregation": "max",
+    "top_files": 50,
+    "refill": false
+  },
+  "B": {
+    "id": "union_plain_clip_v1",
+    "generator": "Qwen3-8B",
+    "method": "UnionPlainClip",
+    "alpha": 0.5,
+    "gamma": 0.5,
+    "top_files": 50
+  },
+  "C": {
+    "arm": "E5",
+    "seed": 20261203,
+    "student": "models/Qwen3-Reranker-0.6B",
+    "shared_adapter": true,
+    "objective": "label + eta * scaled signed margin MSE",
+    "eta": 0.125,
+    "learning_rate": 5e-05,
+    "epoch": 3,
+    "scale": 4.907723735087369,
+    "selection": "Highest exact development AP sum within locked E5 setting, then Top1, then smaller seed",
+    "selection_sha256": "e40c70a7b43ea2b72bee7876638b262e2fa9420265624b2181f563cc85635dc5",
+    "adapter_sha256": "d6efdfac60cccb36597f739afe99f06c2f1be2aa1f9bad07abe11deb0c60be29",
+    "evidence": "A first chunk, then distinct Q0 chunks to three",
+    "fusion": {
+      "head": 10,
+      "joint_weight": 0.25,
+      "prior_weight": 4.0
+    },
+    "chunk_max_tokens": 1536,
+    "joint_max_tokens": 4096,
+    "batch_sizes": [
+      16,
+      8
+    ]
+  },
+  "results": {
+    "validation": {
+      "reports": 400,
+      "successful": 400,
+      "failed": 0,
+      "top1_hits": 289,
+      "metrics": {
+        "MAP@10": 0.739904768979351,
+        "MRR@10": 0.803874007936508,
+        "Top1": 0.7225,
+        "Top5": 0.915,
+        "Top10": 0.9425,
+        "Recall@10": 0.8886351540616246
+      }
+    },
+    "test": {
+      "reports": 1294,
+      "successful": 1293,
+      "failed": 1,
+      "top1_hits": 973,
+      "metrics": {
+        "MAP@10": 0.7641782457441592,
+        "MRR@10": 0.8264155688035132,
+        "Top1": 0.7519319938176198,
+        "Top5": 0.9211746522411128,
+        "Top10": 0.9482225656877898,
+        "Recall@10": 0.8893176267545528
+      }
+    }
+  },
+  "models_sha256": {
+    "models/Qwen3-Embedding-0.6B/model.safetensors": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd",
+    "models/Qwen3-Embedding-0.6B/config.json": "b5bf1f51fc45be473a54718cef92448d90a1be001bf9b9a44b8c7f10a19feaa9",
+    "models/Qwen3-Embedding-0.6B/tokenizer.json": "def76fb086971c7867b829c23a26261e38d9d74e02139253b38aeb9df8b4b50a",
+    "models/Qwen3-Embedding-0.6B/tokenizer_config.json": "253153d0738ceb4c668d2eff957714dd2bea0b56de772a9fdccd96cbf517e6a0",
+    "models/Qwen3-8B/config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "models/Qwen3-8B/generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+    "models/Qwen3-8B/model-00001-of-00005.safetensors": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f",
+    "models/Qwen3-8B/model-00002-of-00005.safetensors": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282",
+    "models/Qwen3-8B/model-00003-of-00005.safetensors": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836",
+    "models/Qwen3-8B/model-00004-of-00005.safetensors": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a",
+    "models/Qwen3-8B/model-00005-of-00005.safetensors": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff",
+    "models/Qwen3-8B/model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "models/Qwen3-8B/tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "models/Qwen3-8B/tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "models/Qwen3-8B/vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+    "models/Qwen3-Reranker-0.6B/model.safetensors": "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b",
+    "models/Qwen3-Reranker-0.6B/config.json": "d479c427a9ca5295218063d4f9aca4f297ab4ac27487cca7af42c84643d51ef0",
+    "models/Qwen3-Reranker-0.6B/tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "models/Qwen3-Reranker-0.6B/tokenizer_config.json": "253153d0738ceb4c668d2eff957714dd2bea0b56de772a9fdccd96cbf517e6a0",
+    "models/Qwen3-Reranker-0.6B/chat_template.jinja": "6f682162495ec5b39fd9005c01b6aa2a74669379fe967039f1e2cbbe8752369d"
+  }
+}

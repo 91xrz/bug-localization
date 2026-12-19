@@ -11,7 +11,7 @@ import numpy as np
 
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / 'src'))
-from bug_localization.agentless_embedding import (
+from hyrer.baselines.agentless_embedding import (
     AgentlessEmbedding, QUERY_INSTRUCTION, rank_chunks, read_cached_vectors, text_sha256,
 )
 

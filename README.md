@@ -1,47 +1,60 @@
-# HyRER 文件级缺陷定位实验
+# HyRER
 
-给定一份缺陷报告和修复前的源码，哪些非测试文件最可能需要修改？HyRER 用报告原文和由报告推测的功能分别检索，再用代码证据对候选文件排序。本仓库记录论文的方法、实验设计、结果与复现材料。
+Hypothesis-guided Retrieval and Evidence Reranking for file-level bug localization.
 
-[方法与公式](docs/main-method.md) · [实验总览](docs/experiment-overview.md) · [评测协议](docs/evaluation.md) · [实验索引](docs/README.md) · [复现说明](docs/paper-materials.md)
+HyRER 根据缺陷报告和修复前源码定位待修改文件：A 检索原始报告，B 生成功能假设并补充候选，C 用一个共享 LoRA 模型融合逐块 Max、同文件 Joint 和初排先验。
 
-**当前基线已冻结为 [HyRER ABC · E5](docs/frozen-abc/README.md)**，使用单一种子 20261203。版本与权重校验值见[默认登记](configs/baselines/current_abc.json)。
+[方法](docs/method.md) · [正式实验与状态](docs/experiments.md) · [复现指南](docs/reproduction.md)
 
-## 方法
+## 安装与快速核验
 
-| 阶段 | 输入与处理 |
-|---|---|
-| A · 原始报告检索 | 用报告正文检索修复前的 AST64 代码块，按文件内最高分取前 50 个文件。 |
-| B · 功能假设引导检索 | 用 Qwen3-8B 从报告生成功能假设。按完整假设检索，用 [UnionPlainClip](docs/current-b.md) 保留原分数标尺，跳过测试路径并补足候选。 |
-| C · 证据重排 | [E5 标签与蒸馏联合训练](docs/shared-lora-mixed/README.md)得到的 0.6B 模型逐块评分，再用同一模型对 Max 前十中每个文件的代码块联合评分，融合两种分数与初排先验。 |
-
-A、B 合并后先排除测试路径，再计算结构匹配分，按融合分保留最多 50 个文件交给 C。若修复目标也包含测试文件，这一步可能排除正确答案。相关案例见[跨数据集分析](docs/rghr/v2/README.md)。
-
-## SWE 冻结基线
-
-[固定划分](configs/experiments/swe_protocol_v1.json)覆盖 12 个 Python 项目，训练、开发、测试分别有 600、400、1,294 条报告。下表给出同一份 E5 适配器的结果。测试中有一条上游失败，按零分计入。
-
-| 划分 | MAP@10 | MRR@10 | Top1 | Top5 | Top10 | Recall@10 | 首位命中 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| 开发 | 0.739905 | 0.803874 | 72.250% | 91.500% | 94.250% | 88.864% | 289 |
-| 测试 | **0.764178** | **0.826416** | **75.193%** | 92.117% | 94.822% | 88.932% | 973 |
-
-E5 在[双种子对照](docs/shared-lora-mixed/README.md)的开发集上选中学习率 5e-5、蒸馏权重 0.125、第 3 轮。基线采用该设置下开发集得分最高的种子。双种子测试均值为 0.763631。五项方法比较经 Holm 校正后均未达到 0.05 显著性水平。
-
-开发集已多次用于选型，测试集中有 286 条曾用于早期实验。原 [E0–E4 单种子实验](docs/shared-lora/README.md)和[历史双适配器实验](docs/blranker-distillation.md)各自保留原始结果。
-
-## E5 补充实验
-
-[组件消融、参数敏感性、外部检验和分项目结果](docs/e5-supplement/README.md)均采用上述冻结版本。测试集上，完整 E5 相对逐块 Max 的 MAP@10 提高 0.019549，相对本地 BLAgent 提高 0.070920。外部六项比较与训练损失的五项对照分别校正。[旧结果索引](docs/e5-supplement/legacy/README.md)按候选池、模型和样本范围分列。
-
-[完整流程与选块](docs/e5-supplement/p1/README.md)及[重排深度、模型容量、生成器与 Java 迁移](docs/e5-supplement/p2/README.md)另列。SWE 上 AB+C 比 B+C 高 0.001331，GHRB 上 E5 比 BLAgent 高 0.028468，两项差异均未达显著。
-
-新增 GPU 对照采用每种方法独立组批的完整推理。[配对差值图](docs/e5-supplement/effects.svg)汇总主要对照。[数值复核](docs/e5-supplement/numerics/README.md)记录了四项对组批方式敏感的显著性结论。
-
-## 复现
+Python 3.12。先按机器环境安装 PyTorch，再安装本仓库依赖：
 
 ```bash
-.venv/bin/python -B scripts/experiments/run_current_abc.py --check-config
-.venv/bin/python -B tests/test_frozen_abc.py
+python -m pip install -r requirements.txt
+python scripts/evaluate.py --check-tables
+python scripts/preprocess.py --splits --output artifacts/splits
+PYTHONPATH=src python -m unittest discover -s tests
 ```
 
-有本地冻结包时，使用 `--replay` 可从两路代码块相似度重建排名。详见[逐阶段指标、模型校验和单条推理](docs/frozen-abc/README.md)。本地模型与 `results/` 下的实验文件未随仓库分发。
+公开 CSV、固定报告身份与表格核验不需要模型或 GPU。数据集、源码快照、基础模型、E5 适配器与逐例原始推理缓存需另行准备；本仓库不包含这些大文件。
+
+## 正式版本
+
+默认方法为 **HyRER ABC · E5**，种子 `20261203`，共享 Qwen3-Reranker-0.6B 适配器，β=0.25、λ=4、K=10。SWE 划分固定为 600/400/1,294；测试中 1 条上游失败计零。
+
+| 划分 | 报告数 | MAP@10 | MRR@10 | Top1 | Top5 | Top10 | Recall@10 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 开发 | 400 | 0.739905 | 0.803874 | 0.722500 | 0.915000 | 0.942500 | 0.888635 |
+| 测试 | 1,294 | 0.764178 | 0.826416 | 0.751932 | 0.921175 | 0.948223 | 0.889318 |
+
+所有指标使用 [0,1]。开发集多次用于选型，测试集有 286 条参加过早期实验，因此不能称为全新盲测。
+
+## 仓库结构
+
+```text
+configs/             默认推理、训练、评价配置和模型身份
+data/splits/         固定 SWE 与 GHRB 报告清单
+src/hyrer/           retrieval、hypothesis、reranking、training、evaluation
+scripts/             preprocess.py、train.py、run.py、evaluate.py
+experiments/         baselines、ablation、sensitivity、efficiency
+results/rq1–rq5/     正式 CSV、逐例证据和统一生成的表格
+docs/                method.md、experiments.md、reproduction.md
+tests/               方法、评价和迁移回归测试
+```
+
+临时产物写到 `artifacts/`。`results/` 仅保存可版本控制的论文结果。`python scripts/evaluate.py --tables` 从证据表重建五个研究问题的统一表格，`--check-tables` 检查来源校验值和表格一致性。
+
+| 研究问题 | 正式表格 |
+|---|---|
+| RQ1：与外部方法比较 | [效果与覆盖](results/rq1/table.md) |
+| RQ2：路线、选块、C 组件与训练损失 | [消融](results/rq2/table.md) |
+| RQ3：融合权重、深度、容量与生成器 | [敏感性](results/rq3/table.md) |
+| RQ4：分项目与 GHRB Java 迁移 | [泛化](results/rq4/table.md) |
+| RQ5：训练与推理成本 | [效率](results/rq5/table.md) |
+
+LocAgent 已完成 2,294 条推理，并通过正式 1,294 条测试集的独立计分与凭据核验；测试 MAP@10 为 0.496333。该核验不等同于全量模型、源码和轨迹审计通过，详见[当前状态](results/status.json)。
+
+目录组织参考同类论文公开仓库 [BLAgent](https://github.com/afifaniks/BLAgent)、[Agentless](https://github.com/OpenAutoCoder/Agentless)、[LocAgent](https://github.com/gersteinlab/LocAgent) 和 [GenLoc](https://github.com/seal-hub/Towards-Explorative-IRBL)，集中提供方法代码、固定配置、复现入口和结果。旧 500/1,794 条实验、双学生实现、NoF 与调用图创新、RRF/B40+A、搜索控制器和阶段记录保留在 Git 历史（清理前提交 `4a86f69`）。LocAgent 自身的图是对照方法的一部分，因此保留其最小适配。
+
+许可证尚未指定，见 [LICENSE](LICENSE)。第三方实现、模型和数据各自遵守原作者的条款。

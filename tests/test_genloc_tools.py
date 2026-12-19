@@ -11,7 +11,7 @@ sys.path.insert(0, str(PROJECT / "src"))
 if (PROJECT / ".runtime/genloc-deps").is_dir():
     sys.path.insert(0, str(PROJECT / ".runtime/genloc-deps"))
 
-from bug_localization.genloc_tools import (
+from hyrer.baselines.genloc_tools import (
     AUTHOR_HASHES, DEFAULT_CHECKOUT, REVISION, AuthorCode, Toolbox,
     build_chunks, build_file_data, normalize_ranking,
 )
@@ -123,7 +123,7 @@ class GenLocAuthorToolsTests(unittest.TestCase):
         self.assertEqual(audit["entries"][1]["action"], "removed_duplicate_corrected_path")
         self.assertEqual(audit["entries"][3]["action"], "removed_unknown_path")
         self.assertEqual(audit["entries"][4]["action"], "removed_unsafe_path")
-        from bug_localization.bm25 import ranking_metrics
+        from hyrer.retrieval.bm25 import ranking_metrics
         self.assertEqual(ranking_metrics(paths, ["pkg/other.py"], 10)["average_precision_at_k"], 1.0)
 
     def test_jaccard_recovery_uses_only_the_shared_source_pool(self):
@@ -168,7 +168,7 @@ class GenLocAuthorToolsTests(unittest.TestCase):
                 (source / name).write_bytes((CHECKOUT / "source-code/GenLoc-Python" / name).read_bytes())
             parser = source / "file_parser.py"
             parser.write_bytes(parser.read_bytes() + b"\n# tampered\n")
-            with patch("bug_localization.genloc_tools.subprocess.check_output", return_value=REVISION + "\n"):
+            with patch("hyrer.baselines.genloc_tools.subprocess.check_output", return_value=REVISION + "\n"):
                 with self.assertRaisesRegex(ValueError, "Modified GenLoc author source"):
                     AuthorCode(checkout)
 

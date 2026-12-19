@@ -1,0 +1,314 @@
+{
+  "source_commit": "4a86f69",
+  "inference": "independent full batching; no incremental score substitution",
+  "files": {
+    "results/rq1/external.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p0/external.csv",
+      "sha256": "08cbb5979080d1dd84e8df7ed6153e761c9d7d4f8a974fc8801b6d7527e3adfe"
+    },
+    "results/rq1/external-paired.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p0/external-paired.csv",
+      "sha256": "7b39130efcda87b6f0ea208b0775ac76a0d62fd8fde94562e15166a6d1865902"
+    },
+    "results/rq1/test-cases.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p0/test-cases.csv",
+      "sha256": "460c73f2af4c1a0f2462f778e03b5fd18a50db8c55a207be8201d04c51ccec0f"
+    },
+    "results/rq2/test-components.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p0/test-components.csv",
+      "sha256": "ad17e34b07324113711d49f7d96797cd45e49a6ae0743b7840579e485527d89f"
+    },
+    "results/rq2/test-components-paired.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p0/test-components-paired.csv",
+      "sha256": "7169408b036f5595f2ce85b2d67ba4c8f420875964573bfd2473477d52ecc1bb"
+    },
+    "results/rq2/validation-components.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p0/validation-components.csv",
+      "sha256": "ab941b365b3050f46a9e44dc2ecfede39afbc7672f5fd761a6487c5e4917ed45"
+    },
+    "results/rq2/routes.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p1/routes.csv",
+      "sha256": "503c07d69879228e2264f76a9157ebb96130f207f1b155be4b950011d99435b7"
+    },
+    "results/rq2/routes-cases.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p1/routes-cases.csv",
+      "sha256": "e910beef119111d71bd088e18662429f86e559122103155b8eb88f841caeabf3"
+    },
+    "results/rq2/routes-paired.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p1/routes-paired.csv",
+      "sha256": "5bcc6804fed9a920e4bf9cc14bff560feec6abb4ff6253cdf60a5ce24c95f54f"
+    },
+    "results/rq2/blocks.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p1/blocks.csv",
+      "sha256": "c9d01acaad97bc5d19e92f620ce1e389dce5b353d21d6992a4aa7a059e587366"
+    },
+    "results/rq2/blocks-cases.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p1/blocks-cases.csv",
+      "sha256": "7576dba87e8ac16e877808ed257095e15c5d85beea0bc8a5738f46df036644ba"
+    },
+    "results/rq2/blocks-paired.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p1/blocks-paired.csv",
+      "sha256": "4613cb18299a0c22b63a1871f73981f54281be6087792a0eb61993c9fb82f0ff"
+    },
+    "results/rq2/loss-test-scores.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/shared-lora-mixed/test-scores.csv",
+      "sha256": "3c84d7ec0f8159d5c74bd631931b7b24fd50950670fd00db6e3d012330884f73"
+    },
+    "results/rq2/loss-test-cases.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/shared-lora-mixed/test-cases.csv",
+      "sha256": "618a99c9ab959eb8af30ee2c2cb9e02eb97410d7e65c351c5d914a5a7f969041"
+    },
+    "results/rq2/loss-test-paired.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/shared-lora-mixed/test-paired.csv",
+      "sha256": "622b5bf4980b64576075fe83dd9587653aa458d8dbdebb46e49064fe78d556cf"
+    },
+    "results/rq2/loss-validation-scores.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/shared-lora-mixed/validation-scores.csv",
+      "sha256": "e1be64d11d272a3082a5a899faddcfef503d5bbaf280c856335dfefd34f988cb"
+    },
+    "results/rq2/loss-validation-cases.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/shared-lora-mixed/validation-cases.csv",
+      "sha256": "fe6fe819b317a2fd71f78a3d8abf5a7254f74e3f83edc575f1666d166806c9f7"
+    },
+    "results/rq3/test-weights.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p0/test-weights.csv",
+      "sha256": "0d4f970734aa2d3c01fc49ee355ec892f6205910554f655222644b9a9be13df5"
+    },
+    "results/rq3/test-weights-paired.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p0/test-weights-paired.csv",
+      "sha256": "1687b7531bac0dd831c4462f6bfca255c67569e52a7a9e55420f146db1d3bd14"
+    },
+    "results/rq3/validation-weights.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p0/validation-weights.csv",
+      "sha256": "103d0d933ad74b87a6ad129ac9fab3ca03e3e2e848b4303801dc0736f14b7014"
+    },
+    "results/rq3/bounds.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p1/bounds.csv",
+      "sha256": "7b8ce8d859e0b2cbb5457878b50ad54428d410af09346d762e7aba98a791c441"
+    },
+    "results/rq3/bounds-cases.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p1/bounds-cases.csv",
+      "sha256": "c40d09dcde18d3662c0ba2b9a6528d7783d520bab654440b846b2f57728f1b15"
+    },
+    "results/rq3/bounds-paired.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p1/bounds-paired.csv",
+      "sha256": "6ee0b4f226cfc13317e96fc3d7926735409fac76dcd8b68acebf0399460ece5b"
+    },
+    "results/rq3/depth.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/depth.csv",
+      "sha256": "a56c8b0297f0e5f126609250252d3491c50beb1e1189fd9a508dd2839f298a6e"
+    },
+    "results/rq3/depth-cases.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/depth-cases.csv",
+      "sha256": "56a6538628e296782e114482b8cfbb3af1b61a02f8363df05b36e5f2d59f27b5"
+    },
+    "results/rq3/depth-paired.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/depth-paired.csv",
+      "sha256": "0c0680166aae96c29aa354b2482616f8f596dc82abfe053515e50d21e464a3b8"
+    },
+    "results/rq3/depth-fixed.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/depth-fixed.csv",
+      "sha256": "7046461ddc7fcc9491b7de4689d0bd147c7902664761428d1bb168312322d69b"
+    },
+    "results/rq3/depth-fixed-cases.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/depth-fixed-cases.csv",
+      "sha256": "da56f5bd1d9afd0775a683db44771f760745b7ff4eec585469c4c5d5f156eb62"
+    },
+    "results/rq3/depth-fixed-paired.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/depth-fixed-paired.csv",
+      "sha256": "d1d3711ceb434f1d89ef66a42f417f1f8477ddcefe390922fceb871c7da27540"
+    },
+    "results/rq3/capacity.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/capacity.csv",
+      "sha256": "80c7d214e1dcc95957becb0339154258d69eea42af92319fcdd619c52a9c2651"
+    },
+    "results/rq3/capacity-cases.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/capacity-cases.csv",
+      "sha256": "72f4b41b4bb756967341fc0c7d6ac50ad8a304b84027c1f350044808d37e7be0"
+    },
+    "results/rq3/capacity-paired.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/capacity-paired.csv",
+      "sha256": "0ef9fada650eb977702dda8330b93a7f2527d35d153568b18e4352ee30357552"
+    },
+    "results/rq3/generators.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/generators.csv",
+      "sha256": "3b83fb593ad72423ea3f6295061cf3a9830bb08d1a39025f8f279272b05df406"
+    },
+    "results/rq3/generators-cases.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/generators-cases.csv",
+      "sha256": "69ffc025df5d0fb13da2e377e43595b4f1db96d6b0b2ad73d980f39230faaeb4"
+    },
+    "results/rq3/generators-paired.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/generators-paired.csv",
+      "sha256": "69d174bca0445f106cdd65f59b91c77d683778d3b413ae63b8b2719d4e097d04"
+    },
+    "results/rq3/gate.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/gate.csv",
+      "sha256": "a2b64c278397e420d23d5198a697f3a396165cf9fd38afa239af1f36cd5a9963"
+    },
+    "results/rq3/gate-cases.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/gate-cases.csv",
+      "sha256": "45e904e3544d75e161f751876b7612c5edc06f9de8963c8e9e9b3d63de61b3d8"
+    },
+    "results/rq3/gate-paired.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/gate-paired.csv",
+      "sha256": "99e6de2499d2335b89326937866911e2f33aa018f7ed2c094154ebcd353249f0"
+    },
+    "results/rq3/generators-common.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/generators-common.csv",
+      "sha256": "f196c214fff4ac4ce7e6f93d13e10b9dabac985a6c9a61f9e62bb1c0a5974d0d"
+    },
+    "results/rq3/generators-common-paired.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/generators-common-paired.csv",
+      "sha256": "0f034762363f6b872035fe25e029a7f0d437521e3fe41fa4c22a038da4300509"
+    },
+    "results/rq4/projects.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p0/projects.csv",
+      "sha256": "9666f3cc4efd15f0fff8d71c03db35409e817521480069460f224c24c60a2961"
+    },
+    "results/rq4/project-paired.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p0/project-paired.csv",
+      "sha256": "9ae7a04829926e2ebd9b4a93f66d9340148564bea8c157a45d28c03b3b17d194"
+    },
+    "results/rq4/project-macro.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p0/project-macro.csv",
+      "sha256": "b30e98a41848e85da9dd6c7cd019c5594a093dea67d7ba328838edf652821691"
+    },
+    "results/rq4/ghrb.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/ghrb.csv",
+      "sha256": "da423b6e01940edcffc8f37cb15dbae33c884f050970f8a5075246dc9ed61d92"
+    },
+    "results/rq4/ghrb-cases.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/ghrb-cases.csv",
+      "sha256": "f65a93a7d0cb9bd26c598f6bf200c70e51a15e90505e492f810b2161b31a3ba4"
+    },
+    "results/rq4/ghrb-projects.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/ghrb-projects.csv",
+      "sha256": "c3333baacfebfb7ed1945f794d704be1eab5a57805ca798b8b542058bcb707e6"
+    },
+    "results/rq4/ghrb-coverage.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/ghrb-coverage.csv",
+      "sha256": "f5764e0ae2dd5041354ec9e72c26786a65e607b0c7064a9d1715f0f3fd1fe6db"
+    },
+    "results/rq4/ghrb-all-paired.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/ghrb-all-paired.csv",
+      "sha256": "7466d2866bec7bc32fc69f66cdecf52b935ecaf095fa074e5a9c851641f42d98"
+    },
+    "results/rq4/ghrb-common-paired.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/ghrb-common-paired.csv",
+      "sha256": "1de46cd11eae1956566d351ac6dc6a67ffbb59969876915d619dcd69fb725b76"
+    },
+    "results/rq5/inference.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p0/inference.csv",
+      "sha256": "96bc6e0137b17006002b0b4efe8b75527a4ee485093f7bc416c4c593f4087637"
+    },
+    "results/rq5/inference-shards.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p0/inference-shards.csv",
+      "sha256": "b77ce40d4baff949922f947fa4142f7eabd4e9ca754b798133fb305a9034ec4c"
+    },
+    "results/rq5/training.json": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p0/training.json",
+      "sha256": "3a551d2b6900e73ce7b45d932cca7ad1be940a723b8ad52c7d6b3d9165ee5e6e"
+    },
+    "results/rq5/routes-timing.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p1/routes-timing.csv",
+      "sha256": "a737512649e7a954fd1b1f7ab90604ba1a468218b5f594aec4fb4ab529cd7cc4"
+    },
+    "results/rq5/blocks-timing.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p1/blocks-timing.csv",
+      "sha256": "b3566a823b16f91816d450f04bd7b571e3e08a88085e3c1103c5adbaf138ad11"
+    },
+    "results/rq5/capacity-timing.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/capacity-timing.csv",
+      "sha256": "f7490e0e30c918bb5e5fc73308c53ccca09f42942a7113c924b14b63b4c39948"
+    },
+    "results/rq5/depth-timing.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/depth-timing.csv",
+      "sha256": "99998a3852370655699b6c67f4dc511e4cab47914e0dd3f000f886a82609d143"
+    },
+    "results/rq5/generators-timing.csv": {
+      "source_commit": "4a86f69",
+      "source_path": "docs/e5-supplement/p2/generators-timing.csv",
+      "sha256": "711183129e91812d5129362bde85b8474864d68e77843092f676cf3f14e7c578"
+    },
+    "results/rq1/locagent-test-cases.csv": {
+      "source_path": "docs/locagent/test-cases.csv",
+      "source_state": "test-scope verification from original worktree",
+      "sha256": "55906a4f87d82d8aab7aaea350fa8d4bdf69cf286efffb2a555e1a5c45bf3060",
+      "source_sha256": "a11fa52d5d3b04192af0d8603ab0c0c87f3deffd1ce25a2464b69038b90e40cc",
+      "normalization": "CRLF line endings converted to LF; CSV values unchanged"
+    },
+    "results/rq1/locagent-test1294.json": {
+      "source_path": "docs/locagent/test1294.json",
+      "source_state": "test-scope verification from original worktree",
+      "sha256": "4e033d7246d7b70971d9d5d5842c02213a051c2ef4469c1553a06e5e80e2ea65"
+    },
+    "results/rq1/locagent-verification.json": {
+      "source_path": "docs/locagent/verification.json",
+      "source_state": "test-scope verification from original worktree",
+      "sha256": "56b227900f78c5959991c8f91c8eb7a6898d3a601c3d4917ffa8b69bc0e8f5ce"
+    },
+    "results/rq1/locagent.csv": {
+      "source_path": "results/rq1/locagent-test1294.json",
+      "sha256": "dde9353bc327d5b0a14c519698d6314f4cba78b660a385375131d814cb59ac0d",
+      "source_sha256": "16a35d9830102d7a6b33f647fe605d0501241bf8c5d7984d73da97f36a0ca75d",
+      "normalization": "CRLF line endings converted to LF; CSV values unchanged"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "dataset_metadata_sha256": "b4426503464bc2d11ec18956428e84de0022b474c63b3ae1685b3e37a2a572f6",
+  "selection_sha256": "62a169e5ff9bb5693ebe4118a18f757c57d7ae52c6b00a8ea8137aad876e23a0",
+  "selection_rule": "First dataset row in each prespecified Gson, jsoup and Jackson-core project; implementation smoke only",
+  "samples": [
+    {
+      "position": 1,
+      "dataset_row": 113,
+      "repository": "google/gson",
+      "issue_id": "google_gson-2060",
+      "before_fix_sha": "710a76c8b8835e36935c62024001ba6b91ceee01",
+      "query_sha256": "8aff384332f4a80e9253a7f3b72bf50416628c73655b7799af76bfcb3eef6840",
+      "labels_sha256": "8c23cf15c5b939b2f06452956d6811a3c40e5a1871eb98845783cc8c37efdf2c"
+    },
+    {
+      "position": 2,
+      "dataset_row": 126,
+      "repository": "jhy/jsoup",
+      "issue_id": "jhy_jsoup-1763",
+      "before_fix_sha": "72612480cfc5a8b3c6ca31097cfd908121a638da",
+      "query_sha256": "a3bf00c58ea5acfd988ee123339a51b917fc6d9f258abc0c165f1034977e0ca2",
+      "labels_sha256": "8fd04a2439605df8dfec616d144d69bbc40b28f51169f353e1c5f93931e9f32a"
+    },
+    {
+      "position": 3,
+      "dataset_row": 0,
+      "repository": "FasterXML/jackson-core",
+      "issue_id": "FasterXML_jackson-core-883",
+      "before_fix_sha": "7910a8b9bfe9ce921a258a7b4c136631c21867cf",
+      "query_sha256": "a0ce300d83b3bdb4b1265ffc7a8d26d90ab1013ff6078b0f5a5b4c5377b98300",
+      "labels_sha256": "599be5f37fc04e2debed7953185564fb432815cfb65f45eecbd508660b286ded"
+    }
+  ]
+}

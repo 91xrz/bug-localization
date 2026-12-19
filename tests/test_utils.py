@@ -4,7 +4,7 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / 'src'))
-from bug_localization.utils import digest
+from hyrer.utils import digest
 
 
 class DigestTests(unittest.TestCase):

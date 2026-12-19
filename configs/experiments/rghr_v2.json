@@ -1,8 +1,0 @@
-{
-  "id": "rghr_v2", "output": "results/rghr/v2", "seed": 20261215,
-  "source": "results/rghr/v1", "reports": {"pilot":96,"train":600,"validation":400,"lca":50,"bb":114},
-  "external": {"lca": "all 50 Long Code Arena Python test issues", "bb": "all 114 Python-primary reports in the existing BeetleBox 500 split"},
-  "primary": "AB MAP@10", "recall_tolerance":0.0025, "max_files":50,
-  "excluded": "SWE test is out of scope. No reselection on external scores.",
-  "repetitions":20000
-}

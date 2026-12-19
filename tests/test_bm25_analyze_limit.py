@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 from elasticsearch import BadRequestError
 from elastic_transport import ApiResponseMeta, NodeConfig
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from bug_localization.bm25 import analyze_query
+from hyrer.retrieval.bm25 import analyze_query
 
 
 def overflow():

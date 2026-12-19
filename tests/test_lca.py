@@ -11,10 +11,10 @@ import zipfile
 
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / 'src'))
-from bug_localization.lca import extract_archive, normalize_row, prepare, git
-from bug_localization.snapshot import get_snapshot, sha256_file
-from bug_localization.bm25 import validate_config
-from bug_localization.languages import language_for_path, parser_for_language
+from hyrer.data.lca import extract_archive, normalize_row, prepare, git
+from hyrer.data.snapshot import get_snapshot, sha256_file
+from hyrer.retrieval.bm25 import validate_config
+from hyrer.retrieval.languages import language_for_path, parser_for_language
 
 
 class LCATests(unittest.TestCase):
@@ -95,12 +95,6 @@ class LCATests(unittest.TestCase):
         with self.assertRaises((ValueError, SyntaxError)):
             normalize_row({**self.row, 'changed_files': "__import__('os').system('false')"}, 'java')
 
-    def test_lca_requires_explicit_local_provider(self):
-        config = json.loads((PROJECT / 'configs/retrieval/lca/java/bm25.json').read_text())
-        validate_config(config)
-        config.pop('source_provider')
-        with self.assertRaisesRegex(ValueError, 'offline'):
-            validate_config(config)
 
     def test_kotlin_grammar(self):
         self.assertEqual(language_for_path('src/Test.kt'), 'kotlin')

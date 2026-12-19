@@ -1,0 +1,29 @@
+{
+  "base_config": "experiments/baselines/bm25.json",
+  "selection_manifest": "data/splits/swe_full.json",
+  "smoke_selection_manifest": "data/splits/swe_smoke.json",
+  "author_checkout": ".runtime/external-baselines/agentless-code",
+  "author_commit": "5ce5888b9f149beaace393957a55ea8ee46c9f71",
+  "generation_model": "models/Qwen3-8B",
+  "inference_endpoint": "http://127.0.0.1:8105",
+  "server_manifest": "artifacts/services/agentless/server_manifest.json",
+  "max_context_tokens": 32768,
+  "request_timeout": 1800,
+  "seed": 42,
+  "embedding": {
+    "model_path": "models/Qwen3-Embedding-0.6B",
+    "device": "cuda:1",
+    "dtype": "bfloat16",
+    "max_tokens": 8192,
+    "embedding_batch_size": 2,
+    "query_instruction": "Given a bug report, retrieve source code that contains the bug and needs to be modified to fix it.",
+    "cache_dir": "cache/agentless_embeddings"
+  },
+  "chunk_tokens": 512,
+  "chunk_overlap": 0,
+  "retrieval_chunk_limit": 100,
+  "combine_top_n": 3,
+  "source_policy": "shared_python_pool_including_tests_and_nonfunction_files",
+  "output_policy": "author_two_top3_count_merge_stable_ties_at_most6_unique_files_no_padding",
+  "failure_policy": "model_or_context_failures_zero_full_denominator_infrastructure_errors_stop"
+}

@@ -1,0 +1,9 @@
+License not yet specified
+
+The repository did not contain a license before this publication-layout cleanup.
+No open-source license or additional permission is granted by this notice.
+The copyright holder must choose and add the intended license before release.
+
+Third-party implementations, models, and datasets remain subject to their
+respective authors' licenses. Upstream source is obtained separately; links and
+local adaptation details are documented in experiments/baselines/README.md.

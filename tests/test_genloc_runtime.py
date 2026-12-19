@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / 'src'))
-from bug_localization.genloc_runtime import LocalToolGenerator, SampleFailure
+from hyrer.baselines.genloc_runtime import LocalToolGenerator, SampleFailure
 
 
 TOOL = {'type': 'function', 'function': {'name': 'search_file', 'parameters': {
@@ -37,7 +37,7 @@ class RuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             generator = self.generator(folder)
             with patch.object(generator, '_count_payload_tokens', return_value=(5, 'prompt')), \
-                 patch('bug_localization.genloc_runtime.request_json', return_value=self.reply()) as transport:
+                 patch('hyrer.baselines.genloc_runtime.request_json', return_value=self.reply()) as transport:
                 result = generator.complete([{'role': 'user', 'content': 'find a.py'}], [TOOL], 'required')
                 self.assertEqual(result['tool_calls'], [CALL])
                 self.assertEqual(transport.call_args.args[1], '/v1/chat/completions')
@@ -57,7 +57,7 @@ class RuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             generator = self.generator(folder)
             with patch.object(generator, '_count_payload_tokens', return_value=(81, 'large prompt')), \
-                 patch('bug_localization.genloc_runtime.request_json') as transport:
+                 patch('hyrer.baselines.genloc_runtime.request_json') as transport:
                 with self.assertRaisesRegex(ValueError, 'overflow'):
                     generator.complete([], [TOOL], 'auto')
                 transport.assert_not_called()
@@ -66,7 +66,7 @@ class RuntimeTests(unittest.TestCase):
     def test_schema_never_silently_disables_required_tools(self):
         with tempfile.TemporaryDirectory() as folder:
             generator = self.generator(folder)
-            with patch('bug_localization.genloc_runtime.request_json') as transport:
+            with patch('hyrer.baselines.genloc_runtime.request_json') as transport:
                 for choice in ['required', 'auto']:
                     with self.assertRaisesRegex(ValueError, 'schema requires'):
                         generator.complete([], [TOOL], choice, {'type': 'object'})
@@ -80,7 +80,7 @@ class RuntimeTests(unittest.TestCase):
             with self.subTest(reply=reply), tempfile.TemporaryDirectory() as folder:
                 generator = self.generator(folder)
                 with patch.object(generator, '_count_payload_tokens', return_value=(5, 'prompt')), \
-                     patch('bug_localization.genloc_runtime.request_json', return_value=reply):
+                     patch('hyrer.baselines.genloc_runtime.request_json', return_value=reply):
                     with self.assertRaises(ValueError):
                         generator.complete([], [TOOL], 'required')
 
@@ -91,7 +91,7 @@ class RuntimeTests(unittest.TestCase):
             generator = self.generator(folder)
             reply = self.reply({'role': 'assistant', 'content': '{"file":"a.py"}'}, finish='stop')
             with patch.object(generator, '_count_payload_tokens', return_value=(5, 'prompt')), \
-                 patch('bug_localization.genloc_runtime.request_json', return_value=reply) as transport:
+                 patch('hyrer.baselines.genloc_runtime.request_json', return_value=reply) as transport:
                 result = generator.complete([], [TOOL], 'none', response_schema=schema, stage='final')
                 self.assertEqual(json.loads(result['content']), {'file': 'a.py'})
                 self.assertEqual(transport.call_args.args[2]['response_format']['json_schema']['schema'], schema)
@@ -107,7 +107,7 @@ class RuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             generator = self.generator(folder)
             with patch.object(generator, '_count_payload_tokens', return_value=(5, 'prompt')), \
-                 patch('bug_localization.genloc_runtime.request_json', side_effect=OSError('connection refused')):
+                 patch('hyrer.baselines.genloc_runtime.request_json', side_effect=OSError('connection refused')):
                 with self.assertRaises(OSError):
                     generator.complete([], [TOOL], 'required')
             path = Path(folder) / 'call_001.json'
@@ -115,7 +115,7 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(failed['failure_kind'], 'infrastructure')
             generator.start_case(folder)
             with patch.object(generator, '_count_payload_tokens', return_value=(5, 'prompt')), \
-                 patch('bug_localization.genloc_runtime.request_json', return_value=self.reply()):
+                 patch('hyrer.baselines.genloc_runtime.request_json', return_value=self.reply()):
                 generator.complete([], [TOOL], 'required')
             archived = Path(folder) / 'request_attempts/call_001/001.json'
             self.assertEqual(json.loads(archived.read_text()), failed)
@@ -125,7 +125,7 @@ class RuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             generator = self.generator(folder)
             with patch.object(generator, '_count_payload_tokens', return_value=(5, 'prompt')), \
-                 patch('bug_localization.genloc_runtime.request_json', return_value=self.reply(finish='length')) as request:
+                 patch('hyrer.baselines.genloc_runtime.request_json', return_value=self.reply(finish='length')) as request:
                 with self.assertRaises(SampleFailure):
                     generator.complete([], [TOOL], 'required')
                 generator.start_case(folder)
@@ -138,7 +138,7 @@ class RuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             generator = self.generator(folder)
             with patch.object(generator, '_count_payload_tokens', return_value=(5, 'prompt')), \
-                 patch('bug_localization.genloc_runtime.request_json', side_effect=KeyboardInterrupt):
+                 patch('hyrer.baselines.genloc_runtime.request_json', side_effect=KeyboardInterrupt):
                 with self.assertRaises(KeyboardInterrupt):
                     generator.complete([], [TOOL], 'required')
             path = Path(folder) / 'call_001.json'
@@ -146,7 +146,7 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(interrupted['status'], 'running')
             generator.start_case(folder)
             with patch.object(generator, '_count_payload_tokens', return_value=(5, 'prompt')), \
-                 patch('bug_localization.genloc_runtime.request_json', return_value=self.reply()):
+                 patch('hyrer.baselines.genloc_runtime.request_json', return_value=self.reply()):
                 generator.complete([], [TOOL], 'required')
             self.assertEqual(json.loads((Path(folder) / 'request_attempts/call_001/001.json').read_text()), interrupted)
             self.assertEqual(json.loads(path.read_text())['request_sha256'], interrupted['request_sha256'])
@@ -155,7 +155,7 @@ class RuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             generator = self.generator(folder)
             with patch.object(generator, '_count_payload_tokens', return_value=(5, 'prompt')), \
-                 patch('bug_localization.genloc_runtime.request_json', return_value=self.reply(prompt_tokens=6)):
+                 patch('hyrer.baselines.genloc_runtime.request_json', return_value=self.reply(prompt_tokens=6)):
                 with self.assertRaises(ValueError) as caught:
                     generator.complete([], [TOOL], 'required')
                 self.assertNotIsInstance(caught.exception, SampleFailure)

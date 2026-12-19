@@ -1,0 +1,15 @@
+seed: 20261203
+pair_seed: 20261203
+objective: mixed
+learning_rate: 0.00005
+eta: 0.125
+scale: 4.907723735087369
+epochs: 3
+rank: 8
+alpha: 16
+gradient_checkpointing: true
+gradient_clip: 1.0
+weight_decay: 0.0
+accumulate_reports: 4
+microbatch_tokens: 8192
+teacher: models/Qwen3-Reranker-4B

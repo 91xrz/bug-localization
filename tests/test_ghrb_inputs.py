@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from bug_localization.ghrb_inputs import collect_files, get_snapshot
+from hyrer.data.ghrb_inputs import collect_files, get_snapshot
 
 
 class GHRBInputsTests(unittest.TestCase):

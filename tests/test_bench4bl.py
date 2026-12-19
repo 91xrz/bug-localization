@@ -12,8 +12,8 @@ from unittest.mock import patch
 
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / 'src'))
-from bug_localization.bench4bl import literal, map_labels, prepare, release_commit, git
-from bug_localization.snapshot import get_snapshot
+from hyrer.data.bench4bl import literal, map_labels, prepare, release_commit, git
+from hyrer.data.snapshot import get_snapshot
 
 
 class LabelTests(unittest.TestCase):
@@ -95,7 +95,7 @@ class Bench4BLTests(unittest.TestCase):
 
     def test_offline_release_source_cache_and_tamper_detection(self):
         self.convert()
-        with patch('bug_localization.snapshot.urlopen') as network:
+        with patch('hyrer.data.snapshot.urlopen') as network:
             source, manifest = get_snapshot(self.project, 'Bench4BL/Commons_CSV', self.release,
                 source_provider='bench4bl_release', source_dataset='bench4bl_formatted')
             raw = (source / 'src/main/java/org/demo/A.java').read_text(encoding='utf-8')
@@ -115,7 +115,7 @@ class Bench4BLTests(unittest.TestCase):
     def test_no_guessed_tag_or_remote_fallback(self):
         with self.assertRaises(ValueError):
             release_commit(self.repo, 'unknown-tag')
-        with patch('bug_localization.snapshot.urlopen') as network:
+        with patch('hyrer.data.snapshot.urlopen') as network:
             with self.assertRaisesRegex(ValueError, 'explicit'):
                 get_snapshot(self.project, 'Bench4BL/Commons_CSV', self.release)
             network.assert_not_called()

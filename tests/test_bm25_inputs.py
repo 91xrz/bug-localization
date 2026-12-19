@@ -9,12 +9,12 @@ from unittest.mock import patch
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / 'src'))
 
-from bug_localization.bm25 import collect_files, run, validate_config
+from hyrer.retrieval.bm25 import collect_files, run, validate_config
 
 
 class RetrievalInputTests(unittest.TestCase):
     def setUp(self):
-        self.config = json.loads((PROJECT / 'configs/retrieval/bm25.json').read_text(encoding='utf-8'))
+        self.config = json.loads((PROJECT / 'experiments/baselines/bm25.json').read_text(encoding='utf-8'))
 
     def test_invalid_limits_fail_before_loading_data(self):
         for field, value in [('top_k', 0), ('top_k', 10001), ('max_query_terms', -1),
@@ -22,7 +22,7 @@ class RetrievalInputTests(unittest.TestCase):
             with self.subTest(field=field, value=value):
                 config = copy.deepcopy(self.config)
                 config[field] = value
-                with patch('bug_localization.bm25.select_report') as select:
+                with patch('hyrer.retrieval.bm25.select_report') as select:
                     with self.assertRaises(ValueError):
                         run(PROJECT, config)
                     select.assert_not_called()

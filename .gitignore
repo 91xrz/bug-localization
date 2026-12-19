@@ -1,23 +1,26 @@
-# Local datasets, downloaded models, and generated experiment outputs.
-/datasets
-/models
-/results
-/repos
-/repositories
-/cache
-/.cache/
-/.build/
+# Downloaded assets and new experiment output (paper results are versioned).
+/artifacts/
+/datasets/
+/models/
+/cache/
+/repos/
+/repositories/
+/data/raw/
+/data/source/
 /.runtime/
-
-# Local research notes and retired documentation; keep public docs focused.
 /.local/
-/docs/archive/
+/.cache/
 
+# Keep results/rq1-rq5 public; other run folders remain local.
+/results/*
+!/results/rq1/
+!/results/rq2/
+!/results/rq3/
+!/results/rq4/
+!/results/rq5/
+!/results/provenance.json
+!/results/status.json
 
-# Keep experiment source, configs, documentation and tests versioned.
-# Generated Python/test caches are ignored below.
-
-# Python environments and generated caches.
 .venv/
 venv/
 __pycache__/
@@ -25,31 +28,25 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-.ipynb_checkpoints/
 *.egg-info/
 /build/
 /dist/
-
-# IDE and local machine settings.
 .idea/
 .vscode/
+.agents/
+.codex/
+.aws/
 .env
 .env.*
-!.env.example
 *.log
 .DS_Store
 Thumbs.db
-
-# Data/model binaries and downloaded archives, including stray files.
-*.arrow
-*.parquet
 *.safetensors
 *.pt
 *.pth
-*.onnx
 *.bin
+*.gguf
+*.arrow
+*.parquet
 *.zip
-*.7z
-*.tar
 *.tar.gz
-*.tgz

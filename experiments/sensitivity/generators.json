@@ -1,0 +1,37 @@
+{
+  "max_input_tokens": 16384,
+  "max_new_tokens": 1024,
+  "dtype": "bfloat16",
+  "attention_implementation": "sdpa",
+  "do_sample": false,
+  "num_beams": 1,
+  "repetition_penalty": 1.0,
+  "seed": 42,
+  "enable_thinking": false,
+  "arms": {
+    "mistral7b": {
+      "model_path": "models/Mistral-7B-Instruct-v0.3",
+      "physical_gpu": 0
+    },
+    "qwen25coder7b": {
+      "model_path": "models/Qwen2.5-Coder-7B-Instruct",
+      "physical_gpu": 1
+    },
+    "gemma4_12b": {
+      "model_path": "models/Gemma-4-12B-it",
+      "physical_gpu": 0,
+      "generation_devices": [
+        0,
+        1
+      ],
+      "generation_device_map": "fixed_24_layers_per_gpu"
+    },
+    "qwen25_7b": {
+      "model_path": "models/Qwen2.5-7B-Instruct",
+      "physical_gpu": 1,
+      "generation_devices": [
+        1
+      ]
+    }
+  }
+}

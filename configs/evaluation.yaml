@@ -1,0 +1,12 @@
+protocol: data/splits/protocol.json
+split: test
+metrics: [MAP@10, MRR@10, Top1, Top5, Top10, Recall@10]
+denominator: all_reports_in_split
+model_failure: zero
+pending_or_integrity_error: stop
+statistics:
+  repetitions: 20000
+  seed: 20261218
+  bootstrap: reports_stratified_by_project
+  test: paired_two_sided_randomization
+  correction: Holm_per_comparison_family

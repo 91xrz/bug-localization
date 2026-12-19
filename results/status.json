@@ -1,0 +1,60 @@
+{
+  "hyrer_e5": {
+    "status": "frozen",
+    "train": 600,
+    "validation": 400,
+    "test": 1294,
+    "test_successful": 1293,
+    "test_failed": 1,
+    "seed": 20261203
+  },
+  "genloc_swe": {
+    "status": "completed",
+    "seeds": [
+      42,
+      43
+    ],
+    "cancelled_seeds": [
+      44
+    ]
+  },
+  "locagent": {
+    "inference_status": "completed_with_failures",
+    "full_reports": 2294,
+    "full_successful": 1488,
+    "full_failed": 806,
+    "pending": 0,
+    "formal_test_verification": "passed",
+    "formal_test_reports": 1294,
+    "formal_test_successful": 846,
+    "formal_test_failed": 448,
+    "full_independent_audit": "failed",
+    "scope_note": "Test-scope receipt and score verification; model/source/graph/full trajectories not reaudited",
+    "source": "results/rq1/locagent-verification.json"
+  },
+  "bench4bl_baselines": {
+    "status": "smoke_only",
+    "formal_full_results": false
+  },
+  "ghrb": {
+    "status": "completed",
+    "reports": 134,
+    "common_successful": 75
+  },
+  "repository_validation": {
+    "reference_commit": "4a86f69",
+    "frozen_replay_reports": 1694,
+    "validation_reports": 400,
+    "test_reports": 1294,
+    "matched": [
+      "candidates",
+      "priors",
+      "selected_chunks",
+      "final_rankings",
+      "all_six_metrics"
+    ],
+    "component_controls_matched": 7,
+    "normalization_controls_matched": 2,
+    "gpu_experiments_rerun": false
+  }
+}

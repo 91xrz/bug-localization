@@ -1,0 +1,1213 @@
+{
+  "dataset_metadata_sha256": "b4426503464bc2d11ec18956428e84de0022b474c63b3ae1685b3e37a2a572f6",
+  "selection_sha256": "b0edcece116f995083249361ac98707eecef05a08fa907fddae5762902270335",
+  "selection_rule": "All 134 local GHRB reports in dataset order; no label/outcome filtering",
+  "samples": [
+    {
+      "position": 1,
+      "dataset_row": 0,
+      "repository": "FasterXML/jackson-core",
+      "issue_id": "FasterXML_jackson-core-883",
+      "before_fix_sha": "7910a8b9bfe9ce921a258a7b4c136631c21867cf",
+      "query_sha256": "a0ce300d83b3bdb4b1265ffc7a8d26d90ab1013ff6078b0f5a5b4c5377b98300",
+      "labels_sha256": "599be5f37fc04e2debed7953185564fb432815cfb65f45eecbd508660b286ded"
+    },
+    {
+      "position": 2,
+      "dataset_row": 1,
+      "repository": "FasterXML/jackson-core",
+      "issue_id": "FasterXML_jackson-core-923",
+      "before_fix_sha": "4619d7b7483a1ca495d8dbd7e132d11e6bee2380",
+      "query_sha256": "37418a750007b530ae38b31a0cacf9a5aba3d58938dcf12c95677b4f3a81f77f",
+      "labels_sha256": "e83c5459c8143951bc281d165a26eb6f81e2029ebec91330604d951931c53dcc"
+    },
+    {
+      "position": 3,
+      "dataset_row": 2,
+      "repository": "FasterXML/jackson-core",
+      "issue_id": "FasterXML_jackson-core-1053",
+      "before_fix_sha": "bb778a0a4d6d492ca0a39d7d0e32b6e44e90e7aa",
+      "query_sha256": "be6ac444643cd0cb67b3b108efaa26e2f958bc7ae7975c39dcdaca6af6fc73d8",
+      "labels_sha256": "eb18b12bc962e7b498e5dd112f01f85f6c48eec93982e95906e2919f67ddd312"
+    },
+    {
+      "position": 4,
+      "dataset_row": 3,
+      "repository": "FasterXML/jackson-core",
+      "issue_id": "FasterXML_jackson-core-1415",
+      "before_fix_sha": "99f749d958a55013724571d825625e1032af9d4b",
+      "query_sha256": "a16336a5b5839ae7bc965664fb59ba204674f2210e285c7499f17c6c09239bb9",
+      "labels_sha256": "e9e367b341de69dc7240ae61258c67997fcf247aebc4a9f69a105a95a526bfcc"
+    },
+    {
+      "position": 5,
+      "dataset_row": 4,
+      "repository": "FasterXML/jackson-core",
+      "issue_id": "FasterXML_jackson-core-1474",
+      "before_fix_sha": "4975a1e7a2057520e2a995848a6f91f5f7939588",
+      "query_sha256": "b51b70b77de443b09ad15b7652935b694603cbc0c9a70f76b098df0679c440fc",
+      "labels_sha256": "724a9acb55d1e3e3126536948ae8bdc1f539eade8c5eaec4539c6f38bffd0583"
+    },
+    {
+      "position": 6,
+      "dataset_row": 5,
+      "repository": "FasterXML/jackson-databind",
+      "issue_id": "FasterXML_jackson-databind-3418",
+      "before_fix_sha": "851172ceb14a4c3843df0dabde8a404de4e4a67a",
+      "query_sha256": "3e8fb9c002fecc9fda7e84ee8a99e22030e0cf9544d64160d53ce89565cb2738",
+      "labels_sha256": "f81bdfc061de78e7d003bf8fcd4d5a11389994ce9c67dab337aafa625eb11fe2"
+    },
+    {
+      "position": 7,
+      "dataset_row": 6,
+      "repository": "FasterXML/jackson-databind",
+      "issue_id": "FasterXML_jackson-databind-3868",
+      "before_fix_sha": "d8f17b9b388eb1cc6f7bd20626a45d384cb88d5a",
+      "query_sha256": "5026639b406106832f6e681bbbecd35806ba3d9b050d445f409673159d2cc67f",
+      "labels_sha256": "b890b4400197d2dbb6a4f166669135a2756c90a27ab898ac7b84a9e8c47d9db1"
+    },
+    {
+      "position": 8,
+      "dataset_row": 7,
+      "repository": "FasterXML/jackson-databind",
+      "issue_id": "FasterXML_jackson-databind-3962",
+      "before_fix_sha": "17eb07afd308d8923779addc0b654db53b869587",
+      "query_sha256": "8af21dba905693c869d27ac733d75efb255a8eb717729101a4de0bb26e6eb2e5",
+      "labels_sha256": "be6ed09adb01293b5e10ae40f0d820287c9358b2e0d14b00f9e867f03c680f4e"
+    },
+    {
+      "position": 9,
+      "dataset_row": 8,
+      "repository": "FasterXML/jackson-databind",
+      "issue_id": "FasterXML_jackson-databind-4050",
+      "before_fix_sha": "deaf38f8c596bdef61e245ba14625a2f3d7f3dd4",
+      "query_sha256": "6c9db74a114ba59a838aa98c50d219a2cf660ebf0875a76aadbf57fbaa466662",
+      "labels_sha256": "64c1e210e3ac6dacae69ae66403061df4209ef0174e541471e6cd07826015ab9"
+    },
+    {
+      "position": 10,
+      "dataset_row": 9,
+      "repository": "FasterXML/jackson-databind",
+      "issue_id": "FasterXML_jackson-databind-4320",
+      "before_fix_sha": "79423936840c469b9a8b54166a48efea8d8ba3a2",
+      "query_sha256": "f9acb7dd703c3351c5a8e56f0fcec196665d6d8fde9d4bc02cb9471772617054",
+      "labels_sha256": "41ddc696d5138d0968615570e86e1bdfee85cb1e1e98fdff1d3c20ba6d246d62"
+    },
+    {
+      "position": 11,
+      "dataset_row": 10,
+      "repository": "FasterXML/jackson-databind",
+      "issue_id": "FasterXML_jackson-databind-4467",
+      "before_fix_sha": "e6145c3658b3f4ba7a01aff4c1cd211ad5701dc9",
+      "query_sha256": "5091618b760e435aa37fc83481f81a509f7b8a2c924c27914e6748e5df33b40c",
+      "labels_sha256": "d1127ccb7d5a121b324ea47d48df9ebd9b771977c7110a1196fa34069d100e34"
+    },
+    {
+      "position": 12,
+      "dataset_row": 11,
+      "repository": "FasterXML/jackson-databind",
+      "issue_id": "FasterXML_jackson-databind-4641",
+      "before_fix_sha": "3ed7f4572534383e54f9fd0d2521131f64283410",
+      "query_sha256": "1adc36cd3d793be98dc61db67a465ad5f01ba16282bb7ab0b48864c75e2f70fa",
+      "labels_sha256": "a0ba4e1658cc86bf1a382a309eb85ba526c7154805917f1206f2dbdc1cd9307a"
+    },
+    {
+      "position": 13,
+      "dataset_row": 12,
+      "repository": "FasterXML/jackson-databind",
+      "issue_id": "FasterXML_jackson-databind-4684",
+      "before_fix_sha": "85f4b5507a6110404955aec117849bcbbd18231f",
+      "query_sha256": "58f970e56dc4a68fbcb5b9badefdf9e584f857dc30350ecb4b337f6e24996fdd",
+      "labels_sha256": "8d1a4036967ae11b8e607dd91742136cd3304a7ca37217bd31d507d6bb7da9de"
+    },
+    {
+      "position": 14,
+      "dataset_row": 13,
+      "repository": "FasterXML/jackson-dataformat-xml",
+      "issue_id": "FasterXML_jackson-dataformat-xml-544",
+      "before_fix_sha": "6c03760102474a0e38f0f52cdaef2a88e7133598",
+      "query_sha256": "1882fed98e7dfd64b5ec0dd87162857a711726113ad444e273bb5bf86b9c8916",
+      "labels_sha256": "97894ef727efcf41c323f72f43830a1ce2c1723b2f5ee227873d473abbd73b01"
+    },
+    {
+      "position": 15,
+      "dataset_row": 14,
+      "repository": "Hakky54/sslcontext-kickstart",
+      "issue_id": "Hakky54_sslcontext-kickstart-122",
+      "before_fix_sha": "9775b98981527834d912e2174bbd3589a9c3362f",
+      "query_sha256": "5b0c93fe738add296c40aa02e192faddce78f623eee95304e1d0b77aaac815a2",
+      "labels_sha256": "6da0ee36f496a77976ec3cea4670412eaa7a0e101cec1b6d6a8c5e2200ee0e33"
+    },
+    {
+      "position": 16,
+      "dataset_row": 15,
+      "repository": "Hakky54/sslcontext-kickstart",
+      "issue_id": "Hakky54_sslcontext-kickstart-167",
+      "before_fix_sha": "5f31caee58ff401d45a185aed741256b6b6adc17",
+      "query_sha256": "3fed36c2cab7c55efd014d037404299a9ad39b144b997f13b44a47fde3f223dd",
+      "labels_sha256": "0fa2eba98c3219e4bbd63be4d32148ab11b83134a71e0114b75fe22564d607ae"
+    },
+    {
+      "position": 17,
+      "dataset_row": 16,
+      "repository": "Hakky54/sslcontext-kickstart",
+      "issue_id": "Hakky54_sslcontext-kickstart-197",
+      "before_fix_sha": "4c152e9339eb8c48fd24062e1215a5c22a0949a0",
+      "query_sha256": "7ee1b40917eb1b050519fa702070ed7eee86a834a80e649d4467e89d2ecd8d54",
+      "labels_sha256": "e657a972138a3cbfdd633e9ef460059bfca7a63ffd66f2e1e22233a7dc3bdff5"
+    },
+    {
+      "position": 18,
+      "dataset_row": 17,
+      "repository": "Hakky54/sslcontext-kickstart",
+      "issue_id": "Hakky54_sslcontext-kickstart-203",
+      "before_fix_sha": "1e0d28ae54dd9c0158454ed8939e38b656041218",
+      "query_sha256": "92a6758457046992efb018578cbef96d5d4c40cb4b6374112ca418efe065089f",
+      "labels_sha256": "dede46d0d43637f1132ef1b50aaa23139eb94ab079c11e50ef5a0570723dc181"
+    },
+    {
+      "position": 19,
+      "dataset_row": 18,
+      "repository": "Hakky54/sslcontext-kickstart",
+      "issue_id": "Hakky54_sslcontext-kickstart-217",
+      "before_fix_sha": "db2b7ca146d99f661da9cd0bcb7b837708895771",
+      "query_sha256": "7ee1b40917eb1b050519fa702070ed7eee86a834a80e649d4467e89d2ecd8d54",
+      "labels_sha256": "6705d555b5d6eeb744837d7bb8d763579ae34bb600148230174c401eeeca7def"
+    },
+    {
+      "position": 20,
+      "dataset_row": 19,
+      "repository": "Hakky54/sslcontext-kickstart",
+      "issue_id": "Hakky54_sslcontext-kickstart-234",
+      "before_fix_sha": "0e5032f52f687327018d8318ccb69c67816b2b1b",
+      "query_sha256": "8cf30b8bc03b8dca337c6f4eff3eda1dc9ac4eeba787f30737a6d971baeb2be8",
+      "labels_sha256": "f30819d085da28893cbef99d556bac8d7fbbb79ea30de3d9fd56f9bf1617bb92"
+    },
+    {
+      "position": 21,
+      "dataset_row": 20,
+      "repository": "Hakky54/sslcontext-kickstart",
+      "issue_id": "Hakky54_sslcontext-kickstart-505",
+      "before_fix_sha": "28c6589b7ad1c507647e69660283781386ff69b2",
+      "query_sha256": "6766e56eeeadd68a01274e4f650140bca5fbe90ef5076e8f6a0d20461b05d55c",
+      "labels_sha256": "8d7fc7781cf31a63d4cbd2db296626a5d30458a2a431811cdec72095be2007e0"
+    },
+    {
+      "position": 22,
+      "dataset_row": 21,
+      "repository": "OpenAPITools/openapi-generator",
+      "issue_id": "OpenAPITools_openapi-generator-13996",
+      "before_fix_sha": "1670e952ff56d706a2a721ea7fe16ce6899e99d8",
+      "query_sha256": "509b1d42e51ff4e419d403ed5dec35ac93e3a878887390441cc76a5e24d15fc6",
+      "labels_sha256": "6b36f1e867e6d03c7ac2426ed668730ceb9f11c7b568ddbda447e553ad9a6276"
+    },
+    {
+      "position": 23,
+      "dataset_row": 22,
+      "repository": "OpenAPITools/openapi-generator",
+      "issue_id": "OpenAPITools_openapi-generator-14433",
+      "before_fix_sha": "a94ad37738e2e87762214666df8a609c4ca47b88",
+      "query_sha256": "e63608fe607da34441a1d573c885ff25dae9b90e1ea57ea4728f388d879883a1",
+      "labels_sha256": "07ca8828d59964a640c31edc7f72d0e6b7fc10d572e9bf0e1d973f9f962cc1e0"
+    },
+    {
+      "position": 24,
+      "dataset_row": 23,
+      "repository": "OpenAPITools/openapi-generator",
+      "issue_id": "OpenAPITools_openapi-generator-14536",
+      "before_fix_sha": "1b60ee1799a6831a9cd59cb833db63d4ee4eb06b",
+      "query_sha256": "96bf8946b7d8eb7dabe8c272bcbcaa0ff1f4acf7d29a6fd50a0b4b169208729e",
+      "labels_sha256": "72a888776cb8b2b2bce80d0d6f6e38b3238a9ba0b429a7e5181d79b4c975babf"
+    },
+    {
+      "position": 25,
+      "dataset_row": 24,
+      "repository": "OpenAPITools/openapi-generator",
+      "issue_id": "OpenAPITools_openapi-generator-14768",
+      "before_fix_sha": "564939a4a8eb73f26a5878445c058875e2a1f2a9",
+      "query_sha256": "d9fdec9a637fe299e59377bbfe0515c287179c3fe95b6d45bfe217ded30d6740",
+      "labels_sha256": "a91848400ccbaa43df912ee8ab5c5d650a4030efb01462c4cb8b108892d29d57"
+    },
+    {
+      "position": 26,
+      "dataset_row": 25,
+      "repository": "OpenAPITools/openapi-generator",
+      "issue_id": "OpenAPITools_openapi-generator-16050",
+      "before_fix_sha": "7f480cb9360e98308a16d0adae1f8a2d8fad2ae6",
+      "query_sha256": "f08f47df84f606b387770d044b71060f571965a7a1ec291ff167a44754e7e300",
+      "labels_sha256": "8b018394b85bf1c893b6dbb31f5527e70164c8c4b3d97d521c4f964fc2f3bfc8"
+    },
+    {
+      "position": 27,
+      "dataset_row": 26,
+      "repository": "OpenAPITools/openapi-generator",
+      "issue_id": "OpenAPITools_openapi-generator-17759",
+      "before_fix_sha": "7c7634dda95eeb015e3a64375abf124f9031fecd",
+      "query_sha256": "6f5689d292813f18e2c081af3c2a5850024b9a24b622727ba6726c08a0d23ef7",
+      "labels_sha256": "ab53c5670445b88c62dcfbf4aaa1dc30924862bbd75be0269412154d9dd52b8d"
+    },
+    {
+      "position": 28,
+      "dataset_row": 27,
+      "repository": "OpenAPITools/openapi-generator",
+      "issue_id": "OpenAPITools_openapi-generator-18338",
+      "before_fix_sha": "45a657f59d73e5da1d33715272f6e98fe6f7174f",
+      "query_sha256": "2ab4cda3e6691699ac96b329f4897763434ee437d59294725ade0915557cd38f",
+      "labels_sha256": "ab53c5670445b88c62dcfbf4aaa1dc30924862bbd75be0269412154d9dd52b8d"
+    },
+    {
+      "position": 29,
+      "dataset_row": 28,
+      "repository": "OpenAPITools/openapi-generator",
+      "issue_id": "OpenAPITools_openapi-generator-18379",
+      "before_fix_sha": "1471e7a0d065e3da419b391758f6b022b625a290",
+      "query_sha256": "263ade9db5911fafcc3a252e6d60a74319a66283055a5ca8031c45a69962630d",
+      "labels_sha256": "ab53c5670445b88c62dcfbf4aaa1dc30924862bbd75be0269412154d9dd52b8d"
+    },
+    {
+      "position": 30,
+      "dataset_row": 29,
+      "repository": "OpenAPITools/openapi-generator",
+      "issue_id": "OpenAPITools_openapi-generator-18478",
+      "before_fix_sha": "0768ddcd7c7bd8b03871486fd5f07ac0bb04d65a",
+      "query_sha256": "0e5784c7783452bd5caecb5c9139f0f1c09ac8a5cdef0288258bcea21c76447a",
+      "labels_sha256": "7cf9cc5d94446c8649c38c1a99a0884010ec8bba8f3ea22a63c327e22327cde3"
+    },
+    {
+      "position": 31,
+      "dataset_row": 30,
+      "repository": "OpenAPITools/openapi-generator",
+      "issue_id": "OpenAPITools_openapi-generator-20109",
+      "before_fix_sha": "474307675b9f1505fc7bd94eff6de63d9172cd02",
+      "query_sha256": "f50072cc89269404ad8339b278bc776be6fdd93b78d8762dbb7aacb8cc5bb4e6",
+      "labels_sha256": "6c839c3c72e30f7cd147fa424f1831358b65aafbc03738a810f238c2d81b0570"
+    },
+    {
+      "position": 32,
+      "dataset_row": 31,
+      "repository": "OpenAPITools/openapi-generator",
+      "issue_id": "OpenAPITools_openapi-generator-20391",
+      "before_fix_sha": "e1549037438b698f5cf654b92f52c3b25065a63c",
+      "query_sha256": "433967cc21c0f1a0d128c627ba751894f7a7e5ccb2fe2ecc0d806ff6a94c68a5",
+      "labels_sha256": "fb3ed357f13b64e841956bdbdf1e9f79e26f38274af978fbce45cffaf4449cdb"
+    },
+    {
+      "position": 33,
+      "dataset_row": 32,
+      "repository": "OpenAPITools/openapi-generator",
+      "issue_id": "OpenAPITools_openapi-generator-20887",
+      "before_fix_sha": "3b0bb0a73ddbd1d93afc1d618b4c6c923d0a70e0",
+      "query_sha256": "2047c0da8ee265d2e8e456f11ee18c25fe4b284614268faa60d0c14beaa380fe",
+      "labels_sha256": "cc53952c4cc47153ef019a3e3cf957241e61f8607d616cb0ed468e6a58b6e43b"
+    },
+    {
+      "position": 34,
+      "dataset_row": 33,
+      "repository": "OpenAPITools/openapi-generator",
+      "issue_id": "OpenAPITools_openapi-generator-21459",
+      "before_fix_sha": "046be5dba1aef8e3be88970966104cd60bd41f1d",
+      "query_sha256": "79ab1af269124a58238dd2573f6c9b41e92dcd3d7c289ecebc864f5ca7317787",
+      "labels_sha256": "0e9f5c5cf33e4d7a5dabc6d2b14e8a588e87f539acfc9e7c17ae55b8524fb4e4"
+    },
+    {
+      "position": 35,
+      "dataset_row": 34,
+      "repository": "OpenAPITools/openapi-generator",
+      "issue_id": "OpenAPITools_openapi-generator-21480",
+      "before_fix_sha": "d11d008e71e2bd58d7c0d50ce169e80f7500d3fe",
+      "query_sha256": "306f0204a1e547ed92fb71ff8b4a4ac2abf93294234fe8da272adf71f756cf06",
+      "labels_sha256": "5afed4154d90bb9b8365e945bd7c0cd04b2f29d71c2935983dad12d5d66e2b24"
+    },
+    {
+      "position": 36,
+      "dataset_row": 35,
+      "repository": "OpenAPITools/openapi-generator",
+      "issue_id": "OpenAPITools_openapi-generator-21899",
+      "before_fix_sha": "3f24026b87d7cacb0b642cec1cc717a2f733412b",
+      "query_sha256": "791cc53ddf59702402d77ea2f5bf71ac84cb82b065c559e14d6ee8aced8cbc20",
+      "labels_sha256": "288db4d90a0b7ae3303e8a2fe5e447a38718527da4a7b646057d8ced56dc5abf"
+    },
+    {
+      "position": 37,
+      "dataset_row": 36,
+      "repository": "alibaba/fastjson",
+      "issue_id": "alibaba_fastjson-3834",
+      "before_fix_sha": "c942c83443117b73af5ad278cc780270998ba3e1",
+      "query_sha256": "010779c61a7aae90355a829c17d766640a4bed8b6990e2e13030287522233646",
+      "labels_sha256": "8f9f8f1c19fefa1542b99e429b132794375b2e824dd74305a646984eda965a99"
+    },
+    {
+      "position": 38,
+      "dataset_row": 37,
+      "repository": "alibaba/nacos",
+      "issue_id": "alibaba_nacos-8202",
+      "before_fix_sha": "028075138c7f8fef66c0f5bdd476bafdcc99a2c5",
+      "query_sha256": "cfcfc8d8f0e3a70efd77380af8e37b5cc94abd54365f63b241b7a2d42b401db5",
+      "labels_sha256": "9c2dd870ef77307f9c92c18e51a43701ad7176c6a50a2a9eadbbbd1d277eca69"
+    },
+    {
+      "position": 39,
+      "dataset_row": 38,
+      "repository": "alibaba/nacos",
+      "issue_id": "alibaba_nacos-9024",
+      "before_fix_sha": "44538d131335f720f27cbd7fd036e4d8858321a1",
+      "query_sha256": "c990f93657a067237a7a9155ada890025073f67b6056201f0b6de276d8296c80",
+      "labels_sha256": "18602b2354137c2f5fa3fa63e225b7882a4f2086f7849d9f9bcbdcfcf3e3a925"
+    },
+    {
+      "position": 40,
+      "dataset_row": 39,
+      "repository": "alibaba/nacos",
+      "issue_id": "alibaba_nacos-9080",
+      "before_fix_sha": "cdb11448ac09b2a4f83efb96b971e88ee717657c",
+      "query_sha256": "3798696a4ef8db3625c3549886e68a3316a58e3fb0dbbb0d31dc8726e5348776",
+      "labels_sha256": "edecf613115024950799b7b620f666199d77def0eeffb4e850d15b70663e6775"
+    },
+    {
+      "position": 41,
+      "dataset_row": 40,
+      "repository": "alibaba/nacos",
+      "issue_id": "alibaba_nacos-9239",
+      "before_fix_sha": "af22d35d6f5bd15d0a5a9f3cbfeed7c820566388",
+      "query_sha256": "42a677babd19df10330fd8723bee63cae05036c98f0fed75bd9a6fc9ed5f5746",
+      "labels_sha256": "c93fd3348c56133eec899051717ffc137054497dc24b360f5c00fd81ed63d77c"
+    },
+    {
+      "position": 42,
+      "dataset_row": 41,
+      "repository": "alibaba/nacos",
+      "issue_id": "alibaba_nacos-10755",
+      "before_fix_sha": "c7a20bd13217bb795e5848293ebece1f196a6f62",
+      "query_sha256": "397a7ee7f7f5b459bb8d1d47d4352e1cbaf046391e5135761e9671c7d5477194",
+      "labels_sha256": "8892e715e079a8a140811ffb545cc5dde372a61c5000f8ec72e64c2277e2f6b2"
+    },
+    {
+      "position": 43,
+      "dataset_row": 42,
+      "repository": "alibaba/nacos",
+      "issue_id": "alibaba_nacos-10958",
+      "before_fix_sha": "86cf2082a9eb7ad2f63a339238deff5d1c344369",
+      "query_sha256": "b24386621756928cb1ba6e463b5b8bd525af333c3b05a216378f0cb56139595b",
+      "labels_sha256": "edecf613115024950799b7b620f666199d77def0eeffb4e850d15b70663e6775"
+    },
+    {
+      "position": 44,
+      "dataset_row": 43,
+      "repository": "apache/dubbo",
+      "issue_id": "apache_dubbo-11561",
+      "before_fix_sha": "59a62a66b2491d9b8359f0c230813ec4c387f12d",
+      "query_sha256": "302798e2e4424fd659c4e9c6574e0d8a339be5570cff78d1990c7f7344e4ba5f",
+      "labels_sha256": "4ed433b12d4a0d3d62b3eb9cd1a3ce3e05bb3b666cf6415cfc888d3a6fb400de"
+    },
+    {
+      "position": 45,
+      "dataset_row": 44,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-4071",
+      "before_fix_sha": "94f54835103fd6cfe58cf39075189fed92331710",
+      "query_sha256": "d9235946ed1d4f920449bc265acdd3ba98fb98e209af368ed201fcf941ce9e9b",
+      "labels_sha256": "626b4deaffb2cdce4a83b3f0fbd024ead0066a1df5a1f8db974f01fc1cf344e2"
+    },
+    {
+      "position": 46,
+      "dataset_row": 45,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-4457",
+      "before_fix_sha": "b62d3b2fdb831794b55832848dd3ba420f1ab86e",
+      "query_sha256": "397b6566454345ef010b4034e6d57562f616827a23272ec47f5bbc45a3df8956",
+      "labels_sha256": "00b33b0619f03de5f51f8d58bbce34393c546433c39aafdd2e1bbb9945e61dae"
+    },
+    {
+      "position": 47,
+      "dataset_row": 46,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-4569",
+      "before_fix_sha": "ee1c9b31ce313e14c8eb559731e427840d316643",
+      "query_sha256": "978447df135a097df2f151c3bdc1ba69a7a7cacc7fbaa122bfa026875523e91d",
+      "labels_sha256": "8aaebe6e260278104cb1e8fada1dc702c03a849f9763f1a44db50b6abdb236b4"
+    },
+    {
+      "position": 48,
+      "dataset_row": 47,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-4822",
+      "before_fix_sha": "c5f80713be085e44c575e6ca25baba497b7d078c",
+      "query_sha256": "e0bbcb795e3af1fd7d507b148f6e2415c933118472d37ba91dd8ef685fde686e",
+      "labels_sha256": "9082aaa10b3f062d1bc83a6a058067b2cd005d3fefe4d82b972e25db2888c313"
+    },
+    {
+      "position": 49,
+      "dataset_row": 48,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-5286",
+      "before_fix_sha": "d8c2930a204c34c17de7677629b3654f77878c6d",
+      "query_sha256": "c2cd12dce68e4c2083baa595481b3acef224c9530e47ea64a02bf8cbbf6f8802",
+      "labels_sha256": "023b2f659bf2a035250800f12b77eea0f7873412c96ea64d1aa1b9e8fd51f4fd"
+    },
+    {
+      "position": 50,
+      "dataset_row": 49,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-6124",
+      "before_fix_sha": "70495270f4883aadddb2aa3d7890c898ae497bdc",
+      "query_sha256": "81528e6a2fc1bebba8d397c176be995bf1158ab349835ef3a8a1a8c05caf21d4",
+      "labels_sha256": "a89bf0be219422826e3de8c64b9bdedcb3dc8ef84ac0d4779e8818ef94f7b383"
+    },
+    {
+      "position": 51,
+      "dataset_row": 50,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-6184",
+      "before_fix_sha": "61c4ba5009a9fe1fa2d68135e2349e85d556db3a",
+      "query_sha256": "28c497c170c5e578ca945661031acfc08e1589bc142a59f9ecc9a9f7fb892a84",
+      "labels_sha256": "5501e5d97d3f28b478a5642a0385e7536322add8b4f20a77793ddc353662cc7d"
+    },
+    {
+      "position": 52,
+      "dataset_row": 51,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-6618",
+      "before_fix_sha": "b4e6acca32d13dadffe853aff6a0b1d390833151",
+      "query_sha256": "5be24baa22b1e324e2198037457039f2b35414e09e0bfa174875b11457dc7530",
+      "labels_sha256": "3c0d1f68a3875fd83f8f37d29e682406992f85c788f6d195001daaab0ff5bc28"
+    },
+    {
+      "position": 53,
+      "dataset_row": 52,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-6651",
+      "before_fix_sha": "b00c82caccea8d8a23614c1854885d0a187e159e",
+      "query_sha256": "465319b7d05253fbaae10264ce56f7935b55f2c4baea0f863d04310b9f4580a5",
+      "labels_sha256": "6f1413f5073677ccd5fae255b944ac732b7953c5278b181f7a676039ad36bfa0"
+    },
+    {
+      "position": 54,
+      "dataset_row": 53,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-6786",
+      "before_fix_sha": "3dcba4b5cd13556def95327372e5c1e50449a166",
+      "query_sha256": "ab652600b1681d8cff5aecdfc1a30b83b5ebab5298e8573622cdd32b66ec16b9",
+      "labels_sha256": "57a77f5e06f70debf72083874ca76e73395ba1b89a51781f3a512328e7e06cd8"
+    },
+    {
+      "position": 55,
+      "dataset_row": 54,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-6829",
+      "before_fix_sha": "f4439c971c935e2427853589f816fffdcc9c36b6",
+      "query_sha256": "14e516351041dc4dddbfdc69f18ea03ec6216620753ee42cc8e647a0166007b9",
+      "labels_sha256": "e71fbce6ff1e6227f69419c9120f49fcfc4f5b2dcca8c7a7a31f2c6221497d4a"
+    },
+    {
+      "position": 56,
+      "dataset_row": 55,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-6909",
+      "before_fix_sha": "2246c32537297174a7e7b921031a14de42ffbcb7",
+      "query_sha256": "ab06f74348893446648d9f8f79fa73d47eb77606542091160b5817b574dfe58d",
+      "labels_sha256": "3e0352855cc886e9e33668ff988e3d1e1273adcc159a5586f8db89394bd85edb"
+    },
+    {
+      "position": 57,
+      "dataset_row": 56,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-7027",
+      "before_fix_sha": "646e2a4942c62eb36b1601a41ebc0828e8580804",
+      "query_sha256": "a14560f42c6e0cd3717fc96609100de93db6efd4aa725182c96780f621ab66f4",
+      "labels_sha256": "40d670de3fe6a56a5f526c287521bdf2ce40e10742ff7f04ff730a2f069d118a"
+    },
+    {
+      "position": 58,
+      "dataset_row": 57,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-7048",
+      "before_fix_sha": "2c5808b9fdab8cae63318c89f34ad48a1ab6e962",
+      "query_sha256": "6818ab2b546a21c4f6133d6466c502ec312ca918f1b307ef56df6e2353975e84",
+      "labels_sha256": "9dccb7ebc06d9e8b221d64326b98eb3993ff16d78fc3f3dc6fe41dba4236deb3"
+    },
+    {
+      "position": 59,
+      "dataset_row": 58,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-7073",
+      "before_fix_sha": "d79737788078707168c0258c4af0d800de32c137",
+      "query_sha256": "5d0c2f21e22f6af06461bacbcb549bc0340eb0624e2b45700953620e964fbf0b",
+      "labels_sha256": "0f0e7daa116bd00d2e1eab72238416071f2b2eb65afc316ae0c942e4e656fe75"
+    },
+    {
+      "position": 60,
+      "dataset_row": 59,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-7209",
+      "before_fix_sha": "d000ef947d7c99918ceba0fa451c1e29fd84ba07",
+      "query_sha256": "9899f9b9789742fbdab891d8bc64c4ac01fbc02bf2da70a6ae05bfc6b38812db",
+      "labels_sha256": "236bb4de806c7baeeca6f7cd44b54dc97f28581a87ad7cc1a17bd52ca63889da"
+    },
+    {
+      "position": 61,
+      "dataset_row": 60,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-7346",
+      "before_fix_sha": "dddd58d2cc8622eb70f55b447ffb772700c0e916",
+      "query_sha256": "e96fc8d08270771770e6819f3ce91b49737a8bacd6fce62c91f6b4d3603b1e3d",
+      "labels_sha256": "9d236a20d3b5d580b9b57164ff9a18f3d8df4e4978fd965f30084b620adfb560"
+    },
+    {
+      "position": 62,
+      "dataset_row": 61,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-7712",
+      "before_fix_sha": "9e4fd0e68a1ea6ab1b1f3344ac9ae79af29a32c2",
+      "query_sha256": "aae5efd3e1637cd6ae444044723a86e4769ffb01df553d56e29517b002b81191",
+      "labels_sha256": "2c0c8169f3cc58ea8f11184feea5f9d0025ff3d2cf2cf9e7f0c5431169b3644e"
+    },
+    {
+      "position": 63,
+      "dataset_row": 62,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-7863",
+      "before_fix_sha": "a33f1d1c72a785744f586ce2e92a45f25dd5ebd5",
+      "query_sha256": "bd43ea29d570fe6e77698f17049c3b3874d256bf90b177cdd16cbff159063838",
+      "labels_sha256": "430f34a0e2389b66ea638aa84c604a9fbe4989a9ac6d3a03b481e0112f7b423d"
+    },
+    {
+      "position": 64,
+      "dataset_row": 63,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-7917",
+      "before_fix_sha": "d2818da816edead05678de1839a53ed4cb6c2b39",
+      "query_sha256": "b2fab5399d9c8370238b1132ea5485fc8d24828139d8f52348bbec2fb8b6a862",
+      "labels_sha256": "732ee6828a2efbd13be0152d465d3c5edb7a786d13df54d26741f4ad8e021fc3"
+    },
+    {
+      "position": 65,
+      "dataset_row": 64,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-7960",
+      "before_fix_sha": "d2818da816edead05678de1839a53ed4cb6c2b39",
+      "query_sha256": "86700da8b9f13b7c04302253e31ed7939e77dd2a323e17eed255b0aa734e29d2",
+      "labels_sha256": "6e1701dfcd216d6aac7f607e58169271308c03db6a840cf29b6ce1720cc00bbe"
+    },
+    {
+      "position": 66,
+      "dataset_row": 65,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-7964",
+      "before_fix_sha": "d2818da816edead05678de1839a53ed4cb6c2b39",
+      "query_sha256": "69a556fde4031bed9d12edc56dfdc009a5780949a8be83fa83d63536fec1e7b8",
+      "labels_sha256": "8815ccfc0a29481a8737edd9b34fd27765b1a4c871594fe6935e9f6e1db9ec30"
+    },
+    {
+      "position": 67,
+      "dataset_row": 66,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-8027",
+      "before_fix_sha": "af43a3e71f2bdb4765294f7d6314b1428737849d",
+      "query_sha256": "b077afbbada9906943d746223a79f6aadf52835a3e3de7bef898bb9ff5021f41",
+      "labels_sha256": "430f34a0e2389b66ea638aa84c604a9fbe4989a9ac6d3a03b481e0112f7b423d"
+    },
+    {
+      "position": 68,
+      "dataset_row": 67,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-8054",
+      "before_fix_sha": "af43a3e71f2bdb4765294f7d6314b1428737849d",
+      "query_sha256": "056cfef770dc033d0388818940e05002459fc536bf50f3f2b2eca37c20c0db45",
+      "labels_sha256": "2e9cbeca4624a08f57913b606402ba492ce9284c7507f57a27e3603ef90bb2a0"
+    },
+    {
+      "position": 69,
+      "dataset_row": 68,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-8099",
+      "before_fix_sha": "0f0324a7dd9b2e994aeb4a4f5c8631f8465daae5",
+      "query_sha256": "cf425e2d5d26dac188d5ddc5c76705035fb6d596942a008c840db897289f42f4",
+      "labels_sha256": "6ce2559d3945ee8b66b7f3b1866ea7d16c1ebfe5adb902cbd180ff1dddc7f95c"
+    },
+    {
+      "position": 70,
+      "dataset_row": 69,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-8240",
+      "before_fix_sha": "4be8fd43720c8635fe135404a7fd000c00bb2a15",
+      "query_sha256": "89f242b0a2d5de1d06df00c5ec26f37a538b353c250a8762d0b8d941c8ef211a",
+      "labels_sha256": "0ec7d369bab3e89ac27d10d66d4ec7d0d458164d834f80317fb1725594c8d4b7"
+    },
+    {
+      "position": 71,
+      "dataset_row": 70,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-8404",
+      "before_fix_sha": "86d59d2485b5fed162db3743e11c0902de3e34ad",
+      "query_sha256": "c1afb35fb590f86b415f8eeb5bc5a8138fe9fa1c40d41d33d158a8ca55cf0b5f",
+      "labels_sha256": "c471e9f16a872e1319c3a0d4b0b36d95071cc4ac5b2bf9cf982d4896439dbd89"
+    },
+    {
+      "position": 72,
+      "dataset_row": 71,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-8585",
+      "before_fix_sha": "71ec1eda49277a47815159cd3d118854c8dcb3c4",
+      "query_sha256": "de325e4e899212fad241f9cbd97e0c1d3dc7475a371a2fc1301c5b32a5931ee4",
+      "labels_sha256": "5e1733b05335c427e9f6ad40b9b925aba401152de4c764290467541c64229d4d"
+    },
+    {
+      "position": 73,
+      "dataset_row": 72,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-8484",
+      "before_fix_sha": "e5e38396ba32293b3bd40a5a40ff402d42dce928",
+      "query_sha256": "5fd921eb32aa3e0c1384c506d756d675c403d64e28fcf0615656c98ddf8309a3",
+      "labels_sha256": "f5a38ff922bb1ea6014d99214d0a8a4595cfafb1b32754f882fdd987f23436b7"
+    },
+    {
+      "position": 74,
+      "dataset_row": 73,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-8654",
+      "before_fix_sha": "e7eda2c95763a79921f39627e6a0fcbf3b8442c6",
+      "query_sha256": "03c181502390634bc86fc67b246639f56585edbff3153dcdc9fb1228813cc652",
+      "labels_sha256": "9ab0f37fbe077a27ae94993771114455c32b7627f9c34cf1a7c21e78901fda48"
+    },
+    {
+      "position": 75,
+      "dataset_row": 74,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-8766",
+      "before_fix_sha": "78575af0b8ddd409ea71facceb87c144951269ae",
+      "query_sha256": "d2ceb56e5f777821eeff8753b637e66ea2cd9510c5377efacd31f36cf86ef325",
+      "labels_sha256": "037ba3bb2bd6b121580b2c7f9c1283cd1f0e439c101588f5a4bae0666227ab35"
+    },
+    {
+      "position": 76,
+      "dataset_row": 75,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-8807",
+      "before_fix_sha": "e75554d5a8b7708d5a8a5ae9bd723b614f8adf7c",
+      "query_sha256": "802ae63f4ad3ac9f3a8e3deafda3098e545c80aaa270b2e52f0d5106ef17c565",
+      "labels_sha256": "c47e7a2336ee3e02e7fc283419d0dbca023dd0ae0cbd7fcc48290218fed07cd5"
+    },
+    {
+      "position": 77,
+      "dataset_row": 76,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-8986",
+      "before_fix_sha": "804847e87765f835afa147887f9507b8a41ae08c",
+      "query_sha256": "8546a3dc0c13518d518cdca6dd96540818172c06b68ea98bb558cdd63d1b9944",
+      "labels_sha256": "236bb4de806c7baeeca6f7cd44b54dc97f28581a87ad7cc1a17bd52ca63889da"
+    },
+    {
+      "position": 78,
+      "dataset_row": 77,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-9101",
+      "before_fix_sha": "0548593b30466e527f0591e757e6efa204ab793d",
+      "query_sha256": "18af8803bc2d2ae23da920e25a053fff7ae208068f3194bd6e743f108a471785",
+      "labels_sha256": "1a7799932afbb0466893ca26b72e628c481306b9b545e6d8f66d97ee7514087b"
+    },
+    {
+      "position": 79,
+      "dataset_row": 78,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-9107",
+      "before_fix_sha": "a3afb05cb32f6c63fe8af5aef7a86ad1a4d5797f",
+      "query_sha256": "23d3bc9c73269eb03de910db155a7ddd92ea18bda6595207de9cdf7dfd383bb5",
+      "labels_sha256": "7a7571024e561624256fccfcf5197767ea4beb245f80f51552f8b46d6b7654db"
+    },
+    {
+      "position": 80,
+      "dataset_row": 79,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-9214",
+      "before_fix_sha": "66d4a26eaaf648af78e5238899fab069f2546978",
+      "query_sha256": "7dada943c1063daefddeca2fca8bf376b3af629863f1df4bda96958016d1e397",
+      "labels_sha256": "77059adc39393c62f32e3b68f246352e364f8b2ed897431fa7360f3044d0758c"
+    },
+    {
+      "position": 81,
+      "dataset_row": 80,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-9334",
+      "before_fix_sha": "854369aa38ce574ccf931b99bdb799a6fb533183",
+      "query_sha256": "eb2a5b2844e04e4315558496b7bf73a0a0ced98f0271b7ea167d43fd21132afb",
+      "labels_sha256": "55f693231a451323fee1d7ab729bb5f44ddcc223b67b377613434f20d3e75a91"
+    },
+    {
+      "position": 82,
+      "dataset_row": 81,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-9417",
+      "before_fix_sha": "46b7a98de020db637cfc1112010fec1f9c999bb7",
+      "query_sha256": "123ddac9f40eebc55b8c3143c16b52ba8c4299671ab859ab3c803f2b99bbfd75",
+      "labels_sha256": "77ab3ea254bdb3110fa66d34251bbfa5555082386225568546477c4651627b82"
+    },
+    {
+      "position": 83,
+      "dataset_row": 82,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-9444",
+      "before_fix_sha": "cd6bec6291d94fefb3f59ca62c7c328305d363e0",
+      "query_sha256": "50cd781d5b9a636ae3bf99592e5812760a8ac687fce6859c06b7ba495ff49c79",
+      "labels_sha256": "f5a38ff922bb1ea6014d99214d0a8a4595cfafb1b32754f882fdd987f23436b7"
+    },
+    {
+      "position": 84,
+      "dataset_row": 83,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-9480",
+      "before_fix_sha": "8956768406da0c9fc50dd36e030a5cf4de90a38b",
+      "query_sha256": "605b852ddb1fd0f252dac1725577a3dff13d6df5dba55faf7b7ea85bbd31099e",
+      "labels_sha256": "eccc6fa22d2dce282726d40d308c05b4daa210c171bb517ed7494bc5f9576cd2"
+    },
+    {
+      "position": 85,
+      "dataset_row": 84,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-9579",
+      "before_fix_sha": "2f89371f87ece782ac1ad90611ff5b2d12fc3cd0",
+      "query_sha256": "ac840464f4f3442004bcc735cd5230fc78fca6a9938ebddf7fa6bc98efadc665",
+      "labels_sha256": "2d300af3cec53ac11b170668631530abe4baddfd19cb03c7e12c5a677c1da0e2"
+    },
+    {
+      "position": 86,
+      "dataset_row": 85,
+      "repository": "apache/rocketmq",
+      "issue_id": "apache_rocketmq-9718",
+      "before_fix_sha": "47c07a97242bd979c4ce97c51efc350f3007882a",
+      "query_sha256": "c9cc0b9ab4d05428e371400815f34f92c69f71126b782a068d9f21551cff1e36",
+      "labels_sha256": "b51be1fee3bf394843f08357ea344b759e416582c342b1fd79f520355b0adcc9"
+    },
+    {
+      "position": 87,
+      "dataset_row": 86,
+      "repository": "assertj/assertj",
+      "issue_id": "assertj_assertj-2364",
+      "before_fix_sha": "c91eb66ab36c2d733b1c5ec3bcbb5c8b1410278a",
+      "query_sha256": "70f44cf4ae80b58da261f7e46e7d02f0083af726ec063158f70a997459a15e0e",
+      "labels_sha256": "987312a4c842437244a273c7851d5476c4baddf50fd64b9bd0a60aedda5e211c"
+    },
+    {
+      "position": 88,
+      "dataset_row": 87,
+      "repository": "assertj/assertj",
+      "issue_id": "assertj_assertj-2445",
+      "before_fix_sha": "2839906331e8a81566d977d75ccf9dd3d19ed19e",
+      "query_sha256": "f6911a142ab10ca4f78a414896e207617703c22fe5d264a0c3d1b4bcc88a6874",
+      "labels_sha256": "b37d5aea5ee17f63e9a98e4de38d557086c91b7e4ea605f6c856336471f4469f"
+    },
+    {
+      "position": 89,
+      "dataset_row": 88,
+      "repository": "assertj/assertj",
+      "issue_id": "assertj_assertj-2549",
+      "before_fix_sha": "92548d8916425787c8a60e6dea638b285825ca12",
+      "query_sha256": "1a6ecdcde67d9a7ba4fd17f7ed816fb91ea81a9bc2e6f987f6eb78e9bd7654f5",
+      "labels_sha256": "b0d471fa5ff0a5cde08810d508bbde582ec9084a69f4228bb48a4a8c864b92ad"
+    },
+    {
+      "position": 90,
+      "dataset_row": 89,
+      "repository": "assertj/assertj",
+      "issue_id": "assertj_assertj-2685",
+      "before_fix_sha": "d5180a6d7c1af6ac7272268ee87dad54ae01ee7c",
+      "query_sha256": "223b8e226b1bb9462f186b3aff2d70b31167f234ec768443f83077e42cfe1e8a",
+      "labels_sha256": "a77dbf61146105d458f94bcb56e4b6149cd54fe52e61826e2b79a2c9d0abffaf"
+    },
+    {
+      "position": 91,
+      "dataset_row": 90,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-10839",
+      "before_fix_sha": "eeee48f2a6d9884304e871e682d24c309e488731",
+      "query_sha256": "c1e9828f74aed3f94de22e420d100fdab76eea76ad0f18c7f2b5cd0222ba5bd7",
+      "labels_sha256": "86b9d1b398192ddf297da64d0832d5569aad9a2d47d5e77cdfdd487e8919678c"
+    },
+    {
+      "position": 92,
+      "dataset_row": 91,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-10840",
+      "before_fix_sha": "2a6a18a31978aa468db669b564929efd00c321c4",
+      "query_sha256": "c576b359a78769530cdaa739616da5b4b508105ebafec83bca02e3935f12da1a",
+      "labels_sha256": "325d831ee9648e7bf58356f158c21c9d205ce002e11ad5c3f75116bf3ac3c936"
+    },
+    {
+      "position": 93,
+      "dataset_row": 92,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-10958",
+      "before_fix_sha": "7a9913aa64f911e41eae958b757e73a5d2f93205",
+      "query_sha256": "46b817729e0ae6a27f64ffda6f49672ec90daff2d4c83305d9ad695e9a922b9a",
+      "labels_sha256": "9e7545fde1090147f079af9f2d3d17a436b4905d90e1aa1e9998eb8d3b913141"
+    },
+    {
+      "position": 94,
+      "dataset_row": 93,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-10963",
+      "before_fix_sha": "f37c34ba5bde9e876d89bb15e3bf340c17f73470",
+      "query_sha256": "6c4b0c08d7e969e61c5b69bf6f281f4546f33678605dfa09187830e4d7e1efb4",
+      "labels_sha256": "d47c3397d6e92cab1158ca2abb34fd2b0ce57b1b8eb808260e79ee66cb5f528f"
+    },
+    {
+      "position": 95,
+      "dataset_row": 94,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-10967",
+      "before_fix_sha": "988cbe38621df6cf079c975fc9ca87b45a3c4af9",
+      "query_sha256": "a81a2489ae140062136244b08aa24e89397fd0957c0947f50306abf8a3da65e2",
+      "labels_sha256": "307ebf9c86e2d6901e64149c158894fe4d34ff515b002937d7bc1a6c11445a73"
+    },
+    {
+      "position": 96,
+      "dataset_row": 95,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-11020",
+      "before_fix_sha": "216d45526c00eaa478b415d59064894a1e1efdae",
+      "query_sha256": "bfead88ada7008d499a4b2e96df4669c784c3c51c7194332a796d35b96552a0d",
+      "labels_sha256": "faec9fa23bf00f2b37d4e8501b78c724ed166e87fe70dbae0482cc19a3adf6c3"
+    },
+    {
+      "position": 97,
+      "dataset_row": 96,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-11085",
+      "before_fix_sha": "34cd8fa5972319051cab258e7eb9055cb5c3377e",
+      "query_sha256": "c82ea6c398877c5f1296e801d041f084f02ae5c44d2a9dd3310773e01f27f468",
+      "labels_sha256": "43d878469be7afc89f0a4cee5bbfeaed1ccda6d61317c3a139cacce6ffe46b8e"
+    },
+    {
+      "position": 98,
+      "dataset_row": 97,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-11270",
+      "before_fix_sha": "f2381d045c5f4ff4b8ef1ec3bba8ada6332dfb30",
+      "query_sha256": "42904b8526c2cf449c8a8cad280177743debe3867b3fe9ee60bdac567989bb3e",
+      "labels_sha256": "7b9139af837d258f0f74223b28c9ece47734c2801a7168a3b07cd8d54715241f"
+    },
+    {
+      "position": 99,
+      "dataset_row": 98,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-11383",
+      "before_fix_sha": "9c6881011d156f5bf03b15561243656095acee82",
+      "query_sha256": "ae3d2cd6c6d0b6a4cc425f873508bbcc53ee7510ec025405dac18d955dcf3a86",
+      "labels_sha256": "270b82d7ff7e16e80ab4eab5a984e1d5941ba7d58aa1f9ac4b006c530ac51a8c"
+    },
+    {
+      "position": 100,
+      "dataset_row": 99,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-11468",
+      "before_fix_sha": "cffefba904f8d47f7bf9a9d9b053f5d33ea2afff",
+      "query_sha256": "51f0ebe363f2949e55d7aaa062ae9b1547bb1fd5b7cd008c97cb33ada6f3dfec",
+      "labels_sha256": "5689bbf036848959b90735878df86bfec9b97ed137d9b629642a2b68dfaa9139"
+    },
+    {
+      "position": 101,
+      "dataset_row": 100,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-11926",
+      "before_fix_sha": "39686271628948d1cc0f7c894af1766e05b66a4a",
+      "query_sha256": "51401a28d455e5cfb7cf5a79832f7a0606e2f3b5dd9e35ee8f3aeb0e865e9ae2",
+      "labels_sha256": "c26bcc38902f7c6e92d96a762469c5c6a559d0c33ee54907a26c6e6370f1b8da"
+    },
+    {
+      "position": 102,
+      "dataset_row": 101,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-12372",
+      "before_fix_sha": "31d820c0315aeacddb78beb84ada60e8d2dd13ac",
+      "query_sha256": "8526cedb2804f0b023679bff1bdc3599535d7e3afc41f9096b5bb6fb4e3179c3",
+      "labels_sha256": "1673f33dbed7179060a044ad08dd0a9b4bd7d29a7ba991f02377db3b00db2fec"
+    },
+    {
+      "position": 103,
+      "dataset_row": 102,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-12444",
+      "before_fix_sha": "f1275666a544f4d3c30f1e7b7c3ac72565278da9",
+      "query_sha256": "752537b8e9ae0cd23dba119cd81332a119cd296e871d3c62ae630bb89a002db0",
+      "labels_sha256": "233011f29bc87648d139d96e106a532f9f84cc4cf7b06ad89cf5d39102dd069e"
+    },
+    {
+      "position": 104,
+      "dataset_row": 103,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-12831",
+      "before_fix_sha": "fdcc63fac125d4b8caa657512b4894727b1c1a4b",
+      "query_sha256": "00550f0496185b3208d17b5668eefeba0d77149ed41356ed0c335538f08e3a66",
+      "labels_sha256": "bdc624e2ffef762b721f2df55400f62c0af67104a6c25ff280e14e42609b6969"
+    },
+    {
+      "position": 105,
+      "dataset_row": 104,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-14497",
+      "before_fix_sha": "3b290185c1657a5d96daa0146ba9cc843fc5bb04",
+      "query_sha256": "6839d309f2ff2b847063d770a320abca993db57a4e647aa7d53ff8f2bed86847",
+      "labels_sha256": "a2c110b12c1896f599ff9f628caeb0de321483c6b6b172cbf27978172342417f"
+    },
+    {
+      "position": 106,
+      "dataset_row": 105,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-14978",
+      "before_fix_sha": "610cff300ad71632ea21fea344c3e27d12987777",
+      "query_sha256": "72d34f0df540d3a0956baaaee9a7e3d64c1fc15419044246806ab4e9bf4ffb9c",
+      "labels_sha256": "c5cb46c4b81c7920f72bff634777651149532ecd53774fca617fd8956162fcdd"
+    },
+    {
+      "position": 107,
+      "dataset_row": 106,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-15092",
+      "before_fix_sha": "a2c17a8f4ff9df426e632ee57afb8b119a46f996",
+      "query_sha256": "4a811518671adf9f2170394ccd275874a1c4d2f1f4c6706ea6df0735a8edc382",
+      "labels_sha256": "6684d44f93c57dca97a9299a5fce6be8495d63a0fa8e53bc4b56e38a82c4a7da"
+    },
+    {
+      "position": 108,
+      "dataset_row": 107,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-15153",
+      "before_fix_sha": "b0961ea6a54e1d3b920857e708cfc1cac8c3734d",
+      "query_sha256": "0feb29e3960c268e975b5b388f7e86ed4d2239786e5fda989211b244e94fe9c1",
+      "labels_sha256": "01bd45048a3b24089fad32fa214ec4c9715e67262ab9fb46b3563da09ae65708"
+    },
+    {
+      "position": 109,
+      "dataset_row": 108,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-15154",
+      "before_fix_sha": "ab017aeb1f5d8997de68d42bf226181a006e93b3",
+      "query_sha256": "33c5998df21e3ca61402b2d54b67826a352995f0076fee6dc7373a780917cc82",
+      "labels_sha256": "59490b9222558aa1faf414377bdc481ea5d1e423fea8555ff3018ed8f6bc4028"
+    },
+    {
+      "position": 110,
+      "dataset_row": 109,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-15175",
+      "before_fix_sha": "77ffdbf82734407f37313ae94df80caced47336b",
+      "query_sha256": "b3bbefaf1065e7b2fd97b1d268ca1c333e5183891936badc5241cc7194413eca",
+      "labels_sha256": "134f266d9592b206004e334899e4a347efd287d0b048c070b4f0d26c6df7f96c"
+    },
+    {
+      "position": 111,
+      "dataset_row": 110,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-15492",
+      "before_fix_sha": "d32c27b87650da899104201a82b5220ed6c4234a",
+      "query_sha256": "dde721072ce413e96b2723cbc10e574494a817b20d86704b4323dd78913d13ae",
+      "labels_sha256": "96026031dbda9799a3c2df2ecb55593922503c20e8fa4b94ef6316b13907dd0a"
+    },
+    {
+      "position": 112,
+      "dataset_row": 111,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-16252",
+      "before_fix_sha": "6e0a0bf7b57e725f98dd79ffedf523fb7679f267",
+      "query_sha256": "34363129257b44d22d61704ceed38bc5c53fae9febb423cb7ab8bef93be6cb40",
+      "labels_sha256": "336ee8819cae989c68887d872754672833bf7e3368bbc48ae2baf4445f8257c1"
+    },
+    {
+      "position": 113,
+      "dataset_row": 112,
+      "repository": "checkstyle/checkstyle",
+      "issue_id": "checkstyle_checkstyle-16646",
+      "before_fix_sha": "9fb55040e23d26b304d7c212d5a59b68ad62aef9",
+      "query_sha256": "101aad656c8ecc88f07d079bfd4c1d380a0eed3b390bac514308bd4171276c4a",
+      "labels_sha256": "5f417015b8897a129f12efaa85cdf01cf17347b2d621390719de2610f2b37d46"
+    },
+    {
+      "position": 114,
+      "dataset_row": 113,
+      "repository": "google/gson",
+      "issue_id": "google_gson-2060",
+      "before_fix_sha": "710a76c8b8835e36935c62024001ba6b91ceee01",
+      "query_sha256": "8aff384332f4a80e9253a7f3b72bf50416628c73655b7799af76bfcb3eef6840",
+      "labels_sha256": "8c23cf15c5b939b2f06452956d6811a3c40e5a1871eb98845783cc8c37efdf2c"
+    },
+    {
+      "position": 115,
+      "dataset_row": 114,
+      "repository": "google/gson",
+      "issue_id": "google_gson-2061",
+      "before_fix_sha": "be0a1f4ff74bcd01580887cc9f3ec592d773f24c",
+      "query_sha256": "f2f216a10cf598dc231fcd5bcf82b835e6a6e52614f1af021d70644af1231303",
+      "labels_sha256": "c99f3364cf6cb5b6f1aef0f96acd66789896d1ef4c2c3ad4b3601dcc53b50e2c"
+    },
+    {
+      "position": 116,
+      "dataset_row": 115,
+      "repository": "google/gson",
+      "issue_id": "google_gson-2071",
+      "before_fix_sha": "e2e851c9bc692cec68ba7b0cbb002f82b4a229e4",
+      "query_sha256": "e24dcf650aa4d65f544591e1a55a98e18f2cdc69d0d537b59cf30af446879648",
+      "labels_sha256": "b52e9a8cf396fa522cb0955368eedcf24541e36b6d2079a01d23d0086023925c"
+    },
+    {
+      "position": 117,
+      "dataset_row": 116,
+      "repository": "google/gson",
+      "issue_id": "google_gson-2130",
+      "before_fix_sha": "15b9fa9c31d4137ad6d46f746524a5aa43eefd28",
+      "query_sha256": "29b4d3e216edb0969f9e417b0cc1eeb8549499b077d282da3b7d14e677cccc2f",
+      "labels_sha256": "abbdaf77554f196d955620751cf2a0d49ebcb3090e5ec44f4ed6e3d8b608f790"
+    },
+    {
+      "position": 118,
+      "dataset_row": 117,
+      "repository": "google/gson",
+      "issue_id": "google_gson-2134",
+      "before_fix_sha": "96ab171eb48dcea94fd9b8f425f65c531e6c3aad",
+      "query_sha256": "5a809817be4c3fc68fb9b21297b43f9c08e483d4005fda93985d7294fb62af2a",
+      "labels_sha256": "dc93eb92a7ebb4f7b6eabbbc8fc1a394508e52b103d51a3cf03bc7f0b5bef50e"
+    },
+    {
+      "position": 119,
+      "dataset_row": 118,
+      "repository": "google/gson",
+      "issue_id": "google_gson-2153",
+      "before_fix_sha": "a45c55739f4e5eb25e9b67a8b7e2bfad25851fb6",
+      "query_sha256": "219f34b7299e755964ba7c7e50ec13356312d04aa5ecd1a8f3a5b3d0a57ef782",
+      "labels_sha256": "84e5546ddca9dce1ffad4e6a79768268ded181127e16d6d15a6ab08ca35432b4"
+    },
+    {
+      "position": 120,
+      "dataset_row": 119,
+      "repository": "google/gson",
+      "issue_id": "google_gson-2158",
+      "before_fix_sha": "796193d0326a2f44bc314bf24262732ea3e64014",
+      "query_sha256": "70049d66034fe7a5a4c6f8021760c9850430050c3f88c4b78bcf758112a34ebe",
+      "labels_sha256": "f9156ee724772dc751b4e5f9c6ac33419f76a8e97cf5fc5368c50b9e3d23b385"
+    },
+    {
+      "position": 121,
+      "dataset_row": 120,
+      "repository": "google/gson",
+      "issue_id": "google_gson-2214",
+      "before_fix_sha": "28609089faa747f2ad5730281c14093ab40d6fda",
+      "query_sha256": "c39d08cd555ad771e3f29703e092cfcd01577709f4cbe8c1041ba763dd392f89",
+      "labels_sha256": "0d7080d85413df422db63fedba743bfbe7451c504f6f207d2b8b74eee6dd6c1d"
+    },
+    {
+      "position": 122,
+      "dataset_row": 121,
+      "repository": "google/gson",
+      "issue_id": "google_gson-2364",
+      "before_fix_sha": "6d9c3566b71900c54644a9f71ce028696ee5d4bd",
+      "query_sha256": "46aee37b22ec71a56a18c56824ad529b80355e00720165ad62055078ed8f46d6",
+      "labels_sha256": "6c9f2dc74f1c625f9add0b7aafbb77af7171d46b5604f1baa14e1289c8f8a934"
+    },
+    {
+      "position": 123,
+      "dataset_row": 122,
+      "repository": "google/gson",
+      "issue_id": "google_gson-2376",
+      "before_fix_sha": "6d9c3566b71900c54644a9f71ce028696ee5d4bd",
+      "query_sha256": "c2014b4d9bfd928760055261d564b8642791fbac57272780ce92c9c33b7f8327",
+      "labels_sha256": "5dd5abf6f2ffff6cd3168256e2a31c199cf37cc357afd12f7132483ef92d3009"
+    },
+    {
+      "position": 124,
+      "dataset_row": 123,
+      "repository": "google/gson",
+      "issue_id": "google_gson-2410",
+      "before_fix_sha": "e7f85dff8a17928fd3f0451e59f76ee72764430c",
+      "query_sha256": "be01661aa673fac33bbcfd1c2d8085ccb6a271892ed35f1c46aaa1fafa00379c",
+      "labels_sha256": "0726991517f2286c4145fbe80f413a767489a2780b5a7a4e4cd1e3f68009152e"
+    },
+    {
+      "position": 125,
+      "dataset_row": 124,
+      "repository": "google/gson",
+      "issue_id": "google_gson-2420",
+      "before_fix_sha": "6d9c3566b71900c54644a9f71ce028696ee5d4bd",
+      "query_sha256": "1090380b305502a7f741b71ebd45f1e0a53e5118be7bc73aaded87c73959850d",
+      "labels_sha256": "c4acacf9c5fe1a35d5baac2b88cc39167689c493bfb5256c4f40f777cf24bd68"
+    },
+    {
+      "position": 126,
+      "dataset_row": 125,
+      "repository": "iBotPeaches/Apktool",
+      "issue_id": "iBotPeaches_Apktool-3113",
+      "before_fix_sha": "5cd94d6aa0bb8824ffa2bfbecb6f4747a0916547",
+      "query_sha256": "17213376aeabaebaaa5529867ef4a33d3d2c7bf4f9a67a4377a100ab701fb5a4",
+      "labels_sha256": "ebf4ed014b2388a1deb04625c57c62a24626ffe1f55b7c20307d65fbbbdfaeb3"
+    },
+    {
+      "position": 127,
+      "dataset_row": 126,
+      "repository": "jhy/jsoup",
+      "issue_id": "jhy_jsoup-1763",
+      "before_fix_sha": "72612480cfc5a8b3c6ca31097cfd908121a638da",
+      "query_sha256": "a3bf00c58ea5acfd988ee123339a51b917fc6d9f258abc0c165f1034977e0ca2",
+      "labels_sha256": "8fd04a2439605df8dfec616d144d69bbc40b28f51169f353e1c5f93931e9f32a"
+    },
+    {
+      "position": 128,
+      "dataset_row": 127,
+      "repository": "jhy/jsoup",
+      "issue_id": "jhy_jsoup-1848",
+      "before_fix_sha": "23ea77ef4b0b79b7a0033ea218a45c0d4e45af83",
+      "query_sha256": "3b23d8a85919fe847b9bfbd0c4f9e244041dcae7b163b3336fd08afe3551ba21",
+      "labels_sha256": "cc7920030e710d329d990794550718fe3bf91a5f19a18ad755b184ded0268f46"
+    },
+    {
+      "position": 129,
+      "dataset_row": 128,
+      "repository": "jhy/jsoup",
+      "issue_id": "jhy_jsoup-1871",
+      "before_fix_sha": "1762412a28fa7b08ccf71d93fc4c98dc73086e03",
+      "query_sha256": "99846e709c6e9b02655896f534686a62251da077f91be6855ab71c2db1e70d3c",
+      "labels_sha256": "8fd04a2439605df8dfec616d144d69bbc40b28f51169f353e1c5f93931e9f32a"
+    },
+    {
+      "position": 130,
+      "dataset_row": 129,
+      "repository": "jhy/jsoup",
+      "issue_id": "jhy_jsoup-1950",
+      "before_fix_sha": "f284d35658a8ec46a4caca07b495dc66691cbc17",
+      "query_sha256": "5530693f9fa146ad27b508318a5c2c5fbe44d945ee0eda270e00394832998f15",
+      "labels_sha256": "71a09493fd1dc616cf9d198657816cf3df83beee9fe1dce67129c05a3ee95796"
+    },
+    {
+      "position": 131,
+      "dataset_row": 130,
+      "repository": "jhy/jsoup",
+      "issue_id": "jhy_jsoup-2010",
+      "before_fix_sha": "0cfc14c8d99885f17b5f1bd73b0571d3e29f0b41",
+      "query_sha256": "d9f08dd2cabaab5a6a3c9e4fe26bff42ec6809c24dfa70dea3f1eeebeacc77e3",
+      "labels_sha256": "eb70224d2e43c7146f55da4bb8715bcf68cbdd169d760726d8de77b9297181c9"
+    },
+    {
+      "position": 132,
+      "dataset_row": 131,
+      "repository": "seata/seata",
+      "issue_id": "seata_seata-4056",
+      "before_fix_sha": "9d5ff402d3b25f7e360cb6ebae40148d23dfdf72",
+      "query_sha256": "fbe7c9ebd3480d8d7e91a3ff4eb7cab5686eb929d09f0cfdea51bbee218acded",
+      "labels_sha256": "9ce57f147e4f726700c4af50687a414d5d68226569a0959a960b15d0da959520"
+    },
+    {
+      "position": 133,
+      "dataset_row": 132,
+      "repository": "seata/seata",
+      "issue_id": "seata_seata-5120",
+      "before_fix_sha": "0827ee514d778ec2e6d2d96dfc698ddebe0287c3",
+      "query_sha256": "ae52ab7e7c70e0208a5d341d3e2cd317bb9f2edd6ecb8f82f53526e87c364b43",
+      "labels_sha256": "fbba36a79b707d79bd7df49779bbab2007ec23e9acc20021945b3d817aa7d81f"
+    },
+    {
+      "position": 134,
+      "dataset_row": 133,
+      "repository": "square/retrofit",
+      "issue_id": "square_retrofit-3759",
+      "before_fix_sha": "6cd6f7d8287f73909614cb7300fcde05f5719750",
+      "query_sha256": "b1e96cebf64c79ada0d3fe195e91ee9bc19eaafc0fa1bf164566266a7484bf2b",
+      "labels_sha256": "c16c9a7e23b4b5c93c6535dc9e4b9c5aa660779af4eb6d773584053838adcf96"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "author_checkout": ".runtime/locagent/upstream",
+  "records": "datasets/locagent_full_swe/records.jsonl",
+  "gold": "datasets/locagent_full_swe/gold.jsonl",
+  "data_manifest": "datasets/locagent_full_swe/manifest.json",
+  "selection_manifest": "data/splits/swe_full.json",
+  "inference_endpoint": "http://127.0.0.1:8106",
+  "server_manifest": "artifacts/services/locagent/server_manifest.json",
+  "max_context_tokens": 32768,
+  "max_new_tokens": 2048,
+  "request_timeout": 600,
+  "num_samples": 2,
+  "max_steps": 20,
+  "temperature": 1.0,
+  "seed": 42,
+  "max_samples": 2294,
+  "case_timeout_seconds": 7200,
+  "min_free_disk_bytes": 10737418240
+}
