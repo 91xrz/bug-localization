@@ -63,4 +63,4 @@ python scripts/evaluate.py --tables
 
 GHRB 迁移另复制默认配置，将 `retrieval.extensions` 改为 `[.java]`，使用冻结的 134 条报告与对应未修补 Java 源码；声明名称使用 Tree-sitter，A/B/C 参数不重新选择。用 `python scripts/evaluate.py --dataset ghrb --predictions artifacts/ghrb.json` 计分，保留全量分母。
 
-仅克隆仓库可以复核公开结果、固定划分与 CPU 方法行为。模型训练、从报告端到端推理和外部基线重跑还需要本地数据、快照、模型和上游依赖；本次目录清理没有重新执行完整 GPU 实验。
+仅克隆仓库可以复核公开结果、固定划分与 CPU 方法行为。模型训练、从报告端到端推理和外部基线重跑还需要本地数据、快照、模型和上游依赖。

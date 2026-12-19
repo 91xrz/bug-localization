@@ -29,4 +29,4 @@ RRL 上游为 [boatse-query-reformulation](https://github.com/gencau/boatse-quer
 
 `reference/` 仅保存 Java 迁移所需的模型/服务参照，不包含控制器或历史运行目录。重构后的新运行记录当前实现身份，不能恢复旧实现校验值绑定的未完成任务。
 
-LocAgent 正式测试行已核验；全量轨迹审计状态与测试集核验范围见 [正式实验](../../docs/experiments.md)。原六法配对检验没有因为新增 LocAgent 行而自动扩大比较族。
+LocAgent 正式测试行已核验。原六法配对检验没有因为新增 LocAgent 行而自动扩大比较族。

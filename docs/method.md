@@ -43,4 +43,4 @@ L = softplus(-s) + 0.125 * ((s - t) / 4.907723735087369)^2
 
 训练三轮，学习率 5e-5，四报告梯度累积，微批 token 预算 8,192，梯度裁剪 1.0，weight decay=0。Max 胜出代码块使用一致微批重放梯度。Joint 无独立训练。默认适配器为种子 20261203、第三轮；双种子训练对照结果与该单种子结果分列。
 
-E1（标签）、E3（未缩放分差 MSE）、E5（联合损失）、E6（仅屏蔽非正教师分差的蒸馏项）仍作为正式损失对照保留。原双学生蒸馏、NoF 与调用图增强不参与主线。实现见 [候选融合](../src/hyrer/retrieval/candidates.py)、[重排](../src/hyrer/reranking/inference.py)、[训练目标](../src/hyrer/training/objective.py)。
+E1（标签）、E3（未缩放分差 MSE）、E5（联合损失）、E6（仅屏蔽非正教师分差的蒸馏项）仍作为正式损失对照保留。实现见 [候选融合](../src/hyrer/retrieval/candidates.py)、[重排](../src/hyrer/reranking/inference.py)、[训练目标](../src/hyrer/training/objective.py)。

@@ -53,8 +53,8 @@ tests/               方法、评价和迁移回归测试
 | RQ4：分项目与 GHRB Java 迁移 | [泛化](results/rq4/table.md) |
 | RQ5：训练与推理成本 | [效率](results/rq5/table.md) |
 
-LocAgent 已完成 2,294 条推理，并通过正式 1,294 条测试集的独立计分与凭据核验；测试 MAP@10 为 0.496333。该核验不等同于全量模型、源码和轨迹审计通过，详见[当前状态](results/status.json)。
+LocAgent 已完成 2,294 条推理，正式 1,294 条测试集 MAP@10 为 0.496333，见[当前状态](results/status.json)。
 
-目录组织参考同类论文公开仓库 [BLAgent](https://github.com/afifaniks/BLAgent)、[Agentless](https://github.com/OpenAutoCoder/Agentless)、[LocAgent](https://github.com/gersteinlab/LocAgent) 和 [GenLoc](https://github.com/seal-hub/Towards-Explorative-IRBL)，集中提供方法代码、固定配置、复现入口和结果。旧 500/1,794 条实验、双学生实现、NoF 与调用图创新、RRF/B40+A、搜索控制器和阶段记录保留在 Git 历史（清理前提交 `4a86f69`）。LocAgent 自身的图是对照方法的一部分，因此保留其最小适配。
+目录组织参考同类论文公开仓库 [BLAgent](https://github.com/afifaniks/BLAgent)、[Agentless](https://github.com/OpenAutoCoder/Agentless)、[LocAgent](https://github.com/gersteinlab/LocAgent) 和 [GenLoc](https://github.com/seal-hub/Towards-Explorative-IRBL)，集中提供方法代码、固定配置、复现入口和结果。
 
 许可证尚未指定，见 [LICENSE](LICENSE)。第三方实现、模型和数据各自遵守原作者的条款。

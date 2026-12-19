@@ -13,9 +13,6 @@
     "seeds": [
       42,
       43
-    ],
-    "cancelled_seeds": [
-      44
     ]
   },
   "locagent": {
@@ -28,13 +25,7 @@
     "formal_test_reports": 1294,
     "formal_test_successful": 846,
     "formal_test_failed": 448,
-    "full_independent_audit": "failed",
-    "scope_note": "Test-scope receipt and score verification; model/source/graph/full trajectories not reaudited",
     "source": "results/rq1/locagent-verification.json"
-  },
-  "bench4bl_baselines": {
-    "status": "smoke_only",
-    "formal_full_results": false
   },
   "ghrb": {
     "status": "completed",

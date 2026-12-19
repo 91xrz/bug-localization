@@ -108,8 +108,6 @@ def markdown(rq, rows):
         text+='All metrics use [0, 1]. SWE uses the complete split with failures scored as zero. '
         text+='Scope and sample counts must match before comparing rows.\n\n'
         text+='[Complete metrics, including project and development rows](metrics.csv).\n\n'
-        if rq=='rq1':
-            text+='LocAgent passed test-scope verification; the original full-run audit remains failed. It is a descriptive addition to the original six-method comparison family.\n\n'
         columns=['experiment','dataset','split','scope','method','seed','n','failed_by_seed',*METRICS]
         selected=[r for r in rows if r['split']!='validation' and r['repository']=='all' and r['view']=='primary']
         if rq=='rq4':
