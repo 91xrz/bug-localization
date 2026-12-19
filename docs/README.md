@@ -35,7 +35,7 @@
 | 范围 | 实验记录 |
 |---|---|
 | SWE 外部对比 | [模型与预算](external-baselines.md) · [1,294 条测试集](external-baselines.md#本轮蒸馏测试集-1294-条) · [2,294 条全量描述](external-baselines.md#全量-2294-条) |
-| SWE 各方法运行记录 | [GenLoc 双种子](genloc-full-swe-20261209.md) · [Agentless](agentless-full-swe-20261205.md) · [LocAgent 中断记录](locagent-full-swe-20261211.md) |
+| SWE 各方法运行记录 | [GenLoc 双种子](genloc-full-swe-20261209.md) · [Agentless](agentless-full-swe-20261205.md) · [LocAgent 测试集核验](locagent-full-swe-20261211.md) |
 | 早期 500 条配对实验 | [RRL](external-comparison-500.md) · [IGSIL / CoSIL](igsil-baseline.md) |
 | 跨项目与跨语言 | [GHRB 上的 E5 与六法比较](e5-supplement/p2/README.md#ghrb-跨语言迁移) · [系数泛化](coefficient-generalization.md) · [GHRB 协议与历史试跑](ghrb-external-20261203.md) |
 | 数据与候选覆盖 | [BeetleBox 标签诊断](dataset-diagnostics.md) · [LCA 150 条测试集](datasets.md#lca) · [Bench4BL 发布版本](datasets.md#bench4bl-作者原始包)及[小样本验证](external-baselines.md#bench4bl-冒烟验证) |

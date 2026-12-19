@@ -120,6 +120,6 @@ GHRB/SWE 开发项目选择的共同系数未在两套验证项目上一致改�
 | SWE 的 RRL、CoSIL、BLAgent | 2,294 条中分别 2,115、2,290、2,290 成功 | 失败计零，采用[本地复现配置](external-baselines.md) |
 | [Agentless](agentless-full-swe-20261205.md) | 2,160 成功，134 失败 | 全量及失败补审通过 |
 | [GenLoc](genloc-full-swe-20261209.md) | 两个种子各 2,294 条，分别 44、45 失败 | 两次审计通过，取消 seed 44 |
-| [LocAgent](locagent-full-swe-20261211.md) | 2,283 条终态，11 条待处理 | 服务错误后停止，未列入主表 |
+| [LocAgent](locagent-full-swe-20261211.md) | 正式测试 1,294 条核验通过，846 成功、448 失败 | 测试 MAP@10 为 .496333，已补入测试表；全量审计仍保留旧失败状态 |
 | [Bench4BL 适配](external-baselines.md#bench4bl-冒烟验证) | RRL、CoSIL、BLAgent 各三例 | 仅验证可执行性，未完成全量 |
 | [GHRB Java 适配](ghrb-external-20261203.md) | 六种方法全量复核通过，GenLoc 132 条成功，Agentless 83 条成功 | 各自成功、共同成功、全量失败计零三种口径分列 |

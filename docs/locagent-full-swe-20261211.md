@@ -1,6 +1,22 @@
-# LocAgent 7B 全量实验与中断记录
+# LocAgent 7B 运行记录与测试集核验
 
-**未完成，不进入正式主表。** 2026-12-14 20:45（北京时间）控制器因推理服务返回 HTTP 500 停止。最后记录为 2,283/2,294 条终态，1,483 成功、800 失败、11 待处理。见[控制器](../results/locagent/20261211_full_swe/controller_status.json)、[错误记录](../results/locagent/20261211_full_swe/run/infrastructure_error.json)及[部分审计](../results/locagent/20261211_full_swe/run/audit_partial.json)。本轮只使用 seed 42，作者 Lite274 与此处全量范围不同。
+**2026-12-19 完成正式测试集 1,294 条核验：846 成功、448 失败、0 待处理。** [核验记录](locagent/verification.json)为 `passed`，范围明确为 `frozen_test1294`。检查原报告和标签、划分身份、已保存预测、终态及既有逐例审计凭据，独立复算逐例指标和统一 @10 成绩。未重验模型文件、源码树、图或完整轨迹，不将本次核验写成全量独立审计通过。本轮只使用 seed 42，作者 Lite274 与此处范围不同。
+
+2026-12-14 的 HTTP 500 中断之后，12-15 已补齐最后 11 条。原运行记录为 2,294 条终态、1,488 成功、806 失败。[全量审计](../results/locagent/20261211_full_swe/run/audit.json)仍保留旧失败状态：比较器对整份逐例列表做精确相等比较，未递归应用已有的浮点容差。[补充诊断](../results/locagent/20261211_full_swe/run/score_verification_20261215.json)记录三条 AP 的浮点求和差异；其中只有 `django__django-14802` 属于正式测试集，保存值 .7305555555555556，独立值 .7305555555555555。
+
+[测试集核验入口](../scripts/analysis/verify_locagent_test.py)保持列表顺序、身份、排名和离散值精确相等，对嵌套浮点指标使用原有 `rel_tol=1e-10, abs_tol=1e-12`。原始预测、评分、冻结实现和全量控制器状态均保留，不调用模型。核验记录保存每条测试报告的预测、终态及既有审计文件校验值。
+
+## 正式计分
+
+以下使用[统一协议](evaluation.md)按 @10 重算，全部原始修复标签保留，失败计零。测试集与 E5 主表使用同一份 1,294 条清单。
+
+| 范围 | 成功 / 失败 | MAP@10 | MRR@10 | Top1 | Top5 | Top10 | Recall@10 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 测试 1,294 | 846 / 448 | .496333 | .541610 | 49.459% | 60.433% | 60.896% | 55.884% |
+
+原始 `evaluation.json` 的 AP/MRR 未指定截断，本表从测试报告的原排名另算 @10，排名不足十个文件时保留实际长度。单例需要两条轨迹均给出有效定位才记成功，失败案例即使保留了一条有效轨迹的部分排名，正式评价仍计零。[测试指标](locagent/test1294.json) · [逐报告六项指标](locagent/test-cases.csv)。
+
+LocAgent 的测试集描述性成绩已补入[外部方法表](external-baselines.md#本轮蒸馏测试集-1294-条)。原 P0 六法配对及稳健性分析保持原范围，本次仅核验这 1,294 条报告。
 
 第 22 例曾暴露图中测试文件与允许输出路径的差异。修正独立审计中的候选过滤后，前 21 例审计一致，第 22 例使用已存两条轨迹补交。见[版本迁移](../results/locagent/20261211_full_swe/maintenance/20261211-test-file-audit/transition.json)及[恢复前 22 例复核](../results/locagent/20261211_full_swe/maintenance/20261211-test-file-audit/audit_partial_after.json)。恢复时先检查服务与原始运行身份，再使用原控制器。
 
@@ -35,7 +51,20 @@
 
 写JSON时转义孤立Unicode代理字符，避免大型批次在保存模型响应时因字符编码中断；恢复哈希保持对有效Unicode的原有定义。独立审计使用相同编码约定，旧smoke代码仍保持原文件哈希。
 
-## 启动与查看
+## 测试集核验复算
+
+以下命令仅读取已有结果，按固定测试清单检查 1,294 条，不启动模型服务。输出使用新目录。原 `audit_locagent_full.py` 属于冻结实现，测试核验使用修正列表比较的入口。
+
+```bash
+.venv/bin/python -B tests/test_locagent_test_verification.py
+.venv/bin/python -B scripts/analysis/verify_locagent_test.py \
+  --run-dir results/locagent/20261211_full_swe/run \
+  --output /tmp/locagent-test1294-recheck
+```
+
+输出为 `verification.json`、`test1294.json` 和 `test-cases.csv`。全量运行记录不随此命令更新。
+
+## 历史推理入口
 
 ```bash
 .venv/bin/python scripts/datasets/prepare_locagent_full_swe.py

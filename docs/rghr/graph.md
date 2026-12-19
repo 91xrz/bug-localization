@@ -5,7 +5,7 @@
 ## 复用边界与证据
 
 - 对每条报告，核对 LocAgent 的 `cases/<instance>/source_graph.json`、本地 `snapshot.json`、仓库和修复前提交，检查完整清单摘要。候选文件只取冻结召回的 `assets/<snapshot>/candidates.json`，含测试文件。新解析的源码逐文件核对 SHA256，文件内容已缓存时核对解析结果校验和。未改动已有模型、向量、分块、源码或 LocAgent 缓存。
-- [LocAgent 适配](../../src/bug_localization/locagent.py) 使用作者提交 `4935b557326c154bad8e8dcf3747cc8d32d1f387` 的 `global_import=True`。原实现允许按属性末名和全局同名符号连边，将构造函数归在类节点上，未为每条边记录调用行号。磁盘上的全量图有 2,294 份，约 87 GiB。旧中文文档记载的是一次中断，当下全量日志已结束。旧全局审计的逐例 AP 浮点差异见[补充复核](../../results/locagent/20261211_full_swe/run/score_verification_20261215.json)。本实验仅使用源码清单及抽样图，不读取定位轨迹或预测。
+- [LocAgent 适配](../../src/bug_localization/locagent.py) 使用作者提交 `4935b557326c154bad8e8dcf3747cc8d32d1f387` 的 `global_import=True`。原实现允许按属性末名和全局同名符号连边，将构造函数归在类节点上，未为每条边记录调用行号。磁盘上的全量图有 2,294 份，约 87 GiB。旧全局审计因逐例 AP 浮点舍入差异中止；12-19 已另行[核验正式测试 1,294 条](../locagent-full-swe-20261211.md)，不替代全量审计。本实验仅使用源码清单及抽样图，不读取定位轨迹或预测。
 - 从 96 条分层训练样本中每个项目按清单位置取第一条。对这 12 个原图重新核验图字节 SHA256，使用仅接受四种 NetworkX 数据记录的读取器提取边，按相同候选集去除自环并聚合为有向文件对。8,230 个候选文件均有对应节点。比较耗时 10.91 秒，[逐例结果](../../results/rghr/v1/graphs/compare_1797340553945364463.json)如下汇总。其余图只复用已有的身份与清单验证记录，未重复反序列化。
 - [IGSIL 适配](../../src/bug_localization/igsil.py) 保存作者目录结构及文件级提示所需的导入文本，未执行作者完整函数搜索。其导入提取器按行首查找 `from` 和 `import`，不提供完整函数绑定。
 

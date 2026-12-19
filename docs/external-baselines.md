@@ -11,7 +11,7 @@
 | BLAgent | Qwen3-8B BF16，双槽各 32,768，最多 36 次调用，Embedding-0.6B AST64 | [dual-v4 配置](../configs/experiments/blagent_full2294_dual_v4.json)，[运行](../scripts/experiments/run_blagent_parallel.py)和[独立审计](../scripts/analysis/audit_blagent.py) |
 | GenLoc | Qwen3-8B BF16 与 CodeXEmbed-400M，最多 9 次请求 | [两种子、工具预算及原始审计](genloc-full-swe-20261209.md) |
 | Agentless | Qwen3-8B Q4_K_M 与 Qwen3-Embedding-0.6B | [两路合并、失败计数和补审](agentless-full-swe-20261205.md) |
-| LocAgent | 作者 7B-CL Q4_K_M，32,768 上下文，每例两条轨迹 | [未完成，保留断点](locagent-full-swe-20261211.md)，不进入主表 |
+| LocAgent | 作者 7B-CL Q4_K_M，32,768 上下文，每例两条轨迹 | [正式测试 1,294 条核验通过](locagent-full-swe-20261211.md)，原预测保留，失败计零；未重新验收全量 |
 
 RRL 全量启动时对比历史 GPU 497 条的实现、配置、GGUF、分词器及服务设置。共享 JSON 哈希函数迁移由[旧实现核验](../src/bug_localization/rrl_compat.py)约束。RRL 使用逐报告 Lucene 索引，图搜索和向量检索另有独立配置。
 
@@ -125,6 +125,7 @@ Agentless于2026年12月14日验收通过，使用原冻结全量预测，失败
 | CoSIL（IGSIL 文件级） | 0.506836 | 0.580023 | 51.159% | 68.856% | 68.856% |
 | Agentless（本地8B适配） | 0.501421 | 0.567117 | 47.836% | 71.947% | 72.720% |
 | GenLoc（seed 42/43均值） | 0.597106 | 0.681833 | 62.172% | 76.198% | 78.130% |
+| LocAgent（作者7B量化适配） | 0.496333 | 0.541610 | 49.459% | 60.433% | 60.896% |
 | BLAgent | 0.693258 | 0.768319 | 70.325% | 84.930% | 87.326% |
 | HyRER（B0，未蒸馏） | 0.691513 | 0.759668 | 66.461% | 88.176% | 91.577% |
 | HyRER（B0，BLRanker） | 0.732448 | 0.802175 | 72.604% | 90.070% | 93.431% |
@@ -136,5 +137,7 @@ Agentless于2026年12月14日验收通过，使用原冻结全量预测，失败
 E5 相对 BLAgent 的 ΔMAP@10 为 +0.070920，按项目分层的配对 95% 区间为 [+0.054762, +0.086820]。六个外部 MAP 对照各自的 Holm p 均为 0.00030。详见[配对检验、逐报告记录与 12 项目表](e5-supplement/p0/README.md#外部方法)，另附[剔除历史 500 交集和共同成功子集的复核](e5-supplement/p0/README.md#失败与历史重叠的敏感性)。
 
 Agentless在同一冻结测试清单中为1,218成功、76失败，主指标以1,294条为分母。[测试分组核验](../results/agentless/20261209_gpu_v2/acceptance_20261214/test1294.json)绑定已通过的全量验收与原始逐例记录。
+
+LocAgent 在同一测试清单中为 846 成功、448 失败。[测试集核验](locagent-full-swe-20261211.md)保留原始预测和失败，按统一 @10 重新导出。本行是测试集描述性成绩，不纳入原 P0 六项配对及其稳健性分析；全量独立审计仍保留原失败记录。
 
 各行可按 `dataset_row` 在本地逐报告记录中复核。HyRER 各组均使用最终融合排名 `C`。[单种子测试记录](shared-lora/cases.csv)按全量 position 对齐，dataset_row 等于 position 减一。B0 完整蒸馏按 `20261203` 和 `20261204` 两个种子等权平均。[BM25](../results/recall_full/20261118_swe2294_v2/L0/samples.json) · [RRL](../results/rrl/full2294-20261119/samples.json) · [CoSIL](../results/igsil/full2294-20261118/samples.json) · [GenLoc seed42](../results/genloc/20261209_full_swe/seed42/verification.json) · [seed43](../results/genloc/20261209_full_swe/seed43/verification.json) · [BLAgent](../results/blagent/recovery-20261118/dual-v4/full2294/samples.json) · [HyRER 预测索引](../results/frozen_baselines/full_distilled_0p6b_20261204_v1/predictions/index.json)

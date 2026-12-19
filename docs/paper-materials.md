@@ -24,6 +24,8 @@
 
 [分阶段复现命令](e5-supplement/reproduction.md)说明公开表核验、CPU 缓存复算、GPU 独立评分和断点恢复。新结果写入独立目录。[数值复核](e5-supplement/numerics/README.md)保留增量结果，原有 B0、E3、双种子结果见[旧结果索引](e5-supplement/legacy/README.md)。
 
+[LocAgent 测试集核验](locagent-full-swe-20261211.md#测试集核验复算)检查固定的 1,294 条报告与已存预测，再导出统一 @10 指标。[测试汇总](locagent/test1294.json)、[逐报告指标](locagent/test-cases.csv)与[核验凭据](locagent/verification.json)记录本次范围，原始模型预测和全量审计状态保持不变。
+
 ## 复核共享 LoRA
 
 [原 E0–E4 五组对照](shared-lora/README.md)使用 UnionPlainClip 和在开发集选定的单一种子。训练与测试的入口为 [control_shared_lora.py](../scripts/experiments/control_shared_lora.py)。拿到本轮冻结包后，以下命令会校验模型与输入，再从原始分数重建 6,470 份测试预测。
