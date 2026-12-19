@@ -20,6 +20,10 @@
 .venv/bin/python -B scripts/experiments/run_current_abc.py --replay
 ```
 
+## 复核补充实验
+
+[分阶段复现命令](e5-supplement/reproduction.md)说明公开表核验、CPU 缓存复算、GPU 独立评分和断点恢复。新结果写入独立目录。[数值复核](e5-supplement/numerics/README.md)保留增量结果，原有 B0、E3、双种子结果见[旧结果索引](e5-supplement/legacy/README.md)。
+
 ## 复核共享 LoRA
 
 [原 E0–E4 五组对照](shared-lora/README.md)使用 UnionPlainClip 和在开发集选定的单一种子。训练与测试的入口为 [control_shared_lora.py](../scripts/experiments/control_shared_lora.py)。拿到本轮冻结包后，以下命令会校验模型与输入，再从原始分数重建 6,470 份测试预测。

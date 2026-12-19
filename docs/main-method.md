@@ -98,6 +98,8 @@ s(f) = (1 - β) z(f) + β u(f) + λ p(f)
 
 最后一步保持前十集合，因此不会相对同一 Max 排名改变 Top10 命中率，但会改变 Top1、MRR 和 MAP。更换为 Qwen3-Reranker-4B/8B 时，各模型重新决定自己的 Max 前十，模型之间的 Top10 可以不同；这与追加 Qwen3-8B 生成式头部排序不同。中心截断 T=12、逐项 min-max 和调整全部 50 个文件也属于单独的融合变体，定义见[C 阶段消融](c-experiments.md)。
 
+[E5 选块实验](e5-supplement/p1/README.md#双路选块)沿用 C1/C2/C3 的选块定义，文件池统一为当前 AB，Max 同分沿用当前 AB 顺序。[重排深度](e5-supplement/p2/README.md#重排深度-k)另比较扩大前缀的收益和成本。
+
 ## 历史名称与版本差异
 
 | 历史名称 | 固定含义 | 证据 |

@@ -19,6 +19,7 @@
 
 ## 对照实验
 
+- [E5 补充实验](e5-supplement/README.md)由 [run_e5_supplement.py](../scripts/experiments/run_e5_supplement.py)按阶段调度。缓存重放、独立组批核验和旧结果的输入依赖见[复现说明](e5-supplement/reproduction.md)。在 `results/e5_supplement/` 下，`v1/` 存放缓存复算、增量与迁移记录，`v2/` 存放 SWE 新增对照的独立评分。两者均与冻结包分开保存。
 - [原 B 的 A+B 初排](current-baseline.md)使用 [current.json](../configs/baselines/current.json) 和 [run_current_baseline.py](../scripts/retrieval/run_current_baseline.py)。这组候选用于[历史双适配器蒸馏](blranker-distillation.md)。[current_reranking.json](../configs/baselines/current_reranking.json) 仅供复现旧双适配器，命令需加 `--legacy`。前一轮 [E3](shared-lora/README.md) 通过 [run_frozen_shared_lora.py](../scripts/experiments/run_frozen_shared_lora.py) 单独复核。
 - [多语言结构匹配](../scripts/retrieval/run_structural_matching.py)使用 `structure_ast_v2`，与 [v1 轻量声明扫描](../src/bug_localization/lightweight_hypothesis.py)的结果分列。
 - [GHRB 迁移实验](ghrb-external-20261203.md)的运行脚本包括 [BM25](../scripts/experiments/run_bm25_ghrb.py)、[HyRER](../scripts/experiments/run_hyrer_ghrb.py) 和 [GenLoc](../scripts/retrieval/run_genloc_ghrb.py)。其他数据适配见 [Bench4BL](../src/bug_localization/bench4bl.py) 和 [LCA](../src/bug_localization/lca.py)。

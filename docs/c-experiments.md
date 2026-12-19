@@ -2,6 +2,8 @@
 
 [现行 C](main-method.md)使用[E5 联合训练的共享 LoRA](frozen-abc/README.md)，逐块和文件内联合评分共用一个蒸馏适配器。[双适配器方案](blranker-distillation.md)保留为历史结果。以下消融分别研究选块、分数融合和模型容量，均需注明候选池与重排范围。历史 500 条中 499 条成功，1 条上游失败计零。
 
+[E5 补充实验](e5-supplement/README.md)单列当前候选上的[组件与权重](e5-supplement/p0/README.md)、[完整流程、选块与归一化](e5-supplement/p1/README.md)、[深度与容量](e5-supplement/p2/README.md)。其中 8B 和 4B 在 1,294 条测试上的 MAP@10 分别为 .781876、.773682。[历史归档](e5-supplement/legacy/README.md)将旧 B0 的容量与归一化结果拆到相同的 600 / 400 / 1,294 划分。
+
 前一轮 E3 的[融合权重与消融](c-weights/README.md)使用训练 600 条和开发 400 条。下文的原始 0.6B、旧候选池与生成式重排实验保留各自的历史范围。
 
 ## 选块能否解释改善

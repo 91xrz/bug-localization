@@ -29,6 +29,14 @@ E5 在[双种子对照](docs/shared-lora-mixed/README.md)的开发集上选中�
 
 开发集已多次用于选型，测试集中有 286 条曾用于早期实验。原 [E0–E4 单种子实验](docs/shared-lora/README.md)和[历史双适配器实验](docs/blranker-distillation.md)各自保留原始结果。
 
+## E5 补充实验
+
+[组件消融、参数敏感性、外部检验和分项目结果](docs/e5-supplement/README.md)均采用上述冻结版本。测试集上，完整 E5 相对逐块 Max 的 MAP@10 提高 0.019549，相对本地 BLAgent 提高 0.070920。外部六项比较与训练损失的五项对照分别校正。[旧结果索引](docs/e5-supplement/legacy/README.md)按候选池、模型和样本范围分列。
+
+[完整流程与选块](docs/e5-supplement/p1/README.md)及[重排深度、模型容量、生成器与 Java 迁移](docs/e5-supplement/p2/README.md)另列。SWE 上 AB+C 比 B+C 高 0.001331，GHRB 上 E5 比 BLAgent 高 0.028468，两项差异均未达显著。
+
+新增 GPU 对照采用每种方法独立组批的完整推理。[配对差值图](docs/e5-supplement/effects.svg)汇总主要对照。[数值复核](docs/e5-supplement/numerics/README.md)记录了四项对组批方式敏感的显著性结论。
+
 ## 复现
 
 ```bash

@@ -116,7 +116,7 @@ Agentless于2026年12月14日验收通过，使用原冻结全量预测，失败
 
 ### 本轮蒸馏测试集 1,294 条
 
-按[统一协议](evaluation.md#获取清单与复核)从各方法的全量逐报告结果中取[同一份冻结测试清单](../configs/experiments/swe_protocol_v1.json)。该集合与本轮 600 条训练、400 条开发报告分开，其中 286 条曾用于早期 500 条实验。GenLoc 按 seed 42/43 分别计分后取指标均值。两者均为 1,270 成功、24 失败，失败计入 1,294 完整分母。B0 行沿用更换 B 前的冻结输入。UnionPlainClip 行来自[单种子实验](shared-lora/README.md)，共享蒸馏为预定主方法，另列原始基座和得分最高的 0.6B 标签对照。见[划分与历史重叠](blranker-distillation.md)。
+按[统一协议](evaluation.md#获取清单与复核)从各方法的全量逐报告结果中取[同一份冻结测试清单](../configs/experiments/swe_protocol_v1.json)。该集合与本轮 600 条训练、400 条开发报告分开，其中 286 条曾用于早期 500 条实验。GenLoc 按 seed 42/43 分别计分后取指标均值。两者均为 1,270 成功、24 失败，失败计入 1,294 完整分母。B0 行沿用更换 B 前的冻结输入。UnionPlainClip 的 E0、E1、E3 来自[早期单种子实验](shared-lora/README.md)，当时预定主方法为 E3。E5 来自[现行单种子冻结包](frozen-abc/README.md)。见[划分与历史重叠](blranker-distillation.md)。
 
 | Method | MAP@10 | MRR@10 | Top-1 | Top-5 | Top-10 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -131,6 +131,9 @@ Agentless于2026年12月14日验收通过，使用原冻结全量预测，失败
 | HyRER（UnionPlainClip，E0） | 0.735882 | 0.799877 | 71.793% | 90.263% | 93.045% |
 | HyRER（UnionPlainClip，E1 标签训练） | 0.759091 | 0.820237 | 74.111% | 92.427% | 94.977% |
 | HyRER（UnionPlainClip，E3 共享蒸馏） | 0.756483 | 0.818770 | 74.034% | 91.654% | 94.822% |
+| **HyRER（UnionPlainClip，E5 冻结版）** | **0.764178** | **0.826416** | **75.193%** | **92.117%** | **94.822%** |
+
+E5 相对 BLAgent 的 ΔMAP@10 为 +0.070920，按项目分层的配对 95% 区间为 [+0.054762, +0.086820]。六个外部 MAP 对照各自的 Holm p 均为 0.00030。详见[配对检验、逐报告记录与 12 项目表](e5-supplement/p0/README.md#外部方法)，另附[剔除历史 500 交集和共同成功子集的复核](e5-supplement/p0/README.md#失败与历史重叠的敏感性)。
 
 Agentless在同一冻结测试清单中为1,218成功、76失败，主指标以1,294条为分母。[测试分组核验](../results/agentless/20261209_gpu_v2/acceptance_20261214/test1294.json)绑定已通过的全量验收与原始逐例记录。
 

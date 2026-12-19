@@ -1,5 +1,7 @@
 # GHRB Java 迁移实验
 
+[当前 E5 迁移结果](e5-supplement/p2/README.md#ghrb-跨语言迁移)使用同一份报告、标签和六法外部审计。E5 在全部 134 条上的 MAP@10 为 .638205，在六法共同成功的 75 条上为 .642638。两种范围相对 BLAgent 的配对区间均包含零。下文保留早期外部复现与原 B 的单种子试跑。
+
 SWE 为主实验。GHRB 的 134 条报告来自 16 个 Java 项目，用于迁移评估。首轮六法对照包含 BM25、RRL、CoSIL、GenLoc、BLAgent 和 Agentless。后续 HyRER 单种子试跑单独保存，首轮结果保持不变。
 
 RRL、CoSIL（本地目录名 `igsil`）和 BLAgent 复用 12 月 3 日同一份清单上的全量结果。BM25、GenLoc 和 Agentless 使用同一批修复前源码和报告。BM25 已在上一轮完成，GenLoc 完整运行并复核后才启动 Agentless。

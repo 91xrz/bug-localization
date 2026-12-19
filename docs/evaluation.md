@@ -54,8 +54,10 @@ python3 -B scripts/experiments/swe_protocol.py --split test --samples results/re
 | 实验 | 主分母 | 失败与配对 |
 |---|---|---|
 | SWE 主实验、外部主表与消融 | 该组全部报告 | 模型或上游生成失败计零，成功子集仅作补充 |
+| [E5 五款 B 生成器](e5-supplement/p2/README.md#b-生成器替换) | 测试 1,294 条 | 主表失败计零，另在五种生成器都成功的 1,232 条上配对 |
 | 历史 [B 生成器替换](b-generator-experiments.md) | 各生成器成功数 | 另报失败数，差值仅在该对模型共同成功样本上计算 |
 | [GHRB 外部复现](ghrb-external-20261203.md) | 各方法成功数 | 六法共同成功 75 条，早期三法共同成功 84 条 |
+| [GHRB 冻结 E5](e5-supplement/p2/README.md#ghrb-跨语言迁移) | 全部 134 条 | E5 全成功。外部方法在全量失败计零及六法共同成功 75 条上分别与 E5 配对 |
 | 未完成、基础设施故障或身份不符 | 不给最终成绩 | 保留待处理记录及审计证据，不能删样或当作未命中 |
 
 ## 配对推断
