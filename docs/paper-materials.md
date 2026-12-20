@@ -22,6 +22,8 @@
 
 ## 复核补充实验
 
+[蒸馏超参数与推理对照](e5-additional/README.md)提供两种复核方式。使用仓库内逐报告表可以复算双种子开发集指标、提示词差值和两项计时。具备训练对、模型和代码索引时，可以[从原始输入重跑](e5-additional/reproduction.md)。
+
 [分阶段复现命令](e5-supplement/reproduction.md)说明公开表核验、CPU 缓存复算、GPU 独立评分和断点恢复。新结果写入独立目录。[数值复核](e5-supplement/numerics/README.md)保留增量结果，原有 B0、E3、双种子结果见[旧结果索引](e5-supplement/legacy/README.md)。
 
 [LocAgent 测试集核验](locagent-full-swe-20261211.md#测试集核验复算)检查固定的 1,294 条报告与已存预测，再导出统一 @10 指标。[测试汇总](locagent/test1294.json)、[逐报告指标](locagent/test-cases.csv)与[核验凭据](locagent/verification.json)记录本次范围，原始模型预测和全量审计状态保持不变。

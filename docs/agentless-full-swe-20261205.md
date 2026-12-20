@@ -1,5 +1,7 @@
 # Agentless：完整文件级定位的本地模型复现
 
+[后续补跑](baseline-recovery/README.md#agentless)覆盖冻结 SWE 测试集内的 76 条失败和 GHRB Java 的 51 条失败，单独保存重评结果。下文的全量验收记录保持原值。
+
 <!-- agentless-acceptance-20261214 -->
 
 **2026年12月14日完成全量独立验收。** 本地SWE共2,294条，2,160成功、134失败、0待处理。[全量验收记录](../results/agentless/20261209_gpu_v2/full2294/verification.json)为`passed`，并通过[失败补充核验](../results/agentless/20261209_gpu_v2/full2294/failure_verification.json)。[验收汇总](../results/agentless/20261209_gpu_v2/acceptance_20261214/acceptance.json)保存恢复依据与产物身份，可按本地适配版纳入正式比较。

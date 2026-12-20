@@ -6,6 +6,8 @@
 
 **补充实验**　[E5 总表](e5-supplement/README.md) · [外部配对与 12 项目比较](e5-supplement/p0/README.md#外部方法) · [历史结果分组](e5-supplement/legacy/README.md) · [复现步骤](e5-supplement/reproduction.md)
 
+**蒸馏与推理**　[学习率、LoRA 秩、蒸馏权重和轮次](e5-additional/README.md) · [普通改写、端到端耗时与同卡重排](e5-additional/query-and-time.md) · [复现步骤](e5-additional/reproduction.md)
+
 ## 检索与重排
 
 | 研究问题 | 实验记录 |
@@ -35,6 +37,7 @@
 | 范围 | 实验记录 |
 |---|---|
 | SWE 外部对比 | [模型与预算](external-baselines.md) · [1,294 条测试集](external-baselines.md#本轮蒸馏测试集-1294-条) · [2,294 条全量描述](external-baselines.md#全量-2294-条) |
+| SWE 与 GHRB 失败样本补跑 | [修正结果与方法](baseline-recovery/README.md) · [逐条排名](baseline-recovery/corrections.jsonl) · [复核命令](baseline-recovery/reproduction.md) |
 | SWE 各方法运行记录 | [GenLoc 双种子](genloc-full-swe-20261209.md) · [Agentless](agentless-full-swe-20261205.md) · [LocAgent 测试集核验](locagent-full-swe-20261211.md) |
 | 早期 500 条配对实验 | [RRL](external-comparison-500.md) · [IGSIL / CoSIL](igsil-baseline.md) |
 | 跨项目与跨语言 | [GHRB 上的 E5 与六法比较](e5-supplement/p2/README.md#ghrb-跨语言迁移) · [系数泛化](coefficient-generalization.md) · [GHRB 协议与历史试跑](ghrb-external-20261203.md) |

@@ -1,0 +1,73 @@
+{
+  "protocol": {
+    "config": {
+      "id": "e5_sensitivity_v1",
+      "output": ".runtime/e5-sensitivity-v1",
+      "selection_sha256": "e40c70a7b43ea2b72bee7876638b262e2fa9420265624b2181f563cc85635dc5",
+      "resume_sha256": {
+        "20261203": "c83cb912de6cb398047cfe500e34fae9caf3b1e72df9510437f2f9f132a9a607",
+        "20261204": "d8ee2b0c58d1c9e74d670c7523aea8951673b2f4b5eb6c9fb3adb1de3339ffd9"
+      },
+      "seeds": [
+        20261203,
+        20261204
+      ],
+      "reference": {
+        "lr": 5e-05,
+        "rank": 8,
+        "eta": 0.125,
+        "epoch": 3
+      },
+      "axes": {
+        "lr": [
+          1e-05,
+          2e-05,
+          5e-05,
+          0.0001
+        ],
+        "rank": [
+          4,
+          8,
+          16,
+          32
+        ],
+        "eta": [
+          0.0625,
+          0.125,
+          0.25,
+          0.5
+        ],
+        "epoch": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "alpha_per_rank": 2,
+      "evaluation": "One factor at a time. Full C on the same 400 validation reports, equal-weight means across seeds. No test selection or replacement of the frozen model.",
+      "statistics": {
+        "seed": 20261220,
+        "repetitions": 20000
+      }
+    },
+    "source": "e21b1008808e9114b63954338d37503ad96e76394d6652417bfdaf095915c27c",
+    "scale": 4.907723735087369,
+    "code": "46f390dcfdedbd681fef1d2fef43a1bff023fdf2617ed9ca840136339c058c95"
+  },
+  "scale": 4.907723735087369,
+  "settings": 14,
+  "archived": 8,
+  "predictions": 11200,
+  "new": 20,
+  "validation": "df2e502792671933e2dfc7a4caeec7f67845373c51ab7d8e6e2ee7b90a5b84e5",
+  "pairs": "ba59467712b9724b4d5f6782ad6ce9ea5028a34ccc6f47f4a9ba88227dcd3508",
+  "teacher": "ad93bd1f6e6ff9cb628e7553483497d36a63e857849986cd3161a08d720f5c5e",
+  "files": {
+    "sensitivity.csv": "8a3724c427075c053648704bd14026ab0b82336ae862c1a3214184a0c68c62e5",
+    "sensitivity-seeds.csv": "c7387b615b781fca9e2f81213fb70d435b28f16efe30db7c6c86fc8741ed3f4c",
+    "sensitivity-paired.csv": "57a3cfce3dd9df01ccafd9c68aed76ff024795e122e5dfbc1fa2b2a47b09e753",
+    "sensitivity-cases.csv": "4e4d59cf135eb4072e80b16e5334f479b7d6c0305dbffd4ddeb4249546bb15e6"
+  }
+}

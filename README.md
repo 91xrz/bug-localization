@@ -31,6 +31,10 @@ E5 在[双种子对照](docs/shared-lora-mixed/README.md)的开发集上选中�
 
 ## E5 补充实验
 
+[蒸馏超参数、查询改写与推理成本](docs/e5-additional/README.md)覆盖双种子开发集敏感性和同卡计时。1,294 条测试报告上，功能假设相对普通改写的完整 MAP@10 高 0.004916，Holm 校正后 p=0.1652。索引就绪时，功能假设组成功请求的平均端到端耗时为 6.456 秒。[分阶段结果与同负载重排对照](docs/e5-additional/query-and-time.md)另列。
+
+[外部方法失败样本补跑](docs/baseline-recovery/README.md)单列 SWE 和 GHRB 的修正排名、完整分母指标与新增推理预算。原来成功的报告保留原排名。
+
 [组件消融、参数敏感性、外部检验和分项目结果](docs/e5-supplement/README.md)均采用上述冻结版本。测试集上，完整 E5 相对逐块 Max 的 MAP@10 提高 0.019549，相对本地 BLAgent 提高 0.070920。外部六项比较与训练损失的五项对照分别校正。[旧结果索引](docs/e5-supplement/legacy/README.md)按候选池、模型和样本范围分列。
 
 [完整流程与选块](docs/e5-supplement/p1/README.md)及[重排深度、模型容量、生成器与 Java 迁移](docs/e5-supplement/p2/README.md)另列。SWE 上 AB+C 比 B+C 高 0.001331，GHRB 上 E5 比 BLAgent 高 0.028468，两项差异均未达显著。
