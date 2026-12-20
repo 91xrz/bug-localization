@@ -289,26 +289,204 @@
     },
     "results/rq1/locagent-test-cases.csv": {
       "source_path": "docs/locagent/test-cases.csv",
-      "source_state": "test-scope verification from original worktree",
       "sha256": "55906a4f87d82d8aab7aaea350fa8d4bdf69cf286efffb2a555e1a5c45bf3060",
       "source_sha256": "a11fa52d5d3b04192af0d8603ab0c0c87f3deffd1ce25a2464b69038b90e40cc",
-      "normalization": "CRLF line endings converted to LF; CSV values unchanged"
+      "normalization": "CRLF line endings converted to LF; CSV values unchanged",
+      "source_commit": "7acad0a"
     },
     "results/rq1/locagent-test1294.json": {
       "source_path": "docs/locagent/test1294.json",
-      "source_state": "test-scope verification from original worktree",
-      "sha256": "4e033d7246d7b70971d9d5d5842c02213a051c2ef4469c1553a06e5e80e2ea65"
+      "sha256": "4e033d7246d7b70971d9d5d5842c02213a051c2ef4469c1553a06e5e80e2ea65",
+      "source_commit": "7acad0a"
     },
     "results/rq1/locagent-verification.json": {
       "source_path": "docs/locagent/verification.json",
-      "source_state": "test-scope verification from original worktree",
-      "sha256": "56b227900f78c5959991c8f91c8eb7a6898d3a601c3d4917ffa8b69bc0e8f5ce"
+      "sha256": "56b227900f78c5959991c8f91c8eb7a6898d3a601c3d4917ffa8b69bc0e8f5ce",
+      "source_commit": "7acad0a"
     },
     "results/rq1/locagent.csv": {
       "source_path": "results/rq1/locagent-test1294.json",
       "sha256": "dde9353bc327d5b0a14c519698d6314f4cba78b660a385375131d814cb59ac0d",
       "source_sha256": "16a35d9830102d7a6b33f647fe605d0501241bf8c5d7984d73da97f36a0ca75d",
       "normalization": "CRLF line endings converted to LF; CSV values unchanged"
+    },
+    "results/rq5/index-replay.json": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/index-replay.json",
+      "sha256": "26447bd5a55cead7fa351aa5ff0aac72ae73c7a405f951f2ef784163b16b1fc3"
+    },
+    "results/rq5/inference.pdf": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/inference.pdf",
+      "sha256": "b472ced66b5b524f3c1a041ebfd3e6a34684be20633e0e334928e0f7d7410011"
+    },
+    "results/rq5/inference.svg": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/inference.svg",
+      "sha256": "80b42ef805851a3ffb74a9371cd10076f22bdfc0b57a60001a5f7aa2b2f8e252",
+      "source_sha256": "d36187d9ea26d09726a97793fe7e6c1309057c0d8ce8ae8b5376037c2e6df0c1",
+      "normalization": "Trailing spaces stripped from SVG path coordinates"
+    },
+    "results/rq5/matched-audit.json": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/matched-audit.json",
+      "sha256": "316895d7247c8ba9a32d5221052e09e3a52a74033a964707582cffa615070b1e",
+      "source_sha256": "191cb1d76d82d951e767c53d925efcd068d61588031caf2803d5e5d3184b504f",
+      "normalization": "GPU UUID replaced by its SHA-256 digest for same-device checks"
+    },
+    "results/rq5/matched-cases.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/matched-cases.csv",
+      "sha256": "6147c50bfa1ebf6885315ffd61b8612b2865f91cf77843be9a335e6394f7aa74"
+    },
+    "results/rq5/matched-ratios.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/matched-ratios.csv",
+      "sha256": "6ab3fcdab704292ee3dd12b3d48a42851d9ad682c9bd14e325139def9291af63"
+    },
+    "results/rq5/matched-timing.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/matched-timing.csv",
+      "sha256": "a3f1ab14bb5bed3645b5555d17960184770f5f452caa6e90a153bcae1811353c"
+    },
+    "results/rq5/online-audit.json": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/online-audit.json",
+      "sha256": "13abc132dc7f6982982f3c4286ebf0b5d9cbdf452128e74a7418907cabe896b8",
+      "source_sha256": "b8dfaff133822342800317b1805ba7e7b3d2218d751bb7ff4eb0a711ae0b001b",
+      "normalization": "GPU UUID replaced by its SHA-256 digest for same-device checks"
+    },
+    "results/rq5/online-cases.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/online-cases.csv",
+      "sha256": "5f8ad7c1e1593c84b7f52e539fd5421996c01dc19cf9417fe962e3eda4ddfe8c"
+    },
+    "results/rq5/online-ratio.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/online-ratio.csv",
+      "sha256": "75299c21a787ad8200fa08629a45d2dd54ca9a00c2a32ad410da718c0ab62b3b"
+    },
+    "results/rq5/online-replay.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/online-replay.csv",
+      "sha256": "37989a25f2cb8d74ced35ad72aefd23535c43f43b7de74b6e61420483fc361d0"
+    },
+    "results/rq5/online-timing.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/online-timing.csv",
+      "sha256": "5a0ef0451e15e278bd199b8a8fb6298c7a848cb3fdda4bf7cb95b4bf4d21266d"
+    },
+    "results/rq2/query-cases.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/query-cases.csv",
+      "sha256": "1aa7306697c7799635518f6ec9a1eff1e1701086a857cbe08e80d329e47e3567"
+    },
+    "results/rq2/query-overlap-cases.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/query-overlap-cases.csv",
+      "sha256": "1b61d7f367369c09abc11d9af1574791331ebfe1e458b4881c9a38e0ab203976"
+    },
+    "results/rq2/query-overlap.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/query-overlap.csv",
+      "sha256": "9519af034d7f08dcbfe5b1e2f8b46fd8b29a94fc40667680b98c8f96d80eb477"
+    },
+    "results/rq2/query-paired.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/query-paired.csv",
+      "sha256": "81b45f6aac8ce9d43b1c1894f40da6b1dec854d9d50c9340cc59f8c97c39dd58"
+    },
+    "results/rq2/query.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/query.csv",
+      "sha256": "30dee6c2ceca47800c5c6cc9def3923bc0dd57479f97e08790a5b4761cf7ce21"
+    },
+    "results/rq3/sensitivity-audit.json": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/sensitivity-audit.json",
+      "sha256": "972b2c28599d9d1b1ddad4eade0283351bb825a380926fdbf3f16f4a623de0f5"
+    },
+    "results/rq3/sensitivity-cases.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/sensitivity-cases.csv",
+      "sha256": "4e4d59cf135eb4072e80b16e5334f479b7d6c0305dbffd4ddeb4249546bb15e6"
+    },
+    "results/rq3/sensitivity-paired.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/sensitivity-paired.csv",
+      "sha256": "57a3cfce3dd9df01ccafd9c68aed76ff024795e122e5dfbc1fa2b2a47b09e753"
+    },
+    "results/rq3/sensitivity-seeds.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/sensitivity-seeds.csv",
+      "sha256": "c7387b615b781fca9e2f81213fb70d435b28f16efe30db7c6c86fc8741ed3f4c"
+    },
+    "results/rq3/sensitivity.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/sensitivity.csv",
+      "sha256": "8a3724c427075c053648704bd14026ab0b82336ae862c1a3214184a0c68c62e5"
+    },
+    "results/rq3/sensitivity.pdf": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/sensitivity.pdf",
+      "sha256": "0bed58891fdf7b8bd82ae49f7d9ada89e02ae1b9d05cbf3d512183b17d14bdca"
+    },
+    "results/rq3/sensitivity.svg": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/e5-additional/sensitivity.svg",
+      "sha256": "e0daaf9c32bbaca2a7827e6d632f6ec98170dba111c51bd187dba286d89b834d",
+      "source_sha256": "3a86b50c20de7e587f521337ed1d724818dc9f9cfd3be26e13b101b7f205b1bd",
+      "normalization": "Trailing spaces stripped from SVG path coordinates"
+    },
+    "results/rq1/recovery/corrections.jsonl": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/baseline-recovery/corrections.jsonl",
+      "sha256": "36459aa54f2c4d0e9aa80ff9ebf0af5cd737a075c504576b9146447cdbf2b7cc"
+    },
+    "results/rq1/recovery/failure-groups.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/baseline-recovery/failure-groups.csv",
+      "sha256": "cc8456a53dcc0e7ae1de48a4fee495b25261fcc329e64ba7ed8ec3ee6a218144"
+    },
+    "results/rq1/recovery/ghrb-cases.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/baseline-recovery/ghrb-cases.csv",
+      "sha256": "3d7b77e5ac3898653cc65a28b55f67b5630c2448a68d52afcfbb53e481cf9a92"
+    },
+    "results/rq1/recovery/paired.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/baseline-recovery/paired.csv",
+      "sha256": "9678413538b9f0a64d98ad2460222440078590cb46e1ae0d9da189092f39a3e2"
+    },
+    "results/rq1/recovery/projects.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/baseline-recovery/projects.csv",
+      "sha256": "b81f108934abfba46148b0238df23289c6d4b0884ecca744c92002bfcbf3b6a9"
+    },
+    "results/rq1/recovery/summary.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/baseline-recovery/summary.csv",
+      "sha256": "5a1395e551fac62d197ebb54f92328a0fe80dac72cd6408f133649405f9fcbfe"
+    },
+    "results/rq1/recovery/swe-cases.csv": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/baseline-recovery/swe-cases.csv",
+      "sha256": "3269c54159667b4e587479406a19a76f7e852832509dec3ffb9bc83bcb796520"
+    },
+    "results/rq1/recovery/verification.json": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "docs/baseline-recovery/verification.json",
+      "sha256": "9000fb4d523fcb5b2e384316db4a17f7c41afd9c65aea7803e2f56cd0986de73"
+    },
+    "experiments/sensitivity/distillation.json": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "configs/experiments/e5_sensitivity_v1.json",
+      "sha256": "d31a3b25534a228fa5415a90cb43e50bdc879b21b61b94ed1e795ad56ac48ce4"
+    },
+    "experiments/efficiency/inference.json": {
+      "source_commit": "139ce19f95020469f1f6eecc16ca2631d961a7ed",
+      "source_path": "configs/experiments/e5_inference_v1.json",
+      "sha256": "104d6d77ae5837b09ac62e4eb54657928b0e6e3a94663eab70ff233caa20bbb5"
     }
   }
 }

@@ -30,3 +30,13 @@ RRL 上游为 [boatse-query-reformulation](https://github.com/gencau/boatse-quer
 `reference/` 仅保存 Java 迁移所需的模型/服务参照，不包含控制器或历史运行目录。重构后的新运行记录当前实现身份，不能恢复旧实现校验值绑定的未完成任务。
 
 LocAgent 正式测试行已核验。原六法配对检验没有因为新增 LocAgent 行而自动扩大比较族。
+
+## 失败样本补跑
+
+```bash
+python experiments/baselines/replay_recovery.py
+```
+
+只需 Python 3.12 和 NumPy。程序将[逐例修正](../../results/rq1/recovery/corrections.jsonl)与 SWE、LocAgent 和 GHRB 的原失败集合按位置、报告、快照与查询指纹对齐，保留所有原成功项。按记录的命中名次与全部修复文件数重算六项指标，再核对全量汇总、分项目变化、失败原因和配对检验。SWE 七法与 GHRB 六法分别作 Holm 校正。
+
+补跑为事后追加预算，原主表保留。LocAgent 补齐缺失轨迹后做两路倒数排名融合。RRL 扩大上下文并约束查询、自审步骤。Agentless 和 CoSIL 将过长目录树分页，短排名保留原长度。详见[预算与结果](../../docs/experiments.md#补充实验)和[原始推理环境](../../docs/reproduction.md#重做模型实验)。

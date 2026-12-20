@@ -25,6 +25,27 @@ def values(rows, metric):
     return np.array([r['metrics'][metric] if r['status'] == 'ok' else 0. for r in rows])
 
 
+def time_ratio_interval(values, reference, repositories, *, seed, repetitions):
+    """Bootstrap the ratio of means using the same report indices for both timings."""
+    x, y = np.asarray(values, dtype=float), np.asarray(reference, dtype=float)
+    if (x.shape != y.shape or x.shape != (len(repositories),) or not len(x)
+            or not np.isfinite([x, y]).all() or min(x.min(), y.min()) <= 0):
+        raise ValueError('Expected positive, paired report timings')
+    rng = np.random.default_rng(seed)
+    repos = np.asarray(repositories)
+    groups = [np.flatnonzero(repos == p) for p in sorted(set(repositories))]
+    ratios = []
+    for start in range(0, repetitions, 200):
+        count = min(200, repetitions - start)
+        a, b = np.zeros(count), np.zeros(count)
+        for indices in groups:
+            batch = rng.choice(indices, (count, len(indices)))
+            a += x[batch].sum(axis=1)
+            b += y[batch].sum(axis=1)
+        ratios.extend(a / b)
+    return np.quantile(ratios, [.025, .975])
+
+
 def inference(delta, repositories, *, seed=20261218, repetitions=20000):
     d = np.asarray(delta, dtype=float)
     if not len(d) or not np.isfinite(d).all():

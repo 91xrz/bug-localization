@@ -314,3 +314,6 @@ ghrb_projects,GHRB,external,all,square/retrofit,CoSIL,,primary,1,0,0.0,0.0,0.0,0
 ghrb_projects,GHRB,external,all,square/retrofit,GenLoc,42,primary,1,0,1.0,1.0,1.0,1.0,1.0,1.0,results/rq4/ghrb-projects.csv
 ghrb_projects,GHRB,external,all,square/retrofit,BLAgent,42,primary,1,0,0.14285714285714285,0.14285714285714285,0.0,0.0,1.0,1.0,results/rq4/ghrb-projects.csv
 ghrb_projects,GHRB,external,all,square/retrofit,Agentless,42,primary,1,0,1.0,1.0,1.0,1.0,1.0,1.0,results/rq4/ghrb-projects.csv
+recovery,GHRB,external,all,all,Agentless,42,post_hoc,134,0,0.4048487319793606,0.49092039800995024,0.4104477611940298,0.6343283582089552,0.6417910447761195,0.5102801347481255,results/rq1/recovery/summary.csv
+recovery,GHRB,external,all,all,CoSIL,,post_hoc,134,0,0.391499757294556,0.4967661691542288,0.4626865671641791,0.5597014925373134,0.5597014925373134,0.442366913784937,results/rq1/recovery/summary.csv
+recovery,GHRB,external,all,all,RRL,,post_hoc,134,0,0.43824127152456094,0.5453032456763801,0.4925373134328358,0.626865671641791,0.6492537313432836,0.5210906654280593,results/rq1/recovery/summary.csv

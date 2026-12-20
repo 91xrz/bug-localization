@@ -1,0 +1,44 @@
+{
+  "indices": "8959dbf670a596731c09f610891b46c86769a2394f077032d2445e81ac1af679",
+  "snapshots": 1257,
+  "reports": 1294,
+  "indexed_chunks": 24692893,
+  "report_chunks": 25551252,
+  "inventory": "b68a22d8b5763f8488b673e6a5dd06699ef99d99a948cb5d37effe08a6b5afee",
+  "builder": "06f2d55c854b8a4b33ae8afcea739a1e5175ec3eeba3504ce3f4819d5fab5362",
+  "replay": "4cb2e322b611f59c415a8a7dc1827c519e3fa1e043162429382ea2766a107e05",
+  "manifest": "e85cf62cbc7a79649d70d3b161c2c65dd431a328e7d089f84f1249993b26db2a",
+  "errors": {
+    "A_error": 3.395759582414115e-07,
+    "B_error": 3.0904006953491603e-07,
+    "prior_error": 3.3842965839747663e-06
+  },
+  "comparison": {
+    "A": {
+      "n": 1294,
+      "different": [
+        723,
+        2192
+      ]
+    },
+    "B": {
+      "n": 1293,
+      "different": [
+        2217
+      ]
+    },
+    "AB": {
+      "n": 1293,
+      "different": [
+        2217
+      ]
+    },
+    "evidence": {
+      "n": 1293,
+      "different": [
+        412,
+        2217
+      ]
+    }
+  }
+}
