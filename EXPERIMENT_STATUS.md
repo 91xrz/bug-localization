@@ -11,8 +11,8 @@
 |仓库及环境|已审计|外层 139ce19 原有 HyRER 指针差异保持不变。两张 4090，64 个逻辑 CPU，251 GiB RAM|
 |预检|通过，130 项中 16 项因历史外部依赖跳过|PYTHONPATH=src:../../.runtime/genloc-deps .venv/bin/python -B -m unittest discover -s tests，artifacts/logs/verified-tests.log|
 |单路原始快照冒烟|通过 2/2|scripts/preprocess.py --single-route --config configs/blranker.yaml，artifacts/smoke/{flask,requests}.json，artifacts/logs/smoke-raw.log|
-|数据与过滤审计|查询指纹 2428/2428，快照待全量复核|python -m hyrer.single.inventory，artifacts/work/inventory/|
-|S3|待执行|训练 600，开发 400，测试 1294，GHRB 134|
+|数据与过滤审计|清单 2428/2428，121219 个唯一合格源码版本待逐内容核验|python -m hyrer.single.inventory，artifacts/work/inventory/|
+|S3|分块进行中，日志 artifacts/logs/chunks.log，命令 python -m hyrer.single.chunks SPLIT|训练 600，开发 400，测试 1294，GHRB 134|
 |监督|待执行|0.6B Max 采样和一次 4B 评分|
 |LoRA|0/6|E5、E1、E3 各两次，保存全部 18 个轮次|
 |开发冻结|待执行|仅 400 条，主 E5|
@@ -20,3 +20,8 @@
 |S0、S1|待执行|固定 S3 物理区间，重排统一 S3|
 |GHRB 与计时|待执行|Java 零样本，SWE 同卡实测|
 |外部复用与四个 RQ|待执行|原预算和事后补跑分列，逐例回放与配对统计|
+
+## 2026-12-21 23:26 +08
+
+- 清单审计 blrk-inventory 退出码 0，耗时 296.55 秒。日志 `artifacts/logs/inventory.log`，逐报告源码与排除路径在 `artifacts/work/inventory/{split}.json.gz`。Java 的四个缺失路径另查上游压缩包，3 个 XML 在原包内，1 个 Java 路径不在原包内。
+- 分块 blrk-chunks 使用 14 个进程，运行 `for s in train validation test ghrb; do python -m hyrer.single.chunks "$s"; done`。各阶段有独立完成记录。向量和检索通过 `scripts/blranker_index.sh S3 train validation test ghrb` 顺序执行，写入 `artifacts/work/{vectors,retrieval}/S3/`。
