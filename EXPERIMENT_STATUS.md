@@ -21,7 +21,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T03:11:42+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T03:23:21+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -50,9 +50,9 @@
 |训练 E1-20261204|已完成|3 / 3|`fit-E1-20261204.log`|`artifacts/single/models/E1-20261204/`|
 |训练 E3-20261203|已完成|3 / 3|`fit-E3-20261203.log`|`artifacts/single/models/E3-20261203/`|
 |训练 E3-20261204|已完成|3 / 3|`fit-E3-20261204.log`|`artifacts/single/models/E3-20261204/`|
-|S3-validation-E5-20261203|运行中|74 / 400|`eval-S3-validation-E5-20261203.log`|`artifacts/single/predictions/S3/validation/E5-20261203/`|
-|开发集融合冻结|待执行|0 / 1|`freeze.log`|`artifacts/single/selection/`|
-|S3-test-A|待执行|0 / 1294|`eval-S3-test-A.log`|`artifacts/single/predictions/S3/test/A/`|
+|S3-validation-E5-20261203|已完成|400 / 400|`eval-S3-validation-E5-20261203.log`|`artifacts/single/predictions/S3/validation/E5-20261203/`|
+|开发集融合冻结|已完成|1 / 1|`freeze.log`|`artifacts/single/selection/`|
+|S3-test-A|运行中|120 / 1294|`eval-S3-test-A.log`|`artifacts/single/predictions/S3/test/A/`|
 |S3-test-0.6B|待执行|0 / 1294|`eval-S3-test-0.6B.log`|`artifacts/single/predictions/S3/test/0.6B/`|
 |S3-test-4B|待执行|0 / 1294|`eval-S3-test-4B.log`|`artifacts/single/predictions/S3/test/4B/`|
 |S3-test-8B|待执行|0 / 1294|`eval-S3-test-8B.log`|`artifacts/single/predictions/S3/test/8B/`|
@@ -70,7 +70,7 @@
 |S1 检索|待执行|0 / 1294|`index-S1.log`|`artifacts/work/retrieval/S1/test/`|
 |S1-test-E5-20261203|待执行|0 / 1294|`eval-S1-test-E5-20261203.log`|`artifacts/single/predictions/S1/test/E5-20261203/`|
 |S1 逐块复核|待执行|0 / 1294|`audit-S1-test.log`|`artifacts/work/audit/`|
-|S3-ghrb-E5-20261203|待执行|0 / 134|`eval-S3-ghrb-E5-20261203.log`|`artifacts/single/predictions/S3/ghrb/E5-20261203/`|
+|S3-ghrb-E5-20261203|运行中|35 / 134|`eval-S3-ghrb-E5-20261203.log`|`artifacts/single/predictions/S3/ghrb/E5-20261203/`|
 |RQ1 表格与统计|待执行|0 / 1|`analysis.log`|`results/blranker/rq1/`|
 |RQ2 表格与统计|待执行|0 / 1|`analysis.log`|`results/blranker/rq2/`|
 |RQ3 表格与统计|待执行|0 / 1|`analysis.log`|`results/blranker/rq3/`|
@@ -181,3 +181,9 @@
 - **六次 LoRA 训练全部结束并通过核验。** E3-20261204 用时 3617.9 秒，原分差 MSE 为 15.518164、11.022650、8.444519。两个队列退出码均为 0。每轮均检查 591 条报告的次序与逐条损失、7092 对绑定、协议、训练目标、LoRA 形状和散列。18 份权重互不相同，单份 4.38645 MiB。总计 21778.81 秒单卡作业时间，两卡并行。
 - [六次训练](results/blranker/rq4/training.csv) 与 [18 份权重位置和指纹](results/blranker/rq4/checkpoints.csv) 已发布。核验入口为 `hyrer.single.resources.training`，日志 `artifacts/logs/checkpoints.log`。
 - 03:09:30 已启动 400 条开发报告的唯一确认。首批 66 条的输入、原始逐块分数回放及计时结构已验证，尚未计算完整开发集成绩。测试和迁移等待冻结。
+
+## 2026-12-22 03:23 +08
+
+- 开发集 400/400 完成，全部成功。03:21:54 确认并冻结唯一一次预设融合，A、Max、Full 的开发 MAP@10 依次为 64.48%、71.81%、72.23%。固定主模型文件 SHA-256 与 `artifacts/single/selection/frozen.json` 一致。结果在[确认表](results/blranker/validation/table.md)。
+- `python -m hyrer.single.stage validation` 已逐报告验证 400 条线上与离线排名。再取第一个开发样本 2（dataset_row），通过 export 和原始 scripts/run.py 的 --scores 入口复核 146 个块、50 个 z 和 10 个 u，输出完全一致。见 `artifacts/logs/stage-validation.log` 与 `artifacts/logs/validation-example.log`。
+- 后续评测已在冻结后启动，未使用测试和 Java 调参。
