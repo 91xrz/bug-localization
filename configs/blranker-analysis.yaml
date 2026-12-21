@@ -1,0 +1,39 @@
+primary_metric: MAP@10
+seed: 20261218
+repetitions: 20000
+confidence: 0.95
+correction: Holm
+main: E5-20261203
+best_original_external: BLAgent
+best_recovered_external: LocAgent
+families:
+  rq1_original: [BM25, RRL, CoSIL, LocAgent, Agentless, GenLoc, BLAgent]
+  rq1_recovered: [BM25, RRL, CoSIL, LocAgent, Agentless, GenLoc, BLAgent]
+  rq2_shared_pool:
+    - [Full, A]
+    - [Full, 0.6B]
+    - [Full, 4B]
+    - [Full, 8B]
+    - [M, A]
+  rq3_components:
+    - [A, S0-A]
+    - [A, S1-A]
+    - [S1-A, S0-A]
+    - [Full, S0-Full]
+    - [Full, S1-Full]
+    - [S1-Full, S0-Full]
+    - [A, top3_mean]
+    - [A, normalized_logsumexp]
+    - [Max, Single]
+    - [Full, M]
+    - [Full, Max]
+    - [Full, NoJoint]
+    - [Full, NoPrior]
+  rq3_objectives:
+    - [E1, 0.6B]
+    - [E5, E1]
+    - [E5, E3]
+  rq4_external: [BM25, RRL, CoSIL, GenLoc, BLAgent, Agentless]
+  rq4_recovered_additional: [RRL, CoSIL, Agentless]
+  rq4_transfer:
+    - [Full, A]
