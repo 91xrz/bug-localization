@@ -36,6 +36,8 @@ def source_paths(group):
             paths += [WORK/p for p in ('runs','history') if (WORK/p).exists()]
         else:
             paths = [WORK/p for p in ('replay','analysis')]
+            if (WORK/'verified').is_dir():
+                paths.append(WORK/'verified')
             paths += [ROOT/'results/blranker', ROOT/'artifacts/logs']
     found = []
     for root in paths:

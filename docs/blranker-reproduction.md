@@ -145,3 +145,9 @@ env GENLOC_AUTHOR_CHECKOUT="$runtime/external-baselines/genloc-code" \
     PYTHONPATH="src:$runtime/genloc-deps:$runtime/rrl-deps:$runtime/agentless-deps" \
     .venv/bin/python -B -m unittest discover -s tests -v
 ```
+
+## 7　长评测期间的分阶段验收
+
+单独表格可以在全部依赖满足时提前核验。开发确认后用 `python -m hyrer.single.stage validation`，Java 预测完整后用 `python -m hyrer.single.stage ghrb`。SWE 的 A 和主模型均写满时可用 `python -m hyrer.single.stage rq1`，S0/S1 检索及评分、基础 0.6B 和全部六个适配器均完成时可用 `python -m hyrer.single.stage rq3`。这些命令只读评分，均要求已存在开发集锁。Java 子表先写入 `artifacts/work/verified/ghrb`，最后归入 RQ4。
+
+一键流程直接在所有作业完成后出表。若存在提前验收的结果，最终汇总会逐 CSV 对比其指纹，发现差异则停止。正式统计计划和每项比较的报告集合在两种用法下相同。

@@ -213,17 +213,21 @@ def offline(book):
              note='第 1 轮时长含初始化。不同目标的损失数值不可直接比较。完整 CSV 含 18 份权重路径与 SHA-256。')
 
 
-def rq4(swe, java):
-    book = Book('rq4', 'RQ4　项目差异、Java 零样本迁移与计算开销',
-                'SWE 为同项目不同问题的划分。GHRB 为 16 个 Java 仓库的 134 条报告，'
-                '直接使用冻结的 SWE 权重、同一融合公式与 test_role，未用 Java 调参。')
-    projects(book, swe)
+def java_tables(book, java):
     check(len(set(java.repos)) == 16, 'Java projects')
     book.add('transfer', 'GHRB 同候选零样本重排', [java.summary(k) for k in ('A', 'Full')])
     book.stats('paired-transfer', 'GHRB 同候选配对增益',
                java.bank.family('rq4_transfer', FAMILIES['rq4_transfer'], java.ap))
     external_tables(book, java)
     history(book, java)
+
+
+def rq4(swe, java):
+    book = Book('rq4', 'RQ4　项目差异、Java 零样本迁移与计算开销',
+                'SWE 为同项目不同问题的划分。GHRB 为 16 个 Java 仓库的 134 条报告，'
+                '直接使用冻结的 SWE 权重、同一融合公式与 test_role，未用 Java 调参。')
+    projects(book, swe)
+    java_tables(book, java)
     online(book, swe)
     offline(book)
     book.finish()

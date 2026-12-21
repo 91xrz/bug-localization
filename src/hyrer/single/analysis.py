@@ -187,6 +187,16 @@ def analyze():
         print('Building tables and paired comparisons', i, flush=True)
         books[f'rq{i}'] = action(data['test'], data['ghrb']) if i == 4 else action(data['test'])
     end_checks(data, books)
+    # A result already sealed as an independent stage must agree bit-for-bit on every CSV.
+    for name in ('rq1', 'rq3', 'ghrb'):
+        previous = WORK/'verified'/f'{name}-tables.json'
+        if previous.exists():
+            dest = books['rq4' if name=='ghrb' else name].path
+            proof = read_json(previous)
+            check(proof['lock_sha256'] == sha256_file(FREEZE), name)
+            for file, old in proof['outputs'].items():
+                if file.endswith('.csv'):
+                    check(old == sha256_file(dest/file), ('Stage/final mismatch', file))
     publish()
     sources = {str(p.relative_to(WORK)):sha256_file(p) for p in sorted(REPLAY.glob('*/*/complete.json'))}
     meta = receipt(started, analysis_plan_sha256=digest(PLAN), lock_sha256=sha256_file(FREEZE),

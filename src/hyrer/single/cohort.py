@@ -96,7 +96,7 @@ def identity_checks(records, refs):
 
 
 class Cohort:
-    def __init__(self, split, refs, replayed):
+    def __init__(self, split, refs, replayed, *, objectives=True):
         check(len(refs) == SIZES[split], split)
         self.refs = refs
         self.split = split
@@ -114,7 +114,7 @@ class Cohort:
                                for k in METRICS} for name, series in self.cases.items()}
         self.failures = {name: str(sum(r['status'] != 'ok' for r in data))
                          for name, data in self.cases.items()}
-        if split == 'test':
+        if split == 'test' and objectives:
             self.metrics[MAIN] = self.metrics['Full']
             self.failures[MAIN] = self.failures['Full']
             for arm in EXP['objectives']:

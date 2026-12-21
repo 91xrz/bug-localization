@@ -94,7 +94,7 @@ def timing(saved, online):
     return dict(**values, allocated=saved['peak_allocated'], reserved=saved['peak_reserved'])
 
 
-def read_proofs(mode, split, rows):
+def read_proofs(mode, split, rows, stage=None):
     check(FREEZE.exists() and read_json(FREEZE)['trials'] == 1, 'No confirmed development protocol')
     audit = read_json(AUDIT/f'{mode}-{split}.json')
     source = DEST/mode/split/'complete.json'
@@ -102,7 +102,11 @@ def read_proofs(mode, split, rows):
           and not audit['failed'] and audit['config_sha256'] == digest(CFG), source)
     runs = {}
     hardware = encoder = None
-    for name in models(mode, split):
+    names = models(mode, split)
+    if stage:
+        check((mode,split) == ('S3','test') and stage in ('rq1','rq3'), 'Invalid intermediate replay')
+        names = ('A', MAIN) if stage == 'rq1' else ('A','0.6B',*ARMS)
+    for name in names:
         cfg, adapter = settings(mode, split, name)
         base = PRED/mode/split/name
         protocol = read_json(base/'protocol.json')
@@ -195,11 +199,11 @@ def verify_results(records, rows, split, runs):
                 check(read_json(FREEZE)['metrics'][key] == official, 'Development replay drift')
 
 
-def build(mode, split, workers=4):
+def build(mode, split, workers=4, *, stage=None):
     global _active
     started = time()
     rows = reports(split)
-    proofs, runs = read_proofs(mode, split, rows)
+    proofs, runs = read_proofs(mode, split, rows, stage)
     _active = mode, split, runs
     records = []
     with multiprocessing.get_context('fork').Pool(workers) as pool:
@@ -209,7 +213,7 @@ def build(mode, split, workers=4):
             if i % 100 == 0:
                 print('Replaying', mode, split, i, round(time()-started, 1), flush=True)
     verify_results(records, rows, split, runs)
-    dest = REPLAY/mode/split
+    dest = WORK/'verified'/stage if stage else REPLAY/mode/split
     save(dest/'cases.json.gz', records)
     save(dest/'complete.json', receipt(started, mode=mode, split=split, success=len(rows), failed=0,
          file_sha256=sha256_file(dest/'cases.json.gz'), cohort_sha256=sha256_file(DEST/mode/split/'complete.json'),
