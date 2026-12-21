@@ -41,19 +41,25 @@ def refresh():
         lines.append(f'|{name}|{status}{detail}|{n} / {total}|`{log}.log`|`{short(folder)}/`|')
     add('清单核验',WORK/'inventory','inventory',sum(SIZES.values()))
     for split,n in SIZES.items():
+        split_log=lambda group: group if (logs/(group+'.log')).exists() else f'{group}-{split}'
         files=WORK/'inventory'/f'files-{split}.json.gz'
         part=WORK/'chunks'/f'{split}.json'
         if part.exists():
             versions=read_json(part)['success']
-            add('分块 '+split,WORK/'chunks','chunks',versions,part,versions)
+            add('分块 '+split,WORK/'chunks',split_log('chunks'),versions,part,versions)
         elif files.exists():
             import re
             text=(logs/'chunks.log').read_text() if (logs/'chunks.log').exists() else ''
             points=re.findall(rf'^{split} (\d+) / (\d+) chunks',text,re.M)
             versions=int(points[-1][1]) if points else len(read_json(files))
-            add('分块 '+split,WORK/'chunks','chunks',versions,part,int(points[-1][0]) if points else 0)
+            add('分块 '+split,WORK/'chunks',split_log('chunks'),versions,part,int(points[-1][0]) if points else 0)
         root=WORK/'retrieval/S3'/split
-        add('S3 '+split,root,'s3',n,n=count(root/'inputs'))
+        add('S3 '+split,root,split_log('s3'),n,n=count(root/'inputs'))
+        logfile='audit-dev' if split=='validation' else 'audit-s3'
+        if (LOG/f'audit-S3-{split}.log').is_file():
+            logfile=f'audit-S3-{split}'
+        add('S3 逐块复核 '+split,WORK/'audit',logfile,n,
+            WORK/'audit'/f'S3-{split}.json',n=0)
     add('外部原表导入',WORK/'external-reuse','external-reuse',13)
     add('路径过滤辅助核验（含 GenLoc 各种子）',WORK/'fairness','fairness',14,
         n=sum(1 for p in (WORK/'fairness').glob('*/*.json.gz')))
@@ -62,6 +68,7 @@ def refresh():
         add('共享监督 '+role,folder,'supervision',600)
     protocol=RUN/'supervision/protocol.json'
     add('文件对及校准尺度',protocol.parent,'supervision',1,protocol,n=int(protocol.exists()))
+    add('文件对与尺度复核',WORK/'audit','audit-supervision',1,WORK/'audit/supervision.json',n=0)
     for arm in ('E5','E1','E3'):
         for seed in EXP['seeds']:
             name=f'{arm}-{seed}'
@@ -88,6 +95,7 @@ def refresh():
         root=WORK/'retrieval'/mode/'test'
         add(mode+' 检索',root,'index-'+mode,1294,n=count(root/'inputs'))
         inference(mode,'test',EXP['main'])
+        add(mode+' 逐块复核',WORK/'audit','audit-'+mode+'-test',1294,WORK/'audit'/f'{mode}-test.json',n=0)
     inference('S3','ghrb',EXP['main'])
     for rq in range(1,5):
         folder=ROOT/'results/blranker'/f'rq{rq}'

@@ -21,27 +21,32 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-21T23:54:58+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-21T23:57:42+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
 |清单核验|已完成|2428 / 2428|`inventory.log`|`artifacts/work/inventory/`|
 |分块 train|已完成|36486 / 36486|`chunks.log`|`artifacts/work/chunks/`|
 |S3 train|已完成|600 / 600|`s3.log`|`artifacts/work/retrieval/S3/train/`|
+|S3 逐块复核 train|已完成|600 / 600|`audit-s3.log`|`artifacts/work/audit/`|
 |分块 validation|已完成|5766 / 5766|`chunks.log`|`artifacts/work/chunks/`|
 |S3 validation|已完成|400 / 400|`s3.log`|`artifacts/work/retrieval/S3/validation/`|
+|S3 逐块复核 validation|已完成|400 / 400|`audit-dev.log`|`artifacts/work/audit/`|
 |分块 test|已完成|7627 / 7627|`chunks.log`|`artifacts/work/chunks/`|
 |S3 test|已完成|1294 / 1294|`s3.log`|`artifacts/work/retrieval/S3/test/`|
+|S3 逐块复核 test|已完成|1294 / 1294|`audit-s3.log`|`artifacts/work/audit/`|
 |分块 ghrb|已完成|71340 / 71340|`chunks.log`|`artifacts/work/chunks/`|
 |S3 ghrb|已完成|134 / 134|`s3.log`|`artifacts/work/retrieval/S3/ghrb/`|
+|S3 逐块复核 ghrb|已完成|134 / 134|`audit-s3.log`|`artifacts/work/audit/`|
 |外部原表导入|已完成|13 / 13|`external-reuse.log`|`artifacts/work/external-reuse/`|
 |路径过滤辅助核验（含 GenLoc 各种子）|已完成|14 / 14|`fairness.log`|`artifacts/work/fairness/`|
 |共享监督 base|已完成|600 / 600|`supervision.log`|`artifacts/single/supervision/base/`|
-|共享监督 teacher|部分写入|215 / 600|`supervision.log`|`artifacts/single/supervision/teacher/`|
+|共享监督 teacher|部分写入|303 / 600|`supervision.log`|`artifacts/single/supervision/teacher/`|
 |文件对及校准尺度|待执行|0 / 1|`supervision.log`|`artifacts/single/supervision/`|
+|文件对与尺度复核|待执行|0 / 1|`audit-supervision.log`|`artifacts/work/audit/`|
 |训练 E5-20261203|待执行|0 / 3|`fit-E5-20261203.log`|`artifacts/single/models/E5-20261203/`|
 |训练 E5-20261204|待执行|0 / 3|`fit-E5-20261204.log`|`artifacts/single/models/E5-20261204/`|
-|训练 E1-20261203|运行中（第 1 轮，最近保存 160 条）|0 / 3|`fit-E1-20261203.log`|`artifacts/single/models/E1-20261203/`|
+|训练 E1-20261203|运行中（第 1 轮，最近保存 240 条）|0 / 3|`fit-E1-20261203.log`|`artifacts/single/models/E1-20261203/`|
 |训练 E1-20261204|待执行|0 / 3|`fit-E1-20261204.log`|`artifacts/single/models/E1-20261204/`|
 |训练 E3-20261203|待执行|0 / 3|`fit-E3-20261203.log`|`artifacts/single/models/E3-20261203/`|
 |训练 E3-20261204|待执行|0 / 3|`fit-E3-20261204.log`|`artifacts/single/models/E3-20261204/`|
@@ -60,9 +65,11 @@
 |S0 向量分片|待执行（已写 0 个分片）|0 / 1|`index-S0.log`|`artifacts/work/vectors/S0/test/`|
 |S0 检索|待执行|0 / 1294|`index-S0.log`|`artifacts/work/retrieval/S0/test/`|
 |S0-test-E5-20261203|待执行|0 / 1294|`eval-S0-test-E5-20261203.log`|`artifacts/single/predictions/S0/test/E5-20261203/`|
+|S0 逐块复核|待执行|0 / 1294|`audit-S0-test.log`|`artifacts/work/audit/`|
 |S1 向量分片|待执行（已写 0 个分片）|0 / 1|`index-S1.log`|`artifacts/work/vectors/S1/test/`|
 |S1 检索|待执行|0 / 1294|`index-S1.log`|`artifacts/work/retrieval/S1/test/`|
 |S1-test-E5-20261203|待执行|0 / 1294|`eval-S1-test-E5-20261203.log`|`artifacts/single/predictions/S1/test/E5-20261203/`|
+|S1 逐块复核|待执行|0 / 1294|`audit-S1-test.log`|`artifacts/work/audit/`|
 |S3-ghrb-E5-20261203|待执行|0 / 134|`eval-S3-ghrb-E5-20261203.log`|`artifacts/single/predictions/S3/ghrb/E5-20261203/`|
 |RQ1 表格与统计|待执行|0 / 1|`analysis.log`|`results/blranker/rq1/`|
 |RQ2 表格与统计|待执行|0 / 1|`analysis.log`|`results/blranker/rq2/`|
@@ -106,3 +113,8 @@
 - 基础 0.6B 已打分 600/600，591 条形成 7092 个文件对，9 条无正例。没有无负例或部分对报告。4B 监督仅覆盖采样文件，正在进行。第一项 E1 已写入恢复点。
 - S3 向量复核命令为 `python -m hyrer.single.audit S3`，开发集单独在 `artifacts/logs/audit-dev.log`，其余三个划分在 `artifacts/logs/audit-s3.log`。400 条开发报告、4515303 条块相似度已通过复核，最大余弦绝对误差小于 2e-15。
 - 评测队列入口为 `python -m hyrer.single.evaluate_queue 0` 和 `python -m hyrer.single.evaluate_queue 1`，均等待全部六个检查点。0 号设备在 400 条开发集上确认与冻结后实测 A、主模型、0.6B、4B 和 8B。1 号设备待冻结后做 Java 迁移、其余种子及结构消融。预检日志为 `artifacts/logs/online-preflight.log`。
+
+## 2026-12-21 23:57 +08
+
+- 全部 S3 余弦与候选复核完成。训练 6780743 块、开发 4515303 块、测试 14530107 块、Java 1745555 块。逐块绝对误差均小于 2.5e-15，三种聚合排名均和原始保存结果一致。凭据位于 `artifacts/work/audit/S3-*.json`。
+- 一键入口 `bash scripts/blranker.sh --check` 在本机核对通过，日志 `artifacts/logs/check-entry.log`。可用 `bash scripts/blranker.sh --status` 从完成记录刷新本表。正式作业目前由独立持久队列运行，不重复提交。
