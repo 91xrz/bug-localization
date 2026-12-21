@@ -21,7 +21,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T00:01:04+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T00:10:00+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -41,12 +41,12 @@
 |外部原表导入|已完成|13 / 13|`external-reuse.log`|`artifacts/work/external-reuse/`|
 |路径过滤辅助核验（含 GenLoc 各种子）|已完成|14 / 14|`fairness.log`|`artifacts/work/fairness/`|
 |共享监督 base|已完成|600 / 600|`supervision.log`|`artifacts/single/supervision/base/`|
-|共享监督 teacher|部分写入|400 / 600|`supervision.log`|`artifacts/single/supervision/teacher/`|
-|文件对及校准尺度|待执行|0 / 1|`supervision.log`|`artifacts/single/supervision/`|
-|文件对与尺度复核|待执行|0 / 1|`audit-supervision.log`|`artifacts/work/audit/`|
-|训练 E5-20261203|待执行|0 / 3|`fit-E5-20261203.log`|`artifacts/single/models/E5-20261203/`|
+|共享监督 teacher|已完成|600 / 600|`supervision.log`|`artifacts/single/supervision/teacher/`|
+|文件对及校准尺度|已完成|1 / 1|`supervision.log`|`artifacts/single/supervision/`|
+|文件对与尺度复核|已完成|1 / 1|`audit-supervision.log`|`artifacts/work/audit/`|
+|训练 E5-20261203|运行中（第 1 轮，最近保存 40 条）|0 / 3|`fit-E5-20261203.log`|`artifacts/single/models/E5-20261203/`|
 |训练 E5-20261204|待执行|0 / 3|`fit-E5-20261204.log`|`artifacts/single/models/E5-20261204/`|
-|训练 E1-20261203|运行中（第 1 轮，最近保存 320 条）|0 / 3|`fit-E1-20261203.log`|`artifacts/single/models/E1-20261203/`|
+|训练 E1-20261203|运行中（第 2 轮，最近保存 0 条）|1 / 3|`fit-E1-20261203.log`|`artifacts/single/models/E1-20261203/`|
 |训练 E1-20261204|待执行|0 / 3|`fit-E1-20261204.log`|`artifacts/single/models/E1-20261204/`|
 |训练 E3-20261203|待执行|0 / 3|`fit-E3-20261203.log`|`artifacts/single/models/E3-20261203/`|
 |训练 E3-20261204|待执行|0 / 3|`fit-E3-20261204.log`|`artifacts/single/models/E3-20261204/`|
@@ -118,3 +118,13 @@
 
 - 全部 S3 余弦与候选复核完成。训练 6780743 块、开发 4515303 块、测试 14530107 块、Java 1745555 块。逐块绝对误差均小于 2.5e-15，三种聚合排名均和原始保存结果一致。凭据位于 `artifacts/work/audit/S3-*.json`。
 - 一键入口 `bash scripts/blranker.sh --check` 在本机核对通过，日志 `artifacts/logs/check-entry.log`。可用 `bash scripts/blranker.sh --status` 从完成记录刷新本表。正式作业目前由独立持久队列运行，不重复提交。
+
+## 2026-12-22 00:08 +08
+
+- 共享监督和独立核验均通过，`artifacts/single/supervision/protocol.json` 记录 591 条、7092 对、σ = 4.993699015553988。4B 只读 7998 个入选文件、22406 个块，分差为正 6477、为负 600、为零 15。教师总时间 1102.62 秒，评分 1068.34 秒。六项训练共用同一批采样，E1 不读教师分数。
+- `python -m hyrer.single.audit supervision` 在 600 条上独立复核通过，日志 `artifacts/logs/audit-supervision.log`。用 `python -m hyrer.single.ledger` 导出 [审计结果](results/blranker/audit/table.md)、完整 [文件对](results/blranker/audit/pairs.csv) 和逐报告状态。日志 `artifacts/logs/ledger.log`。
+- E1 主种子仍在第一轮，E5 主种子于 00:07 启动。两者检查点目录分别为 `artifacts/single/models/E1-20261203/`、`artifacts/single/models/E5-20261203/`。4B 监督与这两项任务均未读取开发或测试成绩。
+
+## 2026-12-22 00:09 +08
+
+- 第一轮 E1-20261203 的 591 条训练顺序、逐条损失、平均值 0.3166897063、Q/V LoRA 参数形状与权重指纹已核对通过。适配器 1146880 参数、4.38645 MiB，位于 `artifacts/single/models/E1-20261203/epoch1/`。同一轮次的 E5-20261203 已保存优化器步恢复点。

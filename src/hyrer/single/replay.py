@@ -168,7 +168,8 @@ def one(item):
         for method in ('top3_mean', 'normalized_logsumexp'):
             cases[method] = scored([p for p, _ in raw[method][:50]], row['gold'], inp['status'])
     return dict(identity=identity(row), labels_sha256=row['labels_sha256'], position=row['position'],
-                input_sha256=proof['input'], cases=cases, times=times)
+                input_sha256=proof['input'], chunk_ids=[d['chunk_id'] for d in inp['documents']],
+                cases=cases, times=times)
 
 
 def verify_results(records, rows, split, runs):

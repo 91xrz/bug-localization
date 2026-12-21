@@ -99,3 +99,44 @@ class PairedTests(unittest.TestCase):
             self.assertEqual(bank.compare('a','b',data,mask=[True,False,False])['n'], 1)
             with self.assertRaises(ValueError):
                 bank.compare('a','b',dict(data,b=[0.,1.]))
+
+
+class TableTests(unittest.TestCase):
+    def test_transitions_and_decomposition(self):
+        import numpy as np
+        from types import SimpleNamespace
+        from hyrer.single.cohort import Cohort
+        from hyrer.single.components import decomposition, transitions
+        a = ['a', 'b'] + [str(i) for i in range(9)] + ['c']
+        mid = ['a', 'b', 'c'] + [str(i) for i in range(9)]
+        full = ['c', 'b', 'a'] + [str(i) for i in range(9)]
+        cases = {k:[scored(rank, [label]) for label in ('a','b','b','c','d')]
+                 for k,rank in [('A',a),('M',mid),('Full',full)]}
+        metrics = {k:{m:np.array([r['metrics'][m] for r in cases[k]]) for m in ('MAP@10','Top1')}
+                   for k in cases}
+        data = SimpleNamespace(cases=cases, metrics=metrics, n=5)
+        data.first_changes = lambda l,r:Cohort.first_changes(data,l,r)
+        matrix, changes = transitions(data,'A','Full')
+        self.assertEqual(len(matrix), 4)
+        self.assertEqual(changes['gained'], 1)
+        self.assertEqual(changes['lost'], 1)
+        self.assertEqual(changes['from_11_to_50'], 1)
+        self.assertEqual(matrix[-1]['miss'], 1)
+        for row in decomposition(data):
+            self.assertAlmostEqual(row['entry_pp']+row['rerank_pp'], row['total_pp'])
+
+    def test_csv_precision_and_readable_markdown(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from hyrer.single.tables import Book, csv_file
+        from hyrer.single.external import csv_rows
+        with TemporaryDirectory() as tmp:
+            book = Book('x', 'Example', 'Demo', Path(tmp))
+            book.add('rank','metrics',[{'MAP@10':1/3,'n':1,'method':'A|B'}])
+            book.finish()
+            text = (book.path/'table.md').read_text()
+            self.assertIn('33.33%', text)
+            self.assertIn(r'A\|B', text)
+            self.assertEqual(float(csv_rows(book.path/'rank.csv')[0]['MAP@10']),1/3)
+            with self.assertRaises(ValueError):
+                csv_file(book.path/'bad.csv',[dict(v=float('nan'))])

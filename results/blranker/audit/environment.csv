@@ -1,0 +1,23 @@
+package,version
+python,3.12.3
+torch,2.11.0+cu128
+numpy,2.5.4
+transformers,5.19.0
+datasets,5.1.0
+pyarrow,26.0.0
+elasticsearch,9.5.1
+safetensors,0.8.0
+accelerate,not installed in experiment environment
+PyYAML,6.0.3
+jsonschema,not installed in experiment environment
+tree-sitter,0.26.0
+tree-sitter-python,0.25.0
+tree-sitter-java,0.23.5
+tree-sitter-javascript,0.25.0
+tree-sitter-typescript,0.23.2
+tree-sitter-c,0.24.2
+tree-sitter-cpp,0.23.4
+tree-sitter-c-sharp,0.23.5
+tree-sitter-go,0.25.0
+tree-sitter-rust,0.24.2
+tree-sitter-kotlin,1.1.0
