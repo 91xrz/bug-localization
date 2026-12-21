@@ -21,7 +21,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-21T23:57:42+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T00:01:04+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -41,12 +41,12 @@
 |外部原表导入|已完成|13 / 13|`external-reuse.log`|`artifacts/work/external-reuse/`|
 |路径过滤辅助核验（含 GenLoc 各种子）|已完成|14 / 14|`fairness.log`|`artifacts/work/fairness/`|
 |共享监督 base|已完成|600 / 600|`supervision.log`|`artifacts/single/supervision/base/`|
-|共享监督 teacher|部分写入|303 / 600|`supervision.log`|`artifacts/single/supervision/teacher/`|
+|共享监督 teacher|部分写入|400 / 600|`supervision.log`|`artifacts/single/supervision/teacher/`|
 |文件对及校准尺度|待执行|0 / 1|`supervision.log`|`artifacts/single/supervision/`|
 |文件对与尺度复核|待执行|0 / 1|`audit-supervision.log`|`artifacts/work/audit/`|
 |训练 E5-20261203|待执行|0 / 3|`fit-E5-20261203.log`|`artifacts/single/models/E5-20261203/`|
 |训练 E5-20261204|待执行|0 / 3|`fit-E5-20261204.log`|`artifacts/single/models/E5-20261204/`|
-|训练 E1-20261203|运行中（第 1 轮，最近保存 240 条）|0 / 3|`fit-E1-20261203.log`|`artifacts/single/models/E1-20261203/`|
+|训练 E1-20261203|运行中（第 1 轮，最近保存 320 条）|0 / 3|`fit-E1-20261203.log`|`artifacts/single/models/E1-20261203/`|
 |训练 E1-20261204|待执行|0 / 3|`fit-E1-20261204.log`|`artifacts/single/models/E1-20261204/`|
 |训练 E3-20261203|待执行|0 / 3|`fit-E3-20261203.log`|`artifacts/single/models/E3-20261203/`|
 |训练 E3-20261204|待执行|0 / 3|`fit-E3-20261204.log`|`artifacts/single/models/E3-20261204/`|
