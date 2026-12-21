@@ -5,12 +5,10 @@ from pathlib import Path
 from time import perf_counter
 
 from hyrer.paths import ROOT
-from hyrer.hypothesis.generation import Generator, parse_hypothesis
 from . import EXACT_BACKEND, require_exact_backend
 from .ast_chunking import ASTChunker
 from .candidates import test_role
 from .embeddings import LocalEmbedder
-from .structure import definitions
 from .vector import ExactCosineIndex
 
 
@@ -90,6 +88,8 @@ def prepare_single_source(report, repository, config):
 def prepare_source(report, repository, config, *, hypothesis=None):
     import json
     import hashlib
+    from hyrer.hypothesis.generation import Generator, parse_hypothesis
+    from .structure import definitions
     from .vector import retrieve, retrieve_exact
     if not isinstance(report, str) or not report.strip():
         raise ValueError('The original report must be nonempty')

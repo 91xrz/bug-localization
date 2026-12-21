@@ -12,6 +12,7 @@ from .common import CFG, WORK, SPLITS, EXP, SIZES, check, reports
 from .components import supervision_rows
 from .external import csv_rows
 from .resources import scoring_costs
+from .provenance import jobs
 from .supervision import BASE, data_path
 from .tables import Book, OUTPUT, csv_file
 
@@ -112,6 +113,12 @@ def audit_tables(all_modes=False):
     book.file('supervision-cases', '600 条训练报告的采样状态、输入指纹和评分耗时', cases)
     book.file('pairs', '全部文件对、采样来源、双方得分及分差', pairs)
     book.file('environment', '实验环境的实际依赖版本', environment())
+    runs, models = jobs(all_modes)
+    book.file('jobs', '任务、代码提交、命令、输入指纹、耗时、显存与日志', runs)
+    book.file('model-files', '模型和分词器文件的 SHA-256', models)
+    book.lines.extend(['start_code 与 end_code 分别来自启动记录和完成凭据。空白为当时没有记录的字段。'
+                       '显存以字节计，GPU 型号来自实际模型身份，硬件信息可用时列出设备 UUID。'
+                       '各任务可同时运行，各自的墙钟时间不能直接相加作为工作流耗时。', ''])
     book.finish()
     print('Verified and exported inventory, retrieval and supervision', len(cases),len(pairs),flush=True)
 

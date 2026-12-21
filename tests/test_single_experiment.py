@@ -100,3 +100,15 @@ class ExperimentTests(unittest.TestCase):
             verify_evidence(inp,ranked['max'],ids)
         with self.assertRaises(ValueError):
             orders({'tests/b.py':[['x',1.]]},.1)
+
+    def test_single_route_never_imports_generation_or_structural_bonus(self):
+        import subprocess
+        import sys
+        from hyrer.config import ROOT
+        probe = """import sys
+from hyrer.single import infer, supervision
+for name in ('hyrer.hypothesis.generation', 'hyrer.retrieval.structure'):
+    if name in sys.modules:
+        raise RuntimeError(name)
+"""
+        subprocess.run([sys.executable,'-B','-c',probe],cwd=ROOT,check=True)

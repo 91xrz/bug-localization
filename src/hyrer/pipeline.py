@@ -4,7 +4,7 @@ import math
 from hyrer.reranking.evidence import rerank_document_text
 from hyrer.retrieval import EXACT_BACKEND, require_exact_backend
 from hyrer.retrieval.aggregation import aggregate_chunk_scores
-from hyrer.retrieval.candidates import rank_current_b, test_role
+from hyrer.retrieval.candidates import test_role
 from hyrer.retrieval.chunking import format_chunk_text, format_prefix, span_id
 
 
@@ -117,6 +117,7 @@ def prepare_single_a(source, *, top_k=50, chunks_per_file=3):
 
 def prepare_abc(source):
     """Input scores are {path: [[chunk_id, cosine_A, cosine_Q0], ...]} for every file."""
+    from hyrer.retrieval.candidates import rank_current_b
     status = source['status']
     if status not in ('ok', 'failed'):
         raise ValueError('Unknown upstream status')

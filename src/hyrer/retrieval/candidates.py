@@ -1,7 +1,6 @@
 """UnionPlainClip: original A scale, test-path filtering and B-only refill."""
 import math
 
-from .structure import anchors, normalize
 
 
 def test_role(path):
@@ -32,6 +31,7 @@ def _scale(scores, paths):
 
 def rank_plain_clip(a, b, report, symbols, *, alpha=.5, gamma=.5):
     """Use complete A/Q0 rankings and pre-fix symbols; never labels or a graph."""
+    from .structure import anchors, normalize
     if not 0 <= alpha <= 1 or not 0 <= gamma <= .5:
         raise ValueError('Invalid fusion weights')
     a_order, b_order = _paths(a), _paths(b)
