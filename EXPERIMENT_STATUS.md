@@ -11,15 +11,66 @@
 |仓库及环境|已审计|外层 139ce19 原有 HyRER 指针差异保持不变。两张 4090，64 个逻辑 CPU，251 GiB RAM|
 |预检|通过，130 项中 16 项因历史外部依赖跳过|PYTHONPATH=src:../../.runtime/genloc-deps .venv/bin/python -B -m unittest discover -s tests，artifacts/logs/verified-tests.log|
 |单路原始快照冒烟|通过 2/2|scripts/preprocess.py --single-route --config configs/blranker.yaml，artifacts/smoke/{flask,requests}.json，artifacts/logs/smoke-raw.log|
-|数据与过滤审计|清单 2428/2428，121219 个唯一合格源码版本待逐内容核验|python -m hyrer.single.inventory，artifacts/work/inventory/|
-|S3|训练开发 1000/1000，测试与跨语言进行中，日志 artifacts/logs/chunks.log，命令 python -m hyrer.single.chunks SPLIT|训练 600，开发 400，测试 1294，GHRB 134|
-|监督|基础评分进行中|0.6B Max 采样和一次 4B 评分|
-|LoRA|0/6|E5、E1、E3 各两次，保存全部 18 个轮次|
-|开发冻结|待执行|仅 400 条，主 E5|
-|SWE 推理|待执行|六个适配器和三个原始重排器|
-|S0、S1|待执行|固定 S3 物理区间，重排统一 S3|
-|GHRB 与计时|待执行|Java 零样本，SWE 同卡实测|
-|外部复用与四个 RQ|待执行|原预算和事后补跑分列，逐例回放与配对统计|
+
+## 运行入口
+
+- 文件清单与分块使用 `python -m hyrer.single.inventory`、`python -m hyrer.single.chunks SPLIT`。三组索引分别通过 `bash scripts/blranker_index.sh MODE SPLIT...` 生成。
+- 共享监督使用 `CUDA_VISIBLE_DEVICES=1 bash scripts/blranker_supervision.sh`。训练分两条队列，`python -m hyrer.single.runner 0` 与 `python -m hyrer.single.runner 1`。E1 只依赖基础分数和文件对，E3 与 E5 等待所有 4B 监督封存。每个训练命令、代码提交及退出状态见 `artifacts/work/runs/fit-*.json`。
+- 用 `PYTHONPATH=src .venv/bin/python -m hyrer.single.status` 刷新下表。命令中的 python 指当前工作树的 .venv 解释器，模块入口需要 PYTHONPATH=src。
+
+<!-- run-table -->
+## 执行进度
+
+最近核对时间 2026-12-21T23:42:43+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+
+|任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
+|---|---|---:|---|---|
+|清单核验|已完成|2428 / 2428|`inventory.log`|`artifacts/work/inventory/`|
+|分块 train|已完成|36486 / 36486|`chunks.log`|`artifacts/work/chunks/`|
+|S3 train|已完成|600 / 600|`s3.log`|`artifacts/work/retrieval/S3/train/`|
+|分块 validation|已完成|5766 / 5766|`chunks.log`|`artifacts/work/chunks/`|
+|S3 validation|已完成|400 / 400|`s3.log`|`artifacts/work/retrieval/S3/validation/`|
+|分块 test|已完成|7627 / 7627|`chunks.log`|`artifacts/work/chunks/`|
+|S3 test|已完成|1294 / 1294|`s3.log`|`artifacts/work/retrieval/S3/test/`|
+|分块 ghrb|已完成|71340 / 71340|`chunks.log`|`artifacts/work/chunks/`|
+|S3 ghrb|待执行|0 / 134|`s3.log`|`artifacts/work/retrieval/S3/ghrb/`|
+|外部原表导入|已完成|13 / 13|`external-reuse.log`|`artifacts/work/external-reuse/`|
+|路径过滤辅助核验（含 GenLoc 各种子）|已完成|14 / 14|`fairness.log`|`artifacts/work/fairness/`|
+|共享监督 base|部分写入|384 / 600|`supervision.log`|`artifacts/single/supervision/base/`|
+|共享监督 teacher|待执行|0 / 600|`supervision.log`|`artifacts/single/supervision/teacher/`|
+|文件对及校准尺度|待执行|0 / 1|`supervision.log`|`artifacts/single/supervision/`|
+|训练 E5-20261203|待执行|0 / 3|`fit-E5-20261203.log`|`artifacts/single/models/E5-20261203/`|
+|训练 E5-20261204|待执行|0 / 3|`fit-E5-20261204.log`|`artifacts/single/models/E5-20261204/`|
+|训练 E1-20261203|待执行|0 / 3|`fit-E1-20261203.log`|`artifacts/single/models/E1-20261203/`|
+|训练 E1-20261204|待执行|0 / 3|`fit-E1-20261204.log`|`artifacts/single/models/E1-20261204/`|
+|训练 E3-20261203|待执行|0 / 3|`fit-E3-20261203.log`|`artifacts/single/models/E3-20261203/`|
+|训练 E3-20261204|待执行|0 / 3|`fit-E3-20261204.log`|`artifacts/single/models/E3-20261204/`|
+|S3-validation-E5-20261203|待执行|0 / 400|`eval-S3-validation-E5-20261203.log`|`artifacts/single/predictions/S3/validation/E5-20261203/`|
+|开发集融合冻结|待执行|0 / 1|`freeze.log`|`artifacts/single/selection/`|
+|S3-test-0.6B|待执行|0 / 1294|`eval-S3-test-0.6B.log`|`artifacts/single/predictions/S3/test/0.6B/`|
+|S3-test-4B|待执行|0 / 1294|`eval-S3-test-4B.log`|`artifacts/single/predictions/S3/test/4B/`|
+|S3-test-8B|待执行|0 / 1294|`eval-S3-test-8B.log`|`artifacts/single/predictions/S3/test/8B/`|
+|S3-test-E1-20261203|待执行|0 / 1294|`eval-S3-test-E1-20261203.log`|`artifacts/single/predictions/S3/test/E1-20261203/`|
+|S3-test-E1-20261204|待执行|0 / 1294|`eval-S3-test-E1-20261204.log`|`artifacts/single/predictions/S3/test/E1-20261204/`|
+|S3-test-E3-20261203|待执行|0 / 1294|`eval-S3-test-E3-20261203.log`|`artifacts/single/predictions/S3/test/E3-20261203/`|
+|S3-test-E3-20261204|待执行|0 / 1294|`eval-S3-test-E3-20261204.log`|`artifacts/single/predictions/S3/test/E3-20261204/`|
+|S3-test-E5-20261203|待执行|0 / 1294|`eval-S3-test-E5-20261203.log`|`artifacts/single/predictions/S3/test/E5-20261203/`|
+|S3-test-E5-20261204|待执行|0 / 1294|`eval-S3-test-E5-20261204.log`|`artifacts/single/predictions/S3/test/E5-20261204/`|
+|S0 向量分片|待执行|0 / 1|`index-S0.log`|`artifacts/work/vectors/S0/test/`|
+|S0 检索|待执行|0 / 1294|`index-S0.log`|`artifacts/work/retrieval/S0/test/`|
+|S0-test-E5-20261203|待执行|0 / 1294|`eval-S0-test-E5-20261203.log`|`artifacts/single/predictions/S0/test/E5-20261203/`|
+|S1 向量分片|待执行|0 / 1|`index-S1.log`|`artifacts/work/vectors/S1/test/`|
+|S1 检索|待执行|0 / 1294|`index-S1.log`|`artifacts/work/retrieval/S1/test/`|
+|S1-test-E5-20261203|待执行|0 / 1294|`eval-S1-test-E5-20261203.log`|`artifacts/single/predictions/S1/test/E5-20261203/`|
+|S3-ghrb-E5-20261203|待执行|0 / 134|`eval-S3-ghrb-E5-20261203.log`|`artifacts/single/predictions/S3/ghrb/E5-20261203/`|
+|RQ1 表格与统计|待执行|0 / 1|`analysis.log`|`results/blranker/rq1/`|
+|RQ2 表格与统计|待执行|0 / 1|`analysis.log`|`results/blranker/rq2/`|
+|RQ3 表格与统计|待执行|0 / 1|`analysis.log`|`results/blranker/rq3/`|
+|RQ4 表格与统计|待执行|0 / 1|`analysis.log`|`results/blranker/rq4/`|
+
+同一条目有部分写入但无完成凭据时，应先看对应日志和进程。训练保存最近一次优化器状态，每轮保存独立的适配器。
+
+<!-- run-table-end -->
 
 ## 2026-12-21 23:26 +08
 
