@@ -146,7 +146,7 @@ def compare_cells(groups, path):
                 require(close(r[k],math.fsum(v[j] for v in values.values())/len(values)),(path,name,k))
 
 
-def verify_family(rows, values):
+def verify_family(rows, values, repositories=None):
     ordered = sorted(rows, key=lambda r:float(r['p_raw']))
     previous = 0.
     for i,r in enumerate(ordered):
@@ -155,12 +155,50 @@ def verify_family(rows, values):
         require(0 < raw <= 1 and close(previous,r['p_holm']) and int(r['tests'])==len(rows),
                 r['family'])
         require(int(r['n']) == sum(int(r[k]) for k in ('wins','ties','losses')),r['family'])
-        if values is None:
-            continue
         delta = [a-b for a,b in zip(values[r['left']],values[r['right']],strict=True)]
+        if repositories is not None:
+            scope = r['scope']
+            delta = [v for v,p in zip(delta,repositories,strict=True) if (
+                p != 'django/django' if scope == 'without-Django' else p == scope)]
+        else:
+            require(r['scope'] == 'all', r['scope'])
         require(len(delta) == int(r['n']) and close(100*math.fsum(delta)/len(delta),r['delta_pp'])
                 and sum(v>1e-12 for v in delta)==int(r['wins'])
                 and sum(v< -1e-12 for v in delta)==int(r['losses']),r['family'])
+
+
+def check_comparisons(cohorts, gold):
+    """SWE references for RQ1, RQ2 history and RQ4 projects share a single CSV."""
+    external = {}
+    for split, folder in [('test','rq1'),('ghrb','rq4')]:
+        cases = csv_rows(folder+'/external-cases.csv')
+        require([int(r['position']) for r in cases] == list(gold[split]), folder)
+        for case in cases:
+            pos = int(case['position'])
+            require(all(close(case[k+'_AP'],cohorts[split][k][pos][0])
+                        for k in ('A','Full')), (folder,pos))
+        external[split] = cases
+    for path in sorted(OUT.glob('rq*/paired*.csv')):
+        rows = csv_rows(path.relative_to(OUT))
+        by_project = path.stem == 'paired-projects'
+        split = 'ghrb' if path.parent.name == 'rq4' and not by_project else 'test'
+        values = {k:[s[0] for s in v.values()] for k,v in cohorts[split].items()}
+        cases = external[split]
+        repositories = None
+        if by_project:
+            repositories = [r['repository'] for r in cases]
+            values['BLAgent'] = [float(r['BLAgent_original_AP']) for r in cases]
+            values['LocAgent_post'] = [float(r['LocAgent_recovered_AP']) for r in cases]
+            scopes = set(repositories) | {'without-Django'}
+            expected = {(s,k) for s in scopes for k in ('A','BLAgent','LocAgent_post')}
+            require(len(rows) == len(expected) and {(r['scope'],r['right']) for r in rows}
+                    == expected, path)
+        elif path.stem in ('paired-original','paired-recovered','paired-filtered','paired-history'):
+            version = path.stem.split('-')[1]
+            for ref in {row['right'] for row in rows}:
+                key = ref+('_AP' if version == 'history' else '_'+version+'_AP')
+                values[ref] = [float(r[key]) for r in cases]
+        verify_family(rows, values, repositories)
 
 
 def check_results():
@@ -171,20 +209,7 @@ def check_results():
         compare_cells(cohorts['test'],path)
     compare_cells(cohorts['ghrb'],'rq4/transfer.csv')
     compare_cells(cohorts['validation'],'validation/confirmation.csv')
-    for path in sorted(OUT.glob('rq*/paired*.csv')):
-        rows = csv_rows(path.relative_to(OUT))
-        split = 'ghrb' if path.parent.name == 'rq4' else 'test'
-        values = {k:[s[0] for s in v.values()] for k,v in cohorts[split].items()}
-        if path.stem == 'paired-projects':
-            values = None
-        elif path.stem in ('paired-original','paired-recovered','paired-filtered','paired-history'):
-            version = path.stem.split('-')[1]
-            cases = csv_rows(path.parent.name+'/external-cases.csv')
-            require([int(r['position']) for r in cases] == list(gold[split]), path)
-            for ref in {row['right'] for row in rows}:
-                key = ref+('_AP' if version == 'history' else '_'+version+'_AP')
-                values[ref] = [float(r[key]) for r in cases]
-        verify_family(rows, values)
+    check_comparisons(cohorts, gold)
     epochs = csv_rows('rq4/checkpoints.csv')
     expected = {(arm,str(seed),str(epoch)) for arm in ('E1','E3','E5')
                 for seed in (20261203,20261204) for epoch in (1,2,3)}

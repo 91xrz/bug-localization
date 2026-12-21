@@ -13,6 +13,7 @@ from hyrer.single.cohort import Cohort
 from hyrer.single.comparisons import rq1
 from hyrer.single.components import rq2, rq3
 from hyrer.single.paired import FAMILIES
+from hyrer.single.public import check_comparisons
 from hyrer.single.replay import scored, models, MAIN, FIXED, ARMS
 from hyrer.single.resources import rq4
 from hyrer.single.retrieve import identity
@@ -87,3 +88,13 @@ class PaperTests(unittest.TestCase):
             self.assertEqual(len(list(swe.rows())), 13*21)
             self.assertEqual(books[1].tables['decomposition'][0]['entry_pp'],0.)
             self.assertTrue(books[1].tables['decomposition'][0]['rerank_pp'] > 0)
+            gold = {d.split:{r['position']:r['gold'] for r in d.refs} for d in (swe,java)}
+            cohorts = {d.split:{name:{p:[v] for p,v in zip(gold[d.split],scores,strict=True)}
+                                for name,scores in d.ap.items()} for d in (swe,java)}
+            with patch('hyrer.single.public.OUT',root):
+                check_comparisons(cohorts,gold)
+                # Changing only project membership must fail the project-level check.
+                path = root/'rq1/external-cases.csv'
+                path.write_text(path.read_text().replace('django/django','p0',1))
+                with self.assertRaises(ValueError):
+                    check_comparisons(cohorts,gold)

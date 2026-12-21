@@ -143,6 +143,24 @@ class TableTests(unittest.TestCase):
 
 
 class IntegrityTests(unittest.TestCase):
+    def test_archive_omits_own_log_and_exit(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from hyrer.single import archive
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            work = root/'artifacts/work'
+            logs = root/'artifacts/logs'
+            for folder in (work/'replay',work/'analysis',logs,root/'results/blranker'):
+                folder.mkdir(parents=True)
+            receipt = work/'analysis/complete.json'
+            receipt.touch()
+            for name in ('archive-analysis.log','archive-analysis.exit','analysis.log'):
+                (logs/name).touch()
+            with patch.object(archive,'ROOT',root), patch.object(archive,'WORK',work):
+                self.assertEqual(archive.source_paths('analysis'),sorted([logs/'analysis.log',receipt]))
+
     def test_read_only_public_identity_check(self):
         from hyrer.single.public import check_inputs, TOTAL
         gold, scale = check_inputs()

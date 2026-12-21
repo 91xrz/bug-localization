@@ -45,6 +45,11 @@ def source_paths(group):
         for path in root.rglob('*') if root.is_dir() else [root]:
             if path.name.startswith('.') or path.name == 'run.lock' or path.is_dir():
                 continue
+            # A persistent launcher writes the archive's own log and exit status
+            # during/after this snapshot. Only seal stable experiment logs.
+            if group == 'analysis' and path.parent == ROOT/'artifacts/logs' and (
+                    path.name in ('archive-analysis.log', 'archive-analysis.exit')):
+                continue
             check(path.is_file() and not path.is_symlink(), path)
             found.append(path)
     check(found and len(found) == len(set(found)), 'Unexpected archive contents')
