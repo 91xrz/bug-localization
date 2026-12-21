@@ -23,7 +23,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T04:14:59+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T04:18:04+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -55,11 +55,11 @@
 |S3-validation-E5-20261203|已完成|400 / 400|`eval-S3-validation-E5-20261203.log`|`artifacts/single/predictions/S3/validation/E5-20261203/`|
 |开发集融合冻结|已完成|1 / 1|`freeze.log`|`artifacts/single/selection/`|
 |S3-test-A|已完成|1294 / 1294|`eval-S3-test-A.log`|`artifacts/single/predictions/S3/test/A/`|
-|S3-test-0.6B|运行中|20 / 1294|`eval-S3-test-0.6B.log`|`artifacts/single/predictions/S3/test/0.6B/`|
+|S3-test-0.6B|运行中|128 / 1294|`eval-S3-test-0.6B.log`|`artifacts/single/predictions/S3/test/0.6B/`|
 |S3-test-4B|待执行|0 / 1294|`eval-S3-test-4B.log`|`artifacts/single/predictions/S3/test/4B/`|
 |S3-test-8B|待执行|0 / 1294|`eval-S3-test-8B.log`|`artifacts/single/predictions/S3/test/8B/`|
 |S3-test-E1-20261203|已完成|1294 / 1294|`eval-S3-test-E1-20261203.log`|`artifacts/single/predictions/S3/test/E1-20261203/`|
-|S3-test-E1-20261204|运行中|334 / 1294|`eval-S3-test-E1-20261204.log`|`artifacts/single/predictions/S3/test/E1-20261204/`|
+|S3-test-E1-20261204|运行中|453 / 1294|`eval-S3-test-E1-20261204.log`|`artifacts/single/predictions/S3/test/E1-20261204/`|
 |S3-test-E3-20261203|待执行|0 / 1294|`eval-S3-test-E3-20261203.log`|`artifacts/single/predictions/S3/test/E3-20261203/`|
 |S3-test-E3-20261204|待执行|0 / 1294|`eval-S3-test-E3-20261204.log`|`artifacts/single/predictions/S3/test/E3-20261204/`|
 |S3-test-E5-20261203|已完成|1294 / 1294|`eval-S3-test-E5-20261203.log`|`artifacts/single/predictions/S3/test/E5-20261203/`|
@@ -206,3 +206,8 @@
 - S3 的 E1-20261203 和主 E5-20261203 各 1,294 条全部成功。主模型与 A 都在同一 RTX 4090 上独立计时，主模型在线用时合计 2,479.61 秒。0.6B 与 E1 第二种子正在并行处理。
 - `python -m hyrer.single.stage rq1` 核验通过。日志 `artifacts/logs/stage-rq1.log`，逐报告回放 `artifacts/work/verified/rq1/cases.json.gz`，7 份 CSV 与 Markdown 的指纹保存在 `artifacts/work/verified/rq1-tables.json`。[RQ1 主表](results/blranker/rq1/table.md)中 Full 的 MAP@10 为 75.471%，相对原预算 BLAgent、追加预算 LocAgent、过滤后 BLAgent 分别增加 6.145、3.110、4.860 个百分点。三组逐报告差与 Holm 校正另由标准库核对通过。
 - 新 A 与 Full 首位命中 813 和 946 条。旧 AB+C 的 MAP@10 为 76.418%，新 Full 低 0.947 个百分点。项目和新旧对比已由固定主模型回放生成中间表，位于 `artifacts/work/verified/primary/`。RQ2 和 RQ4 仍等待容量对照实测。
+
+## 2026-12-22 04:18 +08
+
+- [中文报告](results/blranker/EXPERIMENT_REPORT.md)已补充 RQ1、固定主模型的收益分解、项目与新旧比较。额外复核 SWE 的 39 项项目及 4 项历史比较，逐报告 AP 差、胜平负与校正均一致。中间表和两份逐文件记录的核对值为 `artifacts/work/verified/primary-checks.json`。
+- [SWE 案例](results/blranker/cases/test-analysis.md)及[逐文件记录](results/blranker/cases/test-files.csv)覆盖全部 2,057 个修复标签，保留 25 个快照缺失、185 个池外、232 个未入围及 1,615 个入围的标签。所有实验组按报告评价，不使用逐路径计数替换指标。
