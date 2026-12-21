@@ -25,7 +25,7 @@ def main():
     else:
         cfg = load_config(args.config)
         rr = None
-        if inp['status'] != 'failed':
+        if inp['status'] != 'failed' and inp['paths']:
             from hyrer.reranking.model import LocalReranker
             rr = LocalReranker(ROOT, cfg['reranking'])
             if not args.base:

@@ -11,7 +11,7 @@ from hyrer.config import ROOT, read_json, write_json
 from hyrer.data.snapshot import sha256_file
 from hyrer.evaluation.protocol import SWEProtocol
 from hyrer.evaluation.tables import read_csv
-from hyrer.reranking.evidence import file_packets
+from hyrer.reranking.evidence import file_packets, rerank_document_text
 from hyrer.reranking.inference import replay
 from hyrer.retrieval.embeddings import digest
 
@@ -84,7 +84,7 @@ def check_workloads(bundle, plan):
         inp = checked(f'inputs/{pos:04d}.json')
         prediction = replay(inp, checked(f'predictions/test/cases/{pos:04d}.json'))
         packets = {p['file_path']: p['document'] for p in file_packets(inp['documents'])}
-        task = dict(query=inp['query'], chunks=[d['embedding_text'] for d in inp['documents']],
+        task = dict(query=inp['query'], chunks=[rerank_document_text(d) for d in inp['documents']],
                     joint=[packets[p] for p in prediction['order'][:10]])
         if inp['position'] != pos or digest(task) != audit['workload'][str(pos)]:
             raise ValueError(f'Changed Max or Joint input at {pos}')

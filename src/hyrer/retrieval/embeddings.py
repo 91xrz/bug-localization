@@ -67,10 +67,30 @@ class LocalEmbedder:
             if self.gpu_count > 1:
                 self.model = torch.nn.DataParallel(self.model, device_ids=list(range(self.gpu_count)))
 
-    def encode(self, texts):
+    def _encode_batch(self, texts):
         import numpy as np
         import torch
         import torch.nn.functional as functional
+
+        self.load_model()
+        encoded = self.tokenizer(texts, padding=True, truncation=False,
+                                 add_special_tokens=True, return_tensors='pt')
+        if encoded['input_ids'].shape[1] > self.config['max_tokens']:
+            raise ValueError('Embedding input exceeds configured token budget')
+        encoded = {name: value.to(self.device) for name, value in encoded.items()}
+        with torch.inference_mode():
+            hidden = self.model(**encoded, use_cache=False).last_hidden_state
+            # Left padding puts every last non-padding token in the last column.
+            if not bool(encoded['attention_mask'][:, -1].all()):
+                raise ValueError('Last-token pooling requires left padding')
+            output = functional.normalize(hidden[:, -1].float(), p=2, dim=1).cpu().numpy()
+        if (output.shape != (len(texts), self.dimension) or not np.isfinite(output).all()
+                or (abs(np.linalg.norm(output, axis=1) - 1) > 1e-3).any()):
+            raise ValueError('Model produced an invalid embedding')
+        return output
+
+    def encode(self, texts):
+        import numpy as np
 
         if not texts:
             raise ValueError('Cannot encode an empty list')
@@ -92,25 +112,11 @@ class LocalEmbedder:
             else:
                 missing[key] = text
         items = list(missing.items())
-        if items:
-            self.load_model()
         batch_size = self.config['embedding_batch_size']
         for start in range(0, len(items), batch_size):
             batch = items[start:start + batch_size]
-            encoded = self.tokenizer([text for _, text in batch], padding=True, truncation=False,
-                                     add_special_tokens=True, return_tensors='pt')
-            if encoded['input_ids'].shape[1] > self.config['max_tokens']:
-                raise ValueError('Embedding input exceeds configured token budget')
-            encoded = {name: value.to(self.device) for name, value in encoded.items()}
-            with torch.inference_mode():
-                hidden = self.model(**encoded, use_cache=False).last_hidden_state
-                # Left padding puts every last non-padding token in the last column.
-                if not bool(encoded['attention_mask'][:, -1].all()):
-                    raise ValueError('Last-token pooling requires left padding')
-                output = functional.normalize(hidden[:, -1].float(), p=2, dim=1).cpu().numpy()
-            for (key, _), vector in zip(batch, output):
-                if vector.shape != (self.dimension,) or not np.isfinite(vector).all() or abs(np.linalg.norm(vector) - 1) > 1e-3:
-                    raise ValueError('Model produced an invalid embedding')
+            output = self._encode_batch([text for _, text in batch])
+            for (key, _), vector in zip(batch, output, strict=True):
                 raw = vector.astype('<f4').tobytes()
                 self.database.execute('INSERT OR REPLACE INTO vectors VALUES (?, ?, ?)',
                                       (key, raw, hashlib.sha256(raw).hexdigest()))
@@ -121,7 +127,7 @@ class LocalEmbedder:
                 print(f'  Encoded {min(start + batch_size, len(items))}/{len(items)} new texts; cached={self.hits}', flush=True)
         return np.stack([vectors[key] for key in keys])
 
-    def query(self, body):
+    def query(self, body, *, use_cache=True):
         instruction = 'Instruct: ' + self.config['query_instruction'] + '\nQuery: '
         ids = self.tokenizer(body, add_special_tokens=False, return_offsets_mapping=True)
         original_count = len(self.tokenizer.encode(instruction + body, add_special_tokens=True))
@@ -135,9 +141,10 @@ class LocalEmbedder:
             if not used:
                 raise ValueError('Query instruction leaves no room for report text')
             text = instruction + used
-        return self.encode([text])[0], {'embedding_text': text, 'original_tokens': original_count,
-                                       'used_tokens': len(self.tokenizer.encode(text, add_special_tokens=True)),
-                                       'truncated': original_count > self.config['max_tokens']}
+        encode = self.encode if use_cache else self._encode_batch
+        return encode([text])[0], {'embedding_text': text, 'original_tokens': original_count,
+                                  'used_tokens': len(self.tokenizer.encode(text, add_special_tokens=True)),
+                                  'truncated': original_count > self.config['max_tokens']}
 
     def close(self):
         self.database.close()

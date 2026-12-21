@@ -5,7 +5,7 @@ import math
 
 
 def select_pairs(report_id, max_order, gold, seed=20261203):
-    """Freeze 12 label pairs without consulting teacher scores, using 1-based Max ranks."""
+    """Freeze up to 12 label pairs without consulting teacher scores, using 1-based Max ranks."""
     if len(set(max_order)) != len(max_order):
         raise ValueError('Duplicate Max files')
     labels = set(gold)
@@ -13,11 +13,10 @@ def select_pairs(report_id, max_order, gold, seed=20261203):
         return hashlib.sha256(f'{seed}\n{report_id}\n{path}'.encode()).digest()
 
     positives = sorted(labels.intersection(max_order), key=key)
-    if not positives:
-        return []
     negative = [p for p in max_order if p not in labels]
-    if len(negative) * len(positives) < 12:
-        raise ValueError('Insufficient distinct positive-negative pairs')
+    if not positives or not negative:
+        return []
+    target = min(12, len(negative) * len(positives))
     rank = {p: i for i, p in enumerate(max_order, 1)}
     high = negative[:6]
     other = negative[6:]
@@ -27,11 +26,13 @@ def select_pairs(report_id, max_order, gold, seed=20261203):
     queue += [(p, 'coverage') for p in remaining[:2]]
     pairs, seen = [], set()
     for i, (neg, kind) in enumerate(queue):
+        if len(pairs) == target:
+            break
         pos = positives[i % len(positives)]
         pairs.append(dict(left=pos, right=neg, kind=kind))
         seen.add((pos, neg))
     for neg in sorted(negative, key=key):
-        if len(pairs) == 12:
+        if len(pairs) == target:
             break
         offset = len(pairs)
         for j in range(len(positives)):
@@ -39,7 +40,7 @@ def select_pairs(report_id, max_order, gold, seed=20261203):
             if (pos, neg) not in seen:
                 pairs.append(dict(left=pos, right=neg, kind='fill'))
                 seen.add((pos, neg))
-            if len(pairs) == 12:
+            if len(pairs) == target:
                 break
     return pairs
 

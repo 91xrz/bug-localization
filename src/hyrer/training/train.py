@@ -6,8 +6,13 @@ import random
 
 from hyrer.config import ROOT, write_json
 from hyrer.evaluation.protocol import SWEProtocol
-from hyrer.pipeline import validate_c
+from hyrer.pipeline import is_single_a, validate_c
 from hyrer.reranking.fusion import file_max, select_pairs
+
+
+def default_training_config(rows):
+    single = rows and is_single_a(rows[0]['input'])
+    return ROOT / 'configs' / ('training-single-a.yaml' if single else 'training.yaml')
 
 
 def validate_records(rows):
@@ -18,6 +23,8 @@ def validate_records(rows):
     by_row = {r['dataset_row']:r for r in rows}
     if len(by_row) != len(rows):
         raise ValueError('Duplicate training dataset row')
+    if len({is_single_a(row['input']) for row in rows}) > 1:
+        raise ValueError('Cannot mix single A and legacy training inputs')
     for ref in expected:
         row = by_row.get(ref['dataset_row'])
         if row is None or any(row.get(k) != ref[k] for k in ('position','repository','issue_id','before_fix_sha','query_sha256')):
@@ -30,6 +37,7 @@ def validate_records(rows):
 
 def prepare_supervision(rows, model_config, train_config):
     """Sample using labels/base Max only, then record base/4B teacher scores."""
+    from hyrer.reranking.evidence import rerank_document_text
     from hyrer.reranking.model import LocalReranker
     from hyrer.reranking.inference import score_texts
     rows = validate_records(rows)
@@ -38,7 +46,7 @@ def prepare_supervision(rows, model_config, train_config):
         rr = LocalReranker(ROOT,dict(model_config,model_path=path,batch_size=8 if role=='teacher_scores' else 16))
         for row in result:
             inp = row['input']
-            if inp['status'] == 'failed':
+            if inp['status'] == 'failed' or not inp['paths']:
                 row[role] = {}
                 continue
             paths, documents = inp['paths'], inp['documents']
@@ -46,10 +54,13 @@ def prepare_supervision(rows, model_config, train_config):
                 key = f"{row['repository']}#{row['issue_id']}@{row['before_fix_sha']}"
                 order = sorted(paths,key=lambda p:-row['base_scores'][p])
                 pairs = select_pairs(key,order,row['gold'],train_config['pair_seed'])
+                if not pairs:
+                    row[role] = {}
+                    continue
                 needed = {p[k] for p in pairs for k in ('left','right')}
                 paths = [p for p in paths if p in needed]
                 documents = [d for d in documents if d['file_path'] in needed]
-            chunks = score_texts(rr,inp['query'],[d['embedding_text'] for d in documents])
+            chunks = score_texts(rr,inp['query'],[rerank_document_text(d) for d in documents])
             _,row[role] = file_max(paths,documents,chunks)
         del rr
         import torch
@@ -78,7 +89,7 @@ def train(rows, model_config, config, output):
     groups, margins = {}, []
     for row in rows:
         inp = row['input']
-        if inp['status'] == 'failed':
+        if inp['status'] == 'failed' or not inp['paths']:
             continue
         base = row['base_scores']
         order = sorted(inp['paths'],key=lambda p:-base[p])
@@ -91,13 +102,31 @@ def train(rows, model_config, config, output):
         groups[key] = encode_report(rr,inp,pairs,row['gold'],model_config['max_tokens'],teacher)
         if teacher is not None:
             margins.extend((base[p['left']]-base[p['right']],teacher[p['left']]-teacher[p['right']]) for p in pairs)
-    if len(groups)!=592:
-        raise ValueError('Frozen training expects 592 eligible reports and 7,104 pairs')
-    if margins and abs(training_scale(margins)-config['scale'])>1e-8:
-        raise ValueError('Training scale differs from frozen base/teacher supervision')
+    if not groups:
+        raise ValueError('No eligible training reports produced positive-negative pairs')
+    expected_reports = config.get('expected_reports')
+    if expected_reports is not None and len(groups) != expected_reports:
+        raise ValueError(f'Expected {expected_reports} eligible reports, got {len(groups)}')
+    total_pairs = sum(len(g['pairs']) for g in groups.values())
+    expected_pairs = config.get('expected_pairs')
+    if expected_pairs is not None and total_pairs != expected_pairs:
+        raise ValueError(f'Expected {expected_pairs} training pairs, got {total_pairs}')
+    computed_scale = training_scale(margins) if margins else None
+    configured_scale = config.get('scale')
+    if configured_scale is not None:
+        if computed_scale is not None and abs(computed_scale - configured_scale) > 1e-8:
+            raise ValueError('Training scale differs from frozen base/teacher supervision')
+        effective_scale = configured_scale
+    else:
+        effective_scale = computed_scale
+    if objective in ('mixed','filtered') and effective_scale is None:
+        raise ValueError('Mixed or filtered objective requires a valid training scale')
+    protocol = dict(config, scale=effective_scale, eligible_reports=len(groups), pair_count=total_pairs)
+    if is_single_a(rows[0]['input']):
+        protocol.update(mode='single_route', retrieval_backend=rows[0]['input']['retrieval_backend'])
     output = Path(output)
     output.mkdir(parents=True,exist_ok=False)
-    write_json(output/'protocol.json',config)
+    write_json(output/'protocol.json',protocol)
     torch.manual_seed(config['seed'])
     targets = install(rr.model,config['rank'],config['alpha'])
     params = adapter_params(rr.model)
@@ -118,7 +147,7 @@ def train(rows, model_config, config, output):
             optimizer.zero_grad(set_to_none=True)
             for key in keys:
                 args = (rr,groups[key],config['microbatch_tokens'],len(keys))
-                value = (mixed_update(*args,config['scale'],config['eta'],objective=='filtered')[0]
+                value = (mixed_update(*args,effective_scale,config['eta'],objective=='filtered')[0]
                          if objective in ('mixed','filtered') else update_report(*args))
                 losses.append(value)
             torch.nn.utils.clip_grad_norm_(params.values(),config['gradient_clip'],error_if_nonfinite=True)
@@ -130,5 +159,6 @@ def train(rows, model_config, config, output):
             targets=targets,base_files_sha256=rr.identity['files_sha256'],instruction=rr.config['instruction'],
             adapter_sha256=sha256_file(folder/'adapter.safetensors'),protocol_sha256=sha256_file(output/'protocol.json')))
         write_json(folder/'training.json',dict(epoch=epoch,seed=config['seed'],objective=objective,reports=len(groups),
+                                             pairs=total_pairs,scale=effective_scale,
                                              mean_loss=sum(losses)/len(losses)))
-        print(f'Epoch {epoch}: {len(groups)} reports, mean loss {sum(losses)/len(losses):.6f}',flush=True)
+        print(f'Epoch {epoch}: {len(groups)} reports ({total_pairs} pairs), mean loss {sum(losses)/len(losses):.6f}',flush=True)

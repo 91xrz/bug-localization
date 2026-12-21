@@ -1,4 +1,4 @@
-"""Shared Elasticsearch vector retrieval and fixed report selection."""
+"""Local exact cosine, legacy Elasticsearch retrieval and fixed report selection."""
 
 import csv
 
@@ -18,6 +18,7 @@ import traceback
 
 from hyrer.data.batch import aggregate_results, select_samples, write_checkpoints, write_json
 
+from hyrer.retrieval import EXACT_BACKEND
 from hyrer.retrieval.aggregation import AGGREGATIONS, aggregate_chunk_scores, validate_temperature
 
 from hyrer.retrieval.bm25 import collect_files, prepare_report, ranking_metrics, validate_config
@@ -82,6 +83,64 @@ def select_reports(project, config, base, *, max_samples=50):
     return selected, {'dataset_metadata_sha256': metadata_hash, 'selection_sha256': selection_hash,
                       'selection_rule': 'Pinned baseline manifest' if reference else 'First matching records in original dataset order; no outcome filtering',
                       'samples': manifest}
+
+
+class ExactCosineIndex:
+    """One row-wise NumPy implementation for both cached vectors and live queries."""
+
+    def __init__(self, vectors):
+        import numpy as np
+
+        matrix = np.asarray(vectors, dtype=np.float64, order='C')
+        if matrix.ndim != 2 or not all(matrix.shape) or not np.isfinite(matrix).all():
+            raise ValueError('Invalid document vectors for exact cosine retrieval')
+        self.matrix = matrix
+        self.norms = np.sqrt(np.einsum('ij,ij->i', matrix, matrix, optimize=False))
+        if not np.isfinite(self.norms).all() or np.any(self.norms <= 0):
+            raise ValueError('Invalid document norm in exact cosine retrieval')
+
+    def score(self, query_vector):
+        import numpy as np
+
+        query = np.asarray(query_vector, dtype=np.float64, order='C')
+        if query.shape != (self.matrix.shape[1],) or not np.isfinite(query).all():
+            raise ValueError('Invalid query vector for exact cosine retrieval')
+        norm = np.sqrt(np.einsum('i,i->', query, query, optimize=False))
+        if not np.isfinite(norm) or norm <= 0:
+            raise ValueError('Invalid query norm in exact cosine retrieval')
+        # BLAS GEMV can reduce the last rows differently and split exact ties.
+        dots = np.einsum('ij,j->i', self.matrix, query, optimize=False)
+        return (dots / (self.norms * norm)).tolist()
+
+
+def retrieve_exact(documents, chunks, vectors, query_vector,
+                   file_aggregation='max', temperature=0.1):
+    """Expose the local scorer in the same result format as legacy vector retrieval."""
+    if not chunks or len(vectors) != len(chunks):
+        raise ValueError('Expected one vector per chunk in a nonempty inventory')
+    raw_scores = ExactCosineIndex(vectors).score(query_vector)
+    chunk_scores = [{'file_path': chunk['file_path'], 'chunk_id': chunk['chunk_id'],
+                     'cosine_similarity': score}
+                    for chunk, score in zip(chunks, raw_scores, strict=True)]
+    rankings = aggregate_chunk_scores(chunk_scores, temperature)
+    if file_aggregation not in rankings:
+        raise ValueError('Unknown file aggregation: ' + str(file_aggregation))
+    chunk_lookup = {chunk['chunk_id']: chunk for chunk in chunks}
+    ranking = [{**item, 'score': item['score'] + 1.0, 'aggregated_similarity': item['score'],
+                'cosine_similarity': item['best_chunk_similarity'],
+                'best_chunk_start_line': chunk_lookup[item['best_chunk_id']]['start_line'],
+                'best_chunk_end_line': chunk_lookup[item['best_chunk_id']]['end_line']}
+               for item in rankings[file_aggregation]]
+    paths = {doc['file_path'] for doc in documents}
+    if len(ranking) != len(paths) or {r['file_path'] for r in ranking} != paths:
+        raise ValueError('Exact file aggregation lost candidate files')
+    return {'indexed_chunks': len(chunks), 'ranking': ranking,
+            'file_aggregation': file_aggregation, 'aggregation_temperature': temperature,
+            'aggregations': {method: {'ranking': rankings[method]} for method in AGGREGATIONS},
+            'chunk_scores': chunk_scores, 'chunk_scores_sha256': digest(chunk_scores),
+            'score_definition': 'score = 1 + S(f); aggregations.*.ranking exposes unshifted S(f)',
+            'retrieval': EXACT_BACKEND}
+
 
 def retrieve(client, documents, chunks, vectors, query_vector, identity,
              file_aggregation='max', temperature=0.1):

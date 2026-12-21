@@ -7,9 +7,6 @@ store, while preserving whitespace, oversized leaves and UTF-8 byte offsets.
 from hyrer.paths import module_file
 
 import bisect
-import hashlib
-import json
-from pathlib import Path
 
 from hyrer.retrieval.chunking import PythonChunker, dynamic_ranges, fixed_ranges
 from hyrer.retrieval.chunk_cache import ChunkCache
@@ -190,26 +187,15 @@ class ASTChunker(PythonChunker):
                             raise ValueError('No room for one complete source character')
                         stop = position + len(piece.encode('utf-8'))
                         split_reason = 'oversized_statement_token_boundary'
-                body = raw[position:stop].decode('utf-8')
-                prefix, clipped, structure = self.prefix(path, scopes, position, stop)
-                embedded = prefix + '\n\n' + body
-                chunk = {'file_path': path, 'route': route, 'language': language, 'parent_id': parent_id,
-                         'start_byte': position, 'end_byte': stop,
-                         'start_line': raw[:position].count(b'\n') + 1,
-                         'end_line': raw[:max(position, stop - 1)].count(b'\n') + 1,
-                         'kind': kind, 'parse_has_error': tree.root_node.has_error,
-                         'parse_status': 'recovered' if tree.root_node.has_error else 'parsed',
-                         'split_reason': split_reason, 'prefix': prefix, 'prefix_truncated': clipped,
-                         'structure': structure, 'code': body, 'embedding_text': embedded,
-                         'token_count': self.token_count(embedded),
-                         'prefix_tokens': len(self.tokenizer.encode(prefix, add_special_tokens=False)),
-                         'body_tokens': len(self.tokenizer.encode(body, add_special_tokens=False))}
+                chunk = self._make_chunk(path, raw, scopes, route, parent_id, position, stop)
+                chunk.update(language=language, kind=kind, parse_has_error=tree.root_node.has_error,
+                             parse_status='recovered' if tree.root_node.has_error else 'parsed',
+                             split_reason=split_reason,
+                             body_tokens=len(self.tokenizer.encode(chunk['code'], add_special_tokens=False)))
                 if route == 'fixed':
                     chunk.update({'fixed_window': fixed_windows[parent_id], 'fixed_chunk_tokens': self.config['fixed_chunk_tokens']})
-                if chunk['token_count'] > self.config['max_tokens'] or (route == 'fixed' and chunk['body_tokens'] > self.config['fixed_chunk_tokens']):
-                    raise ValueError('Chunk exceeds the configured token budget')
-                chunk['chunk_id'] = hashlib.sha256(json.dumps(
-                    [route, path, parent_id, position, stop, embedded], ensure_ascii=False).encode()).hexdigest()
+                    if chunk['body_tokens'] > self.config['fixed_chunk_tokens']:
+                        raise ValueError('Fixed chunk body exceeds its token budget')
                 chunks.append(chunk)
                 position = stop
                 if start == end:
@@ -226,6 +212,8 @@ class ASTChunkCache(ChunkCache):
         self.identity = {'format': 'multilingual-ast-v1', 'model_fingerprint': model_fingerprint,
                          'settings': {**{key: chunker.config[key] for key in fields},
                                       'ast_max_chars': chunker.config.get('ast_max_chars', 1500),
+                                      'prefix_mode': chunker.config.get('prefix_mode', 'S3'),
+                                      'rerank_prefix_mode': chunker.config.get('rerank_prefix_mode', 'S3'),
                                       'language_overrides': chunker.config.get('language_overrides', {})},
                          'grammars': grammar_versions(),
                          'implementation': {name: sha256_file(module_file(name))

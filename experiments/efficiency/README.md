@@ -1,6 +1,17 @@
 # 效率与绘图
 
-## 在线请求和固定输入重排
+## 新 A 单路计时
+
+在同一个修复前快照上分别测 A 和 A + E5。两条命令均调用与 `scripts/preprocess.py --single-route` 相同的索引、精确余弦和选块逻辑。传入的配置和适配器应与对应的预测运行一致。
+
+```bash
+python experiments/efficiency/single_a.py --report data/report.txt --repository data/source --output artifacts/single-a/time-a.json
+python experiments/efficiency/single_a.py --report data/report.txt --repository data/source --adapter artifacts/single-a/e5/epoch3 --output artifacts/single-a/time-e5.json
+```
+
+每次调用先建好文档向量索引，用同一条报告预热一次，再实测一次。实测绕过查询向量缓存，重新计算检索和重排分数。输出包含后端、A 的路径与块 ID、先验、最终排名、查询编码和检索耗时、总耗时。加载适配器并有候选时还会记录 Max、Joint 和融合耗时。单次检查可核对输入与排名，正式汇总需覆盖相应实验的全部报告。
+
+## 旧 ABC 在线请求和固定输入重排
 
 ```bash
 python experiments/efficiency/plan.py

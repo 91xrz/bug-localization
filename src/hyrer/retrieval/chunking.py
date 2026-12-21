@@ -10,6 +10,35 @@ import bisect
 import hashlib
 import json
 
+PREFIX_MODES = ('S0', 'S1', 'S2', 'S3')
+
+
+def span_id(route, path, parent_id, start, stop):
+    """Identify a physical UTF-8 byte span independently of its rendered text."""
+    span = [route, path, parent_id, start, stop]
+    return hashlib.sha256(json.dumps(span, ensure_ascii=False).encode()).hexdigest()
+
+
+def format_prefix(clipped_fields, mode='S3'):
+    """Select S0..S3 prefix fields from the fixed S3-clipped values without re-expanding."""
+    if mode not in PREFIX_MODES:
+        raise ValueError('Unknown prefix mode: ' + str(mode))
+    if mode == 'S0':
+        return ''
+    lines = ['Path: ' + clipped_fields['path']]
+    if mode in ('S2', 'S3'):
+        lines.append('Class: ' + clipped_fields['class'])
+    if mode == 'S3':
+        lines.append('Signature: ' + clipped_fields['signature'])
+    return '\n'.join(lines)
+
+
+def format_chunk_text(prefix_text, body):
+    """Join prefix and body; keep empty/whitespace files non-empty in S0 without leaking path."""
+    if prefix_text:
+        return prefix_text + '\n\n' + body
+    return body if body.strip() else '<empty>'
+
 
 def dynamic_ranges(points, line_count, max_lines=30, general_cost=50):
     """Preserve the original recurrence, tie breaking, and line-number convention."""
@@ -131,7 +160,9 @@ class PythonChunker:
         full = '\n'.join(label + value for label, value in zip(labels, values))
         ids = self.tokenizer.encode(full, add_special_tokens=False)
         if len(ids) <= self.config['prefix_max_tokens']:
-            return full, False, {'classes': class_names, 'signatures': signatures, 'full_prefix': full}
+            clipped_fields = {'path': values[0], 'class': values[1], 'signature': values[2]}
+            return full, False, {'classes': class_names, 'signatures': signatures,
+                                 'full_prefix': full, 'clipped_fields': clipped_fields}
         # Preserve all three field labels even when a long path or multiple
         # signatures exhaust the budget. Full values remain in metadata.
         values = [value[:256] for value in values]
@@ -142,7 +173,32 @@ class PythonChunker:
                 raise ValueError('Prefix budget is too small for structural field labels')
             values[longest] = values[longest][:-1]
             clipped = '\n'.join(label + value for label, value in zip(labels, values))
-        return clipped, True, {'classes': class_names, 'signatures': signatures, 'full_prefix': full}
+        clipped_fields = {'path': values[0], 'class': values[1], 'signature': values[2]}
+        return clipped, True, {'classes': class_names, 'signatures': signatures,
+                               'full_prefix': full, 'clipped_fields': clipped_fields}
+
+    def _make_chunk(self, path, raw, scopes, route, parent_id, start, stop):
+        """Render a final child span only after splitting with the full S3 budget."""
+        body = raw[start:stop].decode('utf-8')
+        s3, clipped, structure = self.prefix(path, scopes, start, stop)
+        mode = self.config.get('prefix_mode', 'S3')
+        rerank_mode = self.config.get('rerank_prefix_mode', 'S3')
+        prefix = format_prefix(structure['clipped_fields'], mode)
+        index_text = format_chunk_text(prefix, body)
+        rerank_text = format_chunk_text(format_prefix(structure['clipped_fields'], rerank_mode), body)
+        tokens = self.token_count(index_text)
+        if (tokens > self.config['max_tokens']
+                or (mode != 'S3' and self.token_count(format_chunk_text(s3, body)) > self.config['max_tokens'])):
+            raise ValueError('Chunk exceeds configured token budget')
+        return dict(file_path=path, route=route, parent_id=parent_id,
+                    chunk_id=span_id(route, path, parent_id, start, stop),
+                    start_byte=start, end_byte=stop,
+                    start_line=raw.count(b'\n', 0, start) + 1,
+                    end_line=raw.count(b'\n', 0, max(start, stop - 1)) + 1,
+                    code=body, structure=structure, prefix=prefix, prefix_mode=mode,
+                    prefix_truncated=clipped, token_count=tokens,
+                    prefix_tokens=len(self.tokenizer.encode(prefix, add_special_tokens=False)) if prefix else 0,
+                    index_text=index_text, rerank_text=rerank_text, embedding_text=index_text)
 
     def chunks(self, path, content, route):
         if route not in ('dynamic', 'method', 'fixed'):
@@ -179,7 +235,7 @@ class PythonChunker:
                     initial.append((position, len(raw), 'outside_method'))
         chunks, original_blocks = [], []
         for parent_id, (start, end, kind) in enumerate(initial):
-            prefix, clipped, structure = self.prefix(path, scopes, start, end)
+            prefix, _, _ = self.prefix(path, scopes, start, end)
             original_blocks.append({'parent_id': parent_id, 'start_byte': start, 'end_byte': end, 'kind': kind})
             position = start
             # Also represent empty source files with a prefix-only vector.
@@ -218,31 +274,14 @@ class PythonChunker:
                             raise ValueError('Prefix leaves no room for code')
                         stop = position + len(piece.encode('utf-8'))
                         fallback = 'oversized_statement_token_boundary'
-                body = raw[position:stop].decode('utf-8')
-                # Recompute the true context of each child rather than inheriting
-                # every method name from the larger dynamic parent.
-                child_prefix, child_clipped, child_structure = self.prefix(path, scopes, position, stop)
-                used_prefix, used_clipped, used_structure = child_prefix, child_clipped, child_structure
-                embedded = used_prefix + '\n\n' + body
-                chunk = {'file_path': path, 'route': route, 'parent_id': parent_id,
-                         'start_byte': position, 'end_byte': stop,
-                         'start_line': raw[:position].count(b'\n') + 1,
-                         'end_line': raw[:max(position, stop - 1)].count(b'\n') + 1,
-                         'kind': kind, 'parse_has_error': parse_error,
-                         'split_reason': fallback, 'prefix': used_prefix, 'prefix_truncated': used_clipped,
-                         'structure': used_structure, 'code': body, 'embedding_text': embedded,
-                         'token_count': self.token_count(embedded),
-                         'prefix_tokens': len(self.tokenizer.encode(used_prefix, add_special_tokens=False))}
+                chunk = self._make_chunk(path, raw, scopes, route, parent_id, position, stop)
+                chunk.update(kind=kind, parse_has_error=parse_error, split_reason=fallback)
                 if route == 'fixed':
                     chunk.update({'fixed_window': fixed_windows[parent_id],
-                                  'body_tokens': len(self.tokenizer.encode(body, add_special_tokens=False)),
+                                  'body_tokens': len(self.tokenizer.encode(chunk['code'], add_special_tokens=False)),
                                   'fixed_chunk_tokens': self.config['fixed_chunk_tokens']})
                     if chunk['body_tokens'] > self.config['fixed_chunk_tokens']:
                         raise ValueError('Fixed chunk body exceeds its token budget')
-                chunk['chunk_id'] = hashlib.sha256(json.dumps(
-                    [route, path, parent_id, position, stop, embedded], ensure_ascii=False).encode()).hexdigest()
-                if chunk['token_count'] > self.config['max_tokens']:
-                    raise ValueError('Chunk exceeds configured token budget')
                 chunks.append(chunk)
                 position = stop
                 if start == end:

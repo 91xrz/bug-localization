@@ -12,8 +12,10 @@ from hyrer.data.snapshot import sha256_file
 class ChunkCache:
     def __init__(self, project, chunker, model_fingerprint):
         self.chunker = chunker
-        settings = {key: chunker.config[key] for key in ('max_tokens', 'prefix_max_tokens',
-                    'dynamic_max_lines', 'dynamic_general_cost', 'fixed_chunk_tokens')}
+        settings = {**{key: chunker.config[key] for key in ('max_tokens', 'prefix_max_tokens',
+                    'dynamic_max_lines', 'dynamic_general_cost', 'fixed_chunk_tokens')},
+                    'prefix_mode': chunker.config.get('prefix_mode', 'S3'),
+                    'rerank_prefix_mode': chunker.config.get('rerank_prefix_mode', 'S3')}
         self.identity = {'format': 1, 'model_fingerprint': model_fingerprint, 'settings': settings,
                          'chunker_sha256': sha256_file(module_file('chunking.py'))}
         self.folder = project / 'cache/chunks' / digest(self.identity)

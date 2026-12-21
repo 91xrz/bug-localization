@@ -5,7 +5,7 @@ from .structure import anchors, normalize
 
 
 def test_role(path):
-    parts = path.lower().split('/')
+    parts = path.replace('\\', '/').lower().split('/')
     return any(p in {'test', 'tests', 'testing'} for p in parts[:-1]) or (
         parts[-1].startswith('test_') or parts[-1].endswith('_test.py'))
 

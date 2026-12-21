@@ -1,14 +1,22 @@
 from fractions import Fraction
+import hashlib
+from itertools import product
 import math
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import torch
 from torch.nn import functional as F
+from hyrer.config import ROOT, load_config, read_json
 from hyrer.training import objective as mixed
 from hyrer.training import examples as train
+from hyrer.training import train as training
 from hyrer.training.examples import objective
 from hyrer.reranking.fusion import select_pairs, best_trial, exact_ap
+
+
 class Sampling(unittest.TestCase):
     def test_labels_and_base_rank_only(self):
         order = [str(i) for i in range(1, 51)]
@@ -22,13 +30,23 @@ class Sampling(unittest.TestCase):
 
     def test_short_coverage_and_missing(self):
         self.assertEqual(select_pairs('id', ['a'], ['z']), [])
+        self.assertEqual(select_pairs('id', ['a', 'b'], ['a', 'b']), [])
         pairs = select_pairs('id', list('abcdefgh'), list('abcdef'))
         self.assertEqual(len({(p['left'], p['right']) for p in pairs}), 12)
         self.assertEqual(set(p['right'] for p in pairs), {'g', 'h'})
-        with self.assertRaises(ValueError):
-            select_pairs('id', ['a', 'b'], ['a'])
+        short = select_pairs('id', ['a', 'b'], ['a'])
+        self.assertEqual(short, [dict(left='a', right='b', kind='high')])
         with self.assertRaises(ValueError):
             select_pairs('id', ['a', 'a'], ['a'])
+
+    def test_every_small_cartesian_product_is_kept_once(self):
+        for n_pos in range(1, 13):
+            for n_neg in range(1, 12 // n_pos + 1):
+                with self.subTest(positives=n_pos, negatives=n_neg):
+                    pos = [f'p{i}' for i in range(n_pos)]
+                    neg = [f'n{i}' for i in range(n_neg)]
+                    pairs = select_pairs('id', neg + pos, pos + ['missing'])
+                    self.assertCountEqual([(p['left'], p['right']) for p in pairs], product(pos, neg))
 
     def test_exact_selection_and_ties(self):
         t = dict(epoch=1, seed=20261203, learning_rate=2e-5, top1_hits=123, ap_sum='50')
@@ -52,12 +70,73 @@ class Training(unittest.TestCase):
         self.assertEqual(label['file_chunks'], [[0, 1], [2]])
         self.assertEqual(label['pairs'], [(0, 1)])
         self.assertEqual(kd['pairs'], [(0, 1, -3.)])
+        decoupled = dict(inp, documents=[
+            dict(file_path=k, index_text='idx_' + k, rerank_text=k)
+            for k in ('a', 'a', 'b', 'unused')])
+        decoupled_group = train.encode_report(rr, decoupled, pairs, ['a'], 1536)
+        self.assertEqual(decoupled_group['ids'], label['ids'])
         with self.assertRaises(ValueError):
             train.encode_report(rr, inp, pairs, ['a'], 10)
         with self.assertRaises(ValueError):
             train.encode_report(rr, inp, pairs, ['b'], 1536)
         with self.assertRaises(ValueError):
             train.encode_report(rr, inp, pairs, ['a'], 1536, {'a': 0.})
+
+    def test_legacy_training_config_is_separate_from_single_a(self):
+        legacy = dict(input={}, dataset_row=0)
+        single = dict(input={'mode': 'single_route'}, dataset_row=1)
+        self.assertEqual(training.default_training_config([legacy]), ROOT / 'configs/training.yaml')
+        with patch.object(training.SWEProtocol, '_rows', return_value=[legacy, single]):
+            with self.assertRaisesRegex(ValueError, 'Cannot mix'):
+                training.validate_records([legacy, single])
+
+    def test_single_a_train_uses_actual_pairs_and_equal_report_weights(self):
+        rows = []
+        for issue, paths in enumerate((['a', 'b'], ['a', 'b', 'c'], ['a'], ['b'])):
+            docs = [dict(file_path=p, chunk_id=p, index_text='idx_' + p, rerank_text=p) for p in paths]
+            inp = dict(mode='single_route', candidate_policy='single_A', retrieval_backend='local_exact_cosine',
+                       status='ok', query='bug', A=paths, paths=paths, prior=dict.fromkeys(paths, 0.), documents=docs)
+            rows.append(dict(repository='tiny', issue_id=issue, before_fix_sha='sha', input=inp, gold=['a'],
+                             position=issue + 1, dataset_row=issue, query_sha256='query'))
+        split = [dict(row, labels_sha256=hashlib.sha256(b'["a"]').hexdigest()) for row in rows]
+        self.assertEqual(training.default_training_config(rows), ROOT / 'configs/training-single-a.yaml')
+        config = load_config(training.default_training_config(rows))
+        config.update(epochs=1, gradient_checkpointing=False)
+        base = SimpleNamespace(score=lambda q, docs: [{'score': 0.} for _ in docs])
+        teacher_scores = {'a': 3., 'b': 2., 'c': 0.}
+        teacher = SimpleNamespace(score=lambda q, docs: [{'score': teacher_scores[d]} for d in docs])
+
+        # A zero-initialized projection gives every file score zero until the first optimizer step.
+        model = torch.nn.Module()
+        model.config = SimpleNamespace()
+        model.q_proj = torch.nn.Linear(1, 1, bias=False)
+        torch.nn.init.zeros_(model.q_proj.weight)
+        rr = SimpleNamespace(model=model, identity={'files_sha256': {}}, config={'instruction': 'find'},
+                             prefix=[], suffix=[],
+                             tokenizer=lambda texts, **kw: {'input_ids': [[ord(t[-1])] for t in texts]})
+
+        def score(reranker, ids):
+            return reranker.model.q_proj(torch.tensor(ids, dtype=torch.float32)).flatten()
+
+        with (TemporaryDirectory() as tmp, patch.object(training.SWEProtocol, '_rows', return_value=split),
+              patch('hyrer.reranking.model.LocalReranker', side_effect=[base, teacher, rr]),
+              patch.object(mixed, 'score_logits', score)):
+            output = Path(tmp) / 'run'
+            model_config = dict(model_path='tiny', max_tokens=1536)
+            supervised = training.prepare_supervision(rows, model_config, config)
+            self.assertEqual([len(row['teacher_scores']) for row in supervised], [2, 3, 0, 0])
+            training.train(supervised, model_config, config, output)
+            protocol = read_json(output / 'protocol.json')
+            epoch = read_json(output / 'epoch1/training.json')
+        self.assertEqual(protocol['retrieval_backend'], 'local_exact_cosine')
+        self.assertEqual((protocol['eligible_reports'], protocol['pair_count']), (2, 3))
+        self.assertEqual((epoch['reports'], epoch['pairs']), (2, 3))
+        # RMS across all margins [1] and [1, 3], then a mean within each report and across reports.
+        scale = math.sqrt((1 + 1 + 9) / 3)
+        self.assertAlmostEqual(protocol['scale'], scale)
+        self.assertAlmostEqual(epoch['scale'], scale)
+        mean_kd = (1 + (1 + 9) / 2) / (2 * scale**2)
+        self.assertAlmostEqual(epoch['mean_loss'], math.log(2) + config['eta'] * mean_kd, places=6)
 
     def test_both_gradients_and_chunk_ties(self):
         for role, pairs in [('label', [(0, 1), (0, 2)]), ('kd', [(0, 1, -3.), (0, 2, 0.)])]:

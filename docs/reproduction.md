@@ -14,6 +14,23 @@ PYTHONPATH=src python -m unittest discover -s tests
 
 ## 2. 预处理和推理
 
+### 新 A 单路检索
+
+训练、开发和测试都用 `--single-route` 生成候选。先按路径排除测试文件，再用原始报告检索。这个入口只需要本地嵌入模型，使用 NumPy 在 CPU 上按行计算 float64 精确余弦，无需启动 Elasticsearch 或加载假设生成器。文件同分按路径排序，块同分按物理区间 ID 排序。先验直接用入选文件的原始余弦分数计算。
+
+```bash
+python scripts/preprocess.py --single-route --report data/report.txt --repository data/source --output artifacts/single-a/input.json
+python scripts/run.py --input artifacts/single-a/input.json --adapter artifacts/single-a/e5/epoch3 --output artifacts/single-a/prediction.json
+```
+
+第二条命令需要已训练的新适配器。测试未微调的基座时，用 `--base` 替换 `--adapter` 和路径。在线计时见[单路入口](../experiments/efficiency/README.md#新-a-单路计时)。
+
+`retrieval.prefix_mode` 默认为 S3，也可设为 S0、S1 或 S2。所有模式按 S3 预算切分，块 ID 仅取路线、路径、父块编号与起止字节。检索只编码 `index_text`，训练、教师、Max 和 Joint 都读完整 S3 的 `rerank_text`。S0 的空白块用 `<empty>` 编码。分块和编码实现的指纹已变化，首次运行会生成新缓存，旧目录保留。
+
+`--single-route --source` 只接收标明 `retrieval_backend=local_exact_cosine` 的单路原始分数，每行包含块 ID 和原始余弦。旧 ES 分数、来源不明的分数及旧预测需要重算。不要把旧候选直接加上后端标记。新 A 的预测重放还校验查询、候选顺序、先验、块 ID 和两种文本的指纹。
+
+### 旧 ABC 复现
+
 准备本地 Qwen3-Embedding-0.6B、Qwen3-8B、Qwen3-Reranker-0.6B，放在配置指定目录；准备 `models/HyRER-E5/adapter.safetensors` 与 `adapter_config.json`。原冻结适配器校验值为 `d6efdfac60cccb36597f739afe99f06c2f1be2aa1f9bad07abe11deb0c60be29`，完整身份见 [checkpoint.json](../configs/checkpoint.json)。模型与适配器当前未随仓库分发。
 
 启动与 `configs/default.yaml` 一致的 Elasticsearch 9.5.5，准备已检出修复前提交的源码树和 UTF-8 报告：
@@ -40,11 +57,13 @@ python scripts/run.py --input artifacts/input.json --scores artifacts/scores.jso
 
 ## 3. 单适配器训练
 
-准备 600 条 JSON 数组，每条包含固定身份 `position/dataset_row/repository/issue_id/before_fix_sha/query_sha256`、原始 `gold` 和上述 `input`。标签仅在训练/评价文件中保存。输入必须包含全部训练报告，程序核对固定身份、标签和 592 条有效监督报告。
+准备 600 条 JSON 数组，每条包含固定身份 `position/dataset_row/repository/issue_id/before_fix_sha/query_sha256`、原始 `gold` 和上述 `input`。使用原始全量清单的 `position`。程序核对全部训练报告的身份和标签，拒绝混合新 A 与旧 ABC 输入。
+
+新 A 自动使用 [training-single-a.yaml](../configs/training-single-a.yaml)。每条报告最多采 12 个不同正负对，不足 12 对时全部保留。无正例或无负例的报告不参与成对训练。每条报告先按实际对数平均损失，再按报告等权更新。混合目标的尺度由本次训练集的基础与教师分差重算。有效报告数、总对数和尺度写入 `protocol.json` 和每轮 `training.json`。旧 ABC 的 592 条和 7,104 对只描述历史实验，旧配置保留其冻结尺度。传入 `--config` 会覆盖自动选择。
 
 ```bash
-python scripts/train.py --data artifacts/train.json --prepare --output artifacts/supervision.json
-python scripts/train.py --data artifacts/supervision.json --output artifacts/e5
+python scripts/train.py --data artifacts/single-a/train.json --prepare --output artifacts/single-a/supervision.json
+python scripts/train.py --data artifacts/single-a/supervision.json --output artifacts/single-a/e5
 ```
 
 监督准备需要基础 0.6B 与 4B 教师；先按基础 Max 和标签选对，再仅对选中对涉及的教师文档评分，保留冻结组批。正式数据上训练 scale 必须与配置一致。训练输出每轮 Q/V 适配器，正式设置固定使用第三轮；测试集不参与训练或选参。E1/E3/E6 可在单独配置中将 `objective` 改为 `label/kd/filtered`，其余参数和种子按 RQ2 对照表设定，分别写新目录。

@@ -4,6 +4,7 @@ import math
 import torch
 from torch.nn import functional as F
 
+from hyrer.reranking.evidence import rerank_document_text
 from hyrer.training.batching import batches
 from hyrer.training.gradients import file_maxima, margin_mse, score_logits
 
@@ -26,7 +27,7 @@ def encode_report(rr, inp, pairs, gold, limit, teacher=None):
     groups = [[i for i, d in enumerate(docs) if d['file_path'] == p] for p in paths]
     if any(not 1 <= len(g) <= 3 for g in groups):
         raise ValueError('Missing or excess file evidence')
-    prompts = [f"<Instruct>: {rr.config['instruction']}\n<Query>: {inp['query']}\n<Document>: {d['embedding_text']}"
+    prompts = [f"<Instruct>: {rr.config['instruction']}\n<Query>: {inp['query']}\n<Document>: {rerank_document_text(d)}"
                for d in docs]
     tokens = rr.tokenizer(prompts, add_special_tokens=False, padding=False, truncation=False)['input_ids']
     ids = [rr.prefix + t + rr.suffix for t in tokens]

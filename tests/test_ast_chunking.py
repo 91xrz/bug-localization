@@ -8,9 +8,13 @@ import unittest
 
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / 'src'))
+from hyrer.pipeline import prepare_single_a
+from hyrer.reranking.evidence import file_packets
 from hyrer.retrieval.ast_chunking import ASTChunkCache, ASTChunker, RoutingChunkCache, ast_ranges
 from hyrer.retrieval.chunking import PythonChunker
 from hyrer.retrieval.languages import GRAMMARS, language_for_path, parser_for_language
+
+
 class CharacterTokenizer:
     def encode(self, text, add_special_tokens=True):
         return list(range(len(text)+int(add_special_tokens)))
@@ -115,7 +119,71 @@ class ASTChunkingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 cache.get(document, 'blagent_ast')
 
+    def test_prefix_modes_do_not_reuse_other_modes_cached_chunks(self):
+        content = FIXTURES['demo.py']
+        document = dict(file_path='demo.py', content=content, sha256=hashlib.sha256(content.encode()).hexdigest())
+        with tempfile.TemporaryDirectory() as directory:
+            for mode in ('S3', 'S0', 'S1', 'S2'):
+                cfg = {**config(), 'prefix_mode': mode}
+                cache = RoutingChunkCache(Path(directory), CharacterTokenizer(), cfg, 'model')
+                for route in ('blagent_ast', 'dynamic'):
+                    with self.subTest(route=route, mode=mode):
+                        chunks, _ = cache.get(document, route)
+                        self.assertTrue(all(c['prefix_mode'] == mode for c in chunks))
+                        self.assertEqual(cache.get(document, route)[0], chunks)
+                self.assertEqual((cache.misses, cache.hits), (2, 2))
 
+    def test_s0_to_s3_preserve_physical_ids_tied_top_three_and_joint_text(self):
+        path = 'src/cache_controller.py'
+        content = ''.join(FIXTURES['demo.py'].replace('Cache', f'Cache{i:02d}') + '\n' for i in range(36))
+        for chunker, route in ((ASTChunker, 'blagent_ast'), (PythonChunker, 'dynamic')):
+            s3, parents = chunker(CharacterTokenizer(), config()).chunks(path, content, route)
+            self.assertGreater(len(s3), 3)
+            self.assertTrue(any(c['prefix_truncated'] for c in s3))
+            top = sorted(s3, key=lambda c: c['chunk_id'])[:3]
+            expected_ids = [c['chunk_id'] for c in top]
+            expected_joint = file_packets(top)
+            for n, mode in enumerate(('S0', 'S1', 'S2', 'S3')):
+                with self.subTest(route=route, mode=mode):
+                    cfg = {**config(), 'prefix_mode': mode}
+                    chunks, actual_parents = chunker(CharacterTokenizer(), cfg).chunks(path, content, route)
+                    self.assertEqual(actual_parents, parents)
+                    for chunk, ref in zip(chunks, s3, strict=True):
+                        span = [route, path, ref['parent_id'], ref['start_byte'], ref['end_byte']]
+                        digest = hashlib.sha256(json.dumps(span, ensure_ascii=False).encode()).hexdigest()
+                        self.assertEqual(chunk['chunk_id'], digest)
+                        for field in ('parent_id', 'start_byte', 'end_byte', 'code'):
+                            self.assertEqual(chunk[field], ref[field])
+                        prefix = '\n'.join(ref['prefix'].split('\n')[:n])
+                        self.assertEqual(chunk['prefix'], prefix)
+                        self.assertEqual(chunk['index_text'], (prefix + '\n\n' if prefix else '') + ref['code'])
+                        self.assertEqual(chunk['embedding_text'], chunk['index_text'])
+                        self.assertEqual(chunk['rerank_text'], ref['prefix'] + '\n\n' + ref['code'])
+
+                    # Reverse the tied scores and the selected fragments to expose dependence on input order.
+                    scores = [[c['chunk_id'], .5] for c in sorted(chunks, key=lambda c: c['chunk_id'], reverse=True)]
+                    source = dict(status='ok', query='cache failure', scores={path: scores},
+                                  documents=chunks, retrieval_backend='local_exact_cosine')
+                    selected = prepare_single_a(source)['documents']
+                    self.assertEqual([c['chunk_id'] for c in selected], expected_ids)
+                    self.assertEqual(file_packets(selected[::-1]), expected_joint)
+
+    def test_s0_empty_file_keeps_s3_rerank_text(self):
+        empty_s0, _ = ASTChunker(CharacterTokenizer(), {**config(), 'prefix_mode': 'S0'}).chunks('empty.py', '', 'blagent_ast')
+        self.assertEqual(empty_s0[0]['index_text'], '<empty>')
+        self.assertTrue(empty_s0[0]['rerank_text'].startswith('Path: empty.py\nClass: '))
+
+    def test_single_a_rejects_stale_ids_or_prefixes_in_saved_evidence(self):
+        cfg = {**config(), 'prefix_mode': 'S1'}
+        chunks, _ = ASTChunker(CharacterTokenizer(), cfg).chunks('demo.py', FIXTURES['demo.py'], 'blagent_ast')
+        chunk = chunks[0]
+        for change in (dict(chunk_id='old'), dict(index_text=chunk['code']),
+                       dict(rerank_text=chunk['index_text'])):
+            stale = dict(chunk, **change)
+            source = dict(status='ok', query='bug', retrieval_backend='local_exact_cosine',
+                          documents=[stale], scores={'demo.py': [[stale['chunk_id'], 0.5]]})
+            with self.assertRaisesRegex(ValueError, 'Single A chunk'):
+                prepare_single_a(source)
 
 
 if __name__ == '__main__':
