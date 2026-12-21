@@ -13,7 +13,7 @@ from hyrer.single.cohort import Cohort
 from hyrer.single.comparisons import rq1
 from hyrer.single.components import rq2, rq3
 from hyrer.single.paired import FAMILIES
-from hyrer.single.public import check_comparisons
+from hyrer.single.public import check_comparisons, check_costs
 from hyrer.single.replay import scored, models, MAIN, FIXED, ARMS
 from hyrer.single.resources import rq4
 from hyrer.single.retrieve import identity
@@ -50,6 +50,8 @@ def fixture(split, root):
             cases = {m:scored(order if m in ('A', 'M') else ['a','b'], ['a']) for m in methods}
             times = {k:dict(query=.01,retrieval=.01,max=.05,joint=.02,fusion=.01,total=.1,scoring=.07,
                             allocated=1000,reserved=2000,other=0.) for k in models(mode,split)}
+            if 'A' in times:
+                times['A'].update(max=0.,joint=0.,fusion=0.,total=.02,scoring=0.)
             rows.append(dict(identity=identity(ref), position=i+1, labels_sha256='labels',
                              cases=cases,times=times,chunk_ids=['x','y'],input_sha256='id'))
         replayed[mode] = rows
@@ -93,6 +95,11 @@ class PaperTests(unittest.TestCase):
                                 for name,scores in d.ap.items()} for d in (swe,java)}
             with patch('hyrer.single.public.OUT',root):
                 check_comparisons(cohorts,gold)
+                check_costs(gold['test'])
+                path = root/'rq4/timings.csv'
+                path.write_text(path.read_text().replace('1000,2000','1800,2000',1))
+                with self.assertRaises(ValueError):
+                    check_costs(gold['test'])
                 # Changing only project membership must fail the project-level check.
                 path = root/'rq1/external-cases.csv'
                 path.write_text(path.read_text().replace('django/django','p0',1))

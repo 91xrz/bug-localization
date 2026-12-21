@@ -6,7 +6,7 @@
 
 |目的|入口|需要的资产|
 |---|---|---|
-|核实已提交的表格、标签、名次与校正|`bash scripts/blranker.sh --check-results`|完整出表后的 Git 文件，Python 3.12 标准库|
+|核实已提交的表格、标签、名次、校正与实测成本|`bash scripts/blranker.sh --check-results`|完整出表后的 Git 文件，Python 3.12 标准库|
 |确认本地资产与原始报告身份|`bash scripts/blranker.sh --check`|基础模型、快照和数据集；未导入历史输出时还需保存的路径列表|
 |查看阶段、命令、日志与输出|`bash scripts/blranker.sh --status`|本次运行的完成凭据和进度文件|
 |用原始评分重放并生成 CSV 和 Markdown|`bash scripts/blranker.sh --analysis`|完整本次实验产物、模型本地目录与 Python 依赖，无需 GPU|
@@ -14,7 +14,9 @@
 |仅准备共享训练监督|`bash scripts/blranker.sh --prepare-only --devices 0 1`|本地输入、兼容 GPU 和独立输出位置|
 |完整执行或断点恢复|`bash scripts/blranker.sh --devices 0 1`|同上。单卡顺序执行可用 `--devices 0`|
 
-已发布表格用 `--check-results` 只读核验。重新运行正式实验请使用新的工作树和独立的空产物目录。对中断任务执行同一命令会沿用已有凭据和同一份封存输入。不要在已有手动训练或评测队列仍运行时重复提交整个流程。
+已发布表格用 `--check-results` 只读核验。该入口独立检查每组比较的逐例差和 Holm 校正，也从五组逐报告计时明细核对时延分位数、阶段总和、峰值显存、配对额外时延和成本比。它不重新调用模型或重新抽样。若要重建原始置信区间与随机化检验，在全新工作树中解包第 5 节所列前三组归档后使用 `--analysis`。
+
+重新运行正式实验请使用新的工作树和独立的空产物目录。对中断任务执行同一命令会沿用已有凭据和同一份封存输入。不要在已有手动训练或评测队列仍运行时重复提交整个流程。
 
 ## 2　环境和只读资产
 

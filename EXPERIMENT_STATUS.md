@@ -23,7 +23,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T06:44:18+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T07:49:16+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -56,20 +56,20 @@
 |开发集融合冻结|已完成|1 / 1|`freeze.log`|`artifacts/single/selection/`|
 |S3-test-A|已完成|1294 / 1294|`eval-S3-test-A.log`|`artifacts/single/predictions/S3/test/A/`|
 |S3-test-0.6B|已完成|1294 / 1294|`eval-S3-test-0.6B.log`|`artifacts/single/predictions/S3/test/0.6B/`|
-|S3-test-4B|运行中|861 / 1294|`eval-S3-test-4B.log`|`artifacts/single/predictions/S3/test/4B/`|
-|S3-test-8B|待执行|0 / 1294|`eval-S3-test-8B.log`|`artifacts/single/predictions/S3/test/8B/`|
+|S3-test-4B|已完成|1294 / 1294|`eval-S3-test-4B.log`|`artifacts/single/predictions/S3/test/4B/`|
+|S3-test-8B|运行中|2 / 1294|`eval-S3-test-8B.log`|`artifacts/single/predictions/S3/test/8B/`|
 |S3-test-E1-20261203|已完成|1294 / 1294|`eval-S3-test-E1-20261203.log`|`artifacts/single/predictions/S3/test/E1-20261203/`|
 |S3-test-E1-20261204|已完成|1294 / 1294|`eval-S3-test-E1-20261204.log`|`artifacts/single/predictions/S3/test/E1-20261204/`|
 |S3-test-E3-20261203|已完成|1294 / 1294|`eval-S3-test-E3-20261203.log`|`artifacts/single/predictions/S3/test/E3-20261203/`|
 |S3-test-E3-20261204|已完成|1294 / 1294|`eval-S3-test-E3-20261204.log`|`artifacts/single/predictions/S3/test/E3-20261204/`|
 |S3-test-E5-20261203|已完成|1294 / 1294|`eval-S3-test-E5-20261203.log`|`artifacts/single/predictions/S3/test/E5-20261203/`|
 |S3-test-E5-20261204|已完成|1294 / 1294|`eval-S3-test-E5-20261204.log`|`artifacts/single/predictions/S3/test/E5-20261204/`|
-|S0 向量分片|运行中（已写 19 个分片）|0 / 1|`index-S0.log`|`artifacts/work/vectors/S0/test/`|
-|S0 检索|运行中|0 / 1294|`index-S0.log`|`artifacts/work/retrieval/S0/test/`|
-|S0-test-E5-20261203|待执行|0 / 1294|`eval-S0-test-E5-20261203.log`|`artifacts/single/predictions/S0/test/E5-20261203/`|
-|S0 逐块复核|待执行|0 / 1294|`audit-S0-test.log`|`artifacts/work/audit/`|
-|S1 向量分片|待执行（已写 0 个分片）|0 / 1|`index-S1.log`|`artifacts/work/vectors/S1/test/`|
-|S1 检索|待执行|0 / 1294|`index-S1.log`|`artifacts/work/retrieval/S1/test/`|
+|S0 向量分片|已完成（已写 127 个分片）|1 / 1|`index-S0.log`|`artifacts/work/vectors/S0/test/`|
+|S0 检索|已完成|1294 / 1294|`index-S0.log`|`artifacts/work/retrieval/S0/test/`|
+|S0-test-E5-20261203|已完成|1294 / 1294|`eval-S0-test-E5-20261203.log`|`artifacts/single/predictions/S0/test/E5-20261203/`|
+|S0 逐块复核|已完成|1294 / 1294|`audit-S0-test.log`|`artifacts/work/audit/`|
+|S1 向量分片|运行中（已写 57 个分片）|0 / 1|`index-S1.log`|`artifacts/work/vectors/S1/test/`|
+|S1 检索|运行中|0 / 1294|`index-S1.log`|`artifacts/work/retrieval/S1/test/`|
 |S1-test-E5-20261203|待执行|0 / 1294|`eval-S1-test-E5-20261203.log`|`artifacts/single/predictions/S1/test/E5-20261203/`|
 |S1 逐块复核|待执行|0 / 1294|`audit-S1-test.log`|`artifacts/work/audit/`|
 |S3-ghrb-E5-20261203|已完成|134 / 134|`eval-S3-ghrb-E5-20261203.log`|`artifacts/single/predictions/S3/ghrb/E5-20261203/`|
@@ -227,3 +227,19 @@
 - E3 双种子与第二个 E5 均完成。六个适配器各 1,294 条、合计 7,764 条，失败为 0。逐个核对输入摘要、全部逐块分数数目、Max 与 Joint 的路径、最终排名、原始标签和用时。抽离最终排名单独计算逐报告 AP 后，经预先登记的 9 项训练目标比较与 Holm 校正，输出[训练目标逐报告表](results/blranker/rq3/objective-cases.csv)和[完整配对表](results/blranker/rq3/paired-objectives.csv)。独立核对版本保留在 `artifacts/work/verified/independent/`，待 RQ3 完整出表再比较。
 - E1、E3、E5 双种子均值分别为 75.170%、75.247%、75.727%。E1 优于基础 0.6B，E5 相对 E1 和 E3 的均值比较经校正后均未达显著。E5 第二种子为 75.984%，依约保持主种子 75.471% 的部署决策。
 - S0 正在编码 260,019 个去重文本，日志 `artifacts/logs/index-S0.log`。4B 评测进行中。RQ3 组件族及容量表仍未完成。
+
+## 2026-12-22 07:06 +08
+
+- S0 索引与检索 1,294/1,294。260,019 个去重正文新编码，向量阶段 1,189.41 秒，使用已核验的查询向量与 44,595 个相同物理文件版本。
+- `python -m hyrer.single.audit S0 test` 核验 14,530,107 个块分数，最大绝对偏差 2.22×10⁻¹⁵，零空结果。日志 `artifacts/logs/audit-S0-test.log`，凭据 `artifacts/work/audit/S0-test.json`。另从原始字段检查 176,938 个入选片段均为纯正文索引、S3 重排，97,245 个与 S3 同一报告的共同块逐字段一致。E5 重排仍在运行。
+
+## 2026-12-22 07:47 +08
+
+- 4B 在同一 GPU 上评测 1,294 条全部成功。MAP@10 为 77.002%，首位命中 974 条。在线实测合计 10,022.42 秒，均值 7.7453 秒，峰值分配 9.308 GiB。已复核同批 64,501 个文件、177,949 个片段和全部输入摘要。8B 作业已启动。
+- S0 完整重排 1,294 条全部成功。S0 的 A 和 Full 分别为 60.245% 和 74.123%，首位命中 691 和 929 条。S1 正在编码 277,787 个路径加正文的去重文本，物理分块保持不变。
+- `python -m hyrer.single.export test 1` 分别导出 S0 主模型和 S3 原始 4B 的首份测试输入。使用 `python scripts/run.py --scores` 回放 139 与 142 个块、各 50 个 z、10 个 u，均与原始排序相同。日志为 `artifacts/logs/test-example.log`。
+
+## 2026-12-22 07:49 +08
+
+- 8B 在同一物理设备上完成 3 次预热并写入首批正式预测。已逐项核对三种原始重排模型与主模型的硬件、精度、批次、候选、开发锁、预热报告。
+- 增强 `--check-results`，从逐项时延与显存独立验证各阶段、P95、Full−A 配对增量和评分成本比。12 项局部测试通过，含损坏计时表的拦截检查。日志 `artifacts/logs/cost-tests.log`。正式成本表仍等待 8B 完成。

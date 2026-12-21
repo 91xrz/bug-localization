@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from statistics import fmean, median, quantiles
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT/'results/blranker'
@@ -201,6 +202,61 @@ def check_comparisons(cohorts, gold):
         verify_family(rows, values, repositories)
 
 
+def check_costs(positions):
+    """Derive all comparable latency and GPU cost cells from per-request rows."""
+    def check_seconds(result, values):
+        upper = quantiles(values, n=20, method='inclusive')[-1]
+        require(close(result['mean_s'],fmean(values)) and close(result['median_s'],median(values))
+                and close(result['p95_s'],upper), ('Timing summary', result))
+
+    methods = {'A','0.6B','4B','8B','Full'}
+    stages = ('query','retrieval','max','joint','fusion')
+    times = defaultdict(list)
+    for r in csv_rows('rq4/timings.csv'):
+        name = r['method']
+        require(int(r['position'])-1 == int(r['dataset_row']) and r['status'] in ('ok','failed'), r)
+        require(all(float(r[k]) >= 0 for k in stages) and float(r['other']) >= -1e-8
+                and close(r['total'],math.fsum(float(r[k]) for k in (*stages,'other')))
+                and close(r['scoring'],float(r['max'])+float(r['joint']))
+                and (name != 'A' or float(r['scoring']) == float(r['fusion']) == 0)
+                and int(r['reserved']) >= int(r['allocated']) > 0, r)
+        times[name].append(r)
+    require(times.keys() == methods and all([int(r['position']) for r in v] == list(positions)
+            for v in times.values()), 'Online cohort')
+    summaries = csv_rows('rq4/capacity.csv')
+    capacity = {r['method']:r for r in summaries}
+    require(len(summaries) == len(methods) and capacity.keys() == methods and
+            len({r['device'] for r in summaries}) == 1, 'Missing capacity result or wrong GPU')
+    for name,group in times.items():
+        row = capacity[name]
+        check_seconds(row,[float(r['total']) for r in group])
+        require(int(row['success']) == sum(r['status']=='ok' for r in group)
+                and int(row['success'])+int(row['failed']) == len(group)
+                and close(row['scoring_s'],fmean(float(r['scoring']) for r in group))
+                and all(close(row[k+'_GiB'],max(int(r[k]) for r in group)/2**30)
+                        for k in ('allocated','reserved')), name)
+    expected = {(m,s) for m in methods for s in (*stages,'total','scoring','other')}
+    for r in csv_rows('rq4/stages.csv'):
+        name, stage = r['method'],r['stage']
+        expected.remove((name,stage))
+        require(int(r['n']) == len(times[name]), (name,stage))
+        check_seconds(r,[float(x[stage]) for x in times[name]])
+    require(not expected, expected)
+    latency, = csv_rows('rq4/latency.csv')
+    differences = [float(x['total'])-float(y['total'])
+                   for x,y in zip(times['Full'],times['A'],strict=True)]
+    check_seconds(latency,differences)
+    ratios = csv_rows('rq4/ratios.csv')
+    require(len(ratios)==3 and {r['reference'] for r in ratios} == methods-{'A','Full'}, 'Ratios')
+    for r in ratios:
+        x, y = capacity['Full'], capacity[r['reference']]
+        require(r['method']=='Full' and int(r['n'])==len(differences) and
+                close(r['delta_pp'],100*(float(x['MAP@10'])-float(y['MAP@10']))), r)
+        for metric, column in [('total','mean_s'),('scoring','scoring_s'),
+                               ('allocated','allocated_GiB'),('reserved','reserved_GiB')]:
+            require(close(r[metric+'_ratio'],float(x[column])/float(y[column])), (r,metric))
+
+
 def check_results():
     gold,rms = check_inputs()
     cohorts = {split:check_metrics(split,gold[split]) for split in ('validation','test','ghrb')}
@@ -210,6 +266,7 @@ def check_results():
     compare_cells(cohorts['ghrb'],'rq4/transfer.csv')
     compare_cells(cohorts['validation'],'validation/confirmation.csv')
     check_comparisons(cohorts, gold)
+    check_costs(gold['test'])
     epochs = csv_rows('rq4/checkpoints.csv')
     expected = {(arm,str(seed),str(epoch)) for arm in ('E1','E3','E5')
                 for seed in (20261203,20261204) for epoch in (1,2,3)}
@@ -222,7 +279,7 @@ def check_results():
     require(lock['model'] == 'E5-20261203' and lock['epoch']=='3' and lock['trials']=='1'
             and lock['adapter_sha256']==primary['sha256'] and float(lock['joint_weight'])==.25
             and float(lock['prior_weight'])==4., 'Fixed checkpoint')
-    print('Verified 2428 report identities, all pairs, 18 adapters, rank metrics and Holm tables.')
+    print('Verified 2428 report identities, all pairs, 18 adapters, rank metrics, Holm tables and timings.')
 
 
 def publish():
