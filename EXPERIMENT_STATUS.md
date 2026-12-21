@@ -21,7 +21,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T03:23:21+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T03:31:22+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -52,15 +52,15 @@
 |训练 E3-20261204|已完成|3 / 3|`fit-E3-20261204.log`|`artifacts/single/models/E3-20261204/`|
 |S3-validation-E5-20261203|已完成|400 / 400|`eval-S3-validation-E5-20261203.log`|`artifacts/single/predictions/S3/validation/E5-20261203/`|
 |开发集融合冻结|已完成|1 / 1|`freeze.log`|`artifacts/single/selection/`|
-|S3-test-A|运行中|120 / 1294|`eval-S3-test-A.log`|`artifacts/single/predictions/S3/test/A/`|
+|S3-test-A|已完成|1294 / 1294|`eval-S3-test-A.log`|`artifacts/single/predictions/S3/test/A/`|
 |S3-test-0.6B|待执行|0 / 1294|`eval-S3-test-0.6B.log`|`artifacts/single/predictions/S3/test/0.6B/`|
 |S3-test-4B|待执行|0 / 1294|`eval-S3-test-4B.log`|`artifacts/single/predictions/S3/test/4B/`|
 |S3-test-8B|待执行|0 / 1294|`eval-S3-test-8B.log`|`artifacts/single/predictions/S3/test/8B/`|
-|S3-test-E1-20261203|待执行|0 / 1294|`eval-S3-test-E1-20261203.log`|`artifacts/single/predictions/S3/test/E1-20261203/`|
+|S3-test-E1-20261203|运行中|173 / 1294|`eval-S3-test-E1-20261203.log`|`artifacts/single/predictions/S3/test/E1-20261203/`|
 |S3-test-E1-20261204|待执行|0 / 1294|`eval-S3-test-E1-20261204.log`|`artifacts/single/predictions/S3/test/E1-20261204/`|
 |S3-test-E3-20261203|待执行|0 / 1294|`eval-S3-test-E3-20261203.log`|`artifacts/single/predictions/S3/test/E3-20261203/`|
 |S3-test-E3-20261204|待执行|0 / 1294|`eval-S3-test-E3-20261204.log`|`artifacts/single/predictions/S3/test/E3-20261204/`|
-|S3-test-E5-20261203|待执行|0 / 1294|`eval-S3-test-E5-20261203.log`|`artifacts/single/predictions/S3/test/E5-20261203/`|
+|S3-test-E5-20261203|运行中|60 / 1294|`eval-S3-test-E5-20261203.log`|`artifacts/single/predictions/S3/test/E5-20261203/`|
 |S3-test-E5-20261204|待执行|0 / 1294|`eval-S3-test-E5-20261204.log`|`artifacts/single/predictions/S3/test/E5-20261204/`|
 |S0 向量分片|待执行（已写 0 个分片）|0 / 1|`index-S0.log`|`artifacts/work/vectors/S0/test/`|
 |S0 检索|待执行|0 / 1294|`index-S0.log`|`artifacts/work/retrieval/S0/test/`|
@@ -70,7 +70,7 @@
 |S1 检索|待执行|0 / 1294|`index-S1.log`|`artifacts/work/retrieval/S1/test/`|
 |S1-test-E5-20261203|待执行|0 / 1294|`eval-S1-test-E5-20261203.log`|`artifacts/single/predictions/S1/test/E5-20261203/`|
 |S1 逐块复核|待执行|0 / 1294|`audit-S1-test.log`|`artifacts/work/audit/`|
-|S3-ghrb-E5-20261203|运行中|35 / 134|`eval-S3-ghrb-E5-20261203.log`|`artifacts/single/predictions/S3/ghrb/E5-20261203/`|
+|S3-ghrb-E5-20261203|已完成|134 / 134|`eval-S3-ghrb-E5-20261203.log`|`artifacts/single/predictions/S3/ghrb/E5-20261203/`|
 |RQ1 表格与统计|待执行|0 / 1|`analysis.log`|`results/blranker/rq1/`|
 |RQ2 表格与统计|待执行|0 / 1|`analysis.log`|`results/blranker/rq2/`|
 |RQ3 表格与统计|待执行|0 / 1|`analysis.log`|`results/blranker/rq3/`|
@@ -187,3 +187,9 @@
 - 开发集 400/400 完成，全部成功。03:21:54 确认并冻结唯一一次预设融合，A、Max、Full 的开发 MAP@10 依次为 64.48%、71.81%、72.23%。固定主模型文件 SHA-256 与 `artifacts/single/selection/frozen.json` 一致。结果在[确认表](results/blranker/validation/table.md)。
 - `python -m hyrer.single.stage validation` 已逐报告验证 400 条线上与离线排名。再取第一个开发样本 2（dataset_row），通过 export 和原始 scripts/run.py 的 --scores 入口复核 146 个块、50 个 z 和 10 个 u，输出完全一致。见 `artifacts/logs/stage-validation.log` 与 `artifacts/logs/validation-example.log`。
 - 后续评测已在冻结后启动，未使用测试和 Java 调参。
+
+## 2026-12-22 03:31 +08
+
+- GHRB 134/134 完成，零失败。通过 `python -m hyrer.single.stage ghrb` 逐报告回放及统计，日志 `artifacts/logs/stage-ghrb.log`。A 与 Full 的 MAP@10 为 54.145% 和 64.420%，配对差 10.275 个百分点，95% 区间 [5.881, 14.898]。相对原预算 BLAgent 和旧 ABC 的差均未达显著。
+- [迁移表](results/blranker/rq4/table.md)和[Java 案例](results/blranker/cases/ghrb-analysis.md)已单独验收。622 个标签均有逐路径证据，331 个标签来自同一报告。全量分析将另核对这 11 份迁移 CSV 的一致性。RQ4 的项目和效率部分仍待其余推理。
+- 同卡独立实测 A 1294/1294 完成，零失败，逐报告在线时间合计 151.514 秒，日志 `artifacts/logs/eval-S3-test-A.log`。SWE 主模型与 E1-20261203 正在并行推理。

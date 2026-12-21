@@ -1,0 +1,2 @@
+scope,left,right,n,delta_pp,low_pp,high_pp,wins,ties,losses,p_raw,test_id,family,tests,p_holm
+all,Full,A,134,10.274820665445667,5.880927299362466,14.89768944217405,43,72,19,9.99950002499875e-05,ef64eeff12ae15fc703a6dd1b45ca16fd42d8641a52032071558a98f3e23d37f,rq4_transfer,1,9.99950002499875e-05
