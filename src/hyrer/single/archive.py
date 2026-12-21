@@ -1,0 +1,111 @@
+"""Store verified, relocatable copies of this experiment's products on the data disk."""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import tarfile
+from time import time
+
+from hyrer.config import ROOT, read_json
+from hyrer.data.snapshot import sha256_file
+from hyrer.retrieval.embeddings import digest
+from .common import RUN, WORK, SPLITS, CFG, check, receipt, save
+from .supervision import lock
+
+GROUPS = ('inputs','structural','inference','analysis')
+
+
+def source_paths(group):
+    if group == 'inputs':
+        for split in SPLITS:
+            check((WORK/'audit'/f'S3-{split}.json').is_file(), split)
+        paths = [WORK/p for p in ('inventory','chunks','vectors/S3','retrieval/S3',
+                                   'external-reuse','fairness','smoke.json','legacy-check.json',
+                                   'online-preflight.json','audit/supervision.json')]
+        paths += [WORK/'audit'/f'S3-{s}.json' for s in SPLITS]
+        paths += [RUN/'supervision']
+        paths += [ROOT/'artifacts/smoke'/(name+ext)
+                  for name in ('flask','requests') for ext in ('.txt','.json')]
+    elif group == 'structural':
+        paths = [WORK/base/m for m in ('S0','S1') for base in ('vectors','retrieval')]
+        paths += [WORK/'audit'/f'{m}-test.json' for m in ('S0','S1')]
+    else:
+        check((WORK/'analysis/complete.json').is_file(), 'Complete the statistical analysis first')
+        if group == 'inference':
+            paths = [RUN/s for s in ('selection','models','predictions')]
+        else:
+            paths = [WORK/p for p in ('replay','analysis','runs','history')]
+            paths += [ROOT/'results/blranker', ROOT/'artifacts/logs']
+    found = []
+    for root in paths:
+        check(root.exists() and not root.is_symlink(), root)
+        for path in root.rglob('*') if root.is_dir() else [root]:
+            if path.name.startswith('.') or path.name == 'run.lock' or path.is_dir():
+                continue
+            check(path.is_file() and not path.is_symlink(), path)
+            found.append(path)
+    check(found and len(found) == len(set(found)), 'Unexpected archive contents')
+    return sorted(found)
+
+
+def hashes(paths, root):
+    return [(str(p.relative_to(root)), p.stat().st_size, sha256_file(p)) for p in paths]
+
+
+def write_bundle(target, entries, root):
+    with tarfile.open(target, 'x', format=tarfile.GNU_FORMAT) as tar:
+        for name, size, _ in entries:
+            info = tarfile.TarInfo(name)
+            info.size, info.mode = size, 0o600
+            with (root/name).open('rb') as stream:
+                tar.addfile(info, stream)
+
+
+def verify_bundle(path, entries):
+    with tarfile.open(path, 'r|', bufsize=2**20) as tar:
+        for member, (name,size,checksum) in zip(tar, entries, strict=True):
+            check(member.name == name and member.size == size and member.isfile() and
+                  not Path(name).is_absolute() and '..' not in Path(name).parts, name)
+            h = hashlib.sha256()
+            with tar.extractfile(member) as f:
+                while block := f.read(2**20):
+                    h.update(block)
+            check(h.hexdigest() == checksum, name)
+
+
+def run(group, verify_only=False):
+    started = time()
+    target = RUN/'cache'/f'blranker-{group}.tar'
+    manifest = RUN/'manifests'/f'{group}.json.gz'
+    if manifest.is_file():
+        saved = read_json(manifest)
+        check(saved['config_sha256'] == digest(CFG) and saved['group'] == group and
+              sha256_file(target) == saved['archive_sha256'], target)
+        verify_bundle(target, saved['entries'])
+        print('Read back existing archive', target, saved['success'], 'files', flush=True)
+        return
+    check(not verify_only and not target.exists(), 'Missing manifest or unrecognized archive')
+    paths = source_paths(group)
+    print('Hashing', group, len(paths), 'files', flush=True)
+    entries = hashes(paths, ROOT)
+    target.parent.mkdir(exist_ok=True,parents=True)
+    temp = target.with_name(f'.{target.name}.{os.getpid()}.partial')
+    print('Writing', target, flush=True)
+    write_bundle(temp, entries, ROOT)
+    print('Verifying every member', flush=True)
+    verify_bundle(temp, entries)
+    checksum = sha256_file(temp)
+    check(not target.exists(), target)
+    temp.rename(target)
+    save(manifest, receipt(started, group=group, archive_sha256=checksum, entries=entries,
+                           bytes=target.stat().st_size, success=len(entries), failed=0))
+    print(target, checksum, target.stat().st_size, 'bytes', flush=True)
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('group', choices=GROUPS)
+    p.add_argument('--verify-only', action='store_true')
+    options = p.parse_args()
+    with lock(WORK/'locks'/('archive-'+options.group)):
+        run(options.group, options.verify_only)

@@ -140,3 +140,28 @@ class TableTests(unittest.TestCase):
             self.assertEqual(float(csv_rows(book.path/'rank.csv')[0]['MAP@10']),1/3)
             with self.assertRaises(ValueError):
                 csv_file(book.path/'bad.csv',[dict(v=float('nan'))])
+
+
+class IntegrityTests(unittest.TestCase):
+    def test_read_only_public_identity_check(self):
+        from hyrer.single.public import check_inputs, TOTAL
+        gold, scale = check_inputs()
+        self.assertEqual({k:len(v) for k,v in gold.items()},TOTAL)
+        self.assertGreater(scale,0.)
+
+    def test_archive_checks_payload_and_refuses_replacement(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from hyrer.single.archive import hashes, write_bundle, verify_bundle
+        with TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            p = base/'result.txt'
+            p.write_text('ok')
+            out = base/'sealed.tar'
+            entries = hashes([p],base)
+            write_bundle(out, entries, base)
+            verify_bundle(out, entries)
+            with self.assertRaises(ValueError):
+                verify_bundle(out, [(p.name,2,'wrong')])
+            with self.assertRaises(FileExistsError):
+                write_bundle(out, entries, base)

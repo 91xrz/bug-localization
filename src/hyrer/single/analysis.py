@@ -1,7 +1,6 @@
 """Verified offline analysis from sealed input, prediction and development receipts."""
 from collections import Counter
 import csv
-import math
 from time import time
 
 from hyrer.config import ROOT, read_json
@@ -14,6 +13,7 @@ from .components import rq2, rq3, band
 from .infer import FREEZE, MAIN, CAPACITY, ARMS, PRED
 from .ledger import audit_tables
 from .paired import PLAN
+from .public import publish
 from .replay import build, METRICS, REPLAY, scored
 from .resources import rq4
 from .retrieve import paths
@@ -187,6 +187,7 @@ def analyze():
         print('Building tables and paired comparisons', i, flush=True)
         books[f'rq{i}'] = action(data['test'], data['ghrb']) if i == 4 else action(data['test'])
     end_checks(data, books)
+    publish()
     sources = {str(p.relative_to(WORK)):sha256_file(p) for p in sorted(REPLAY.glob('*/*/complete.json'))}
     meta = receipt(started, analysis_plan_sha256=digest(PLAN), lock_sha256=sha256_file(FREEZE),
                    success=4, failed=0, replay=sources, raw_tests={

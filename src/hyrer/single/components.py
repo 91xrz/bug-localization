@@ -1,6 +1,5 @@
 """RQ2 gain decomposition and RQ3 structure, aggregation, training and evidence contrasts."""
 from collections import Counter
-import math
 import numpy as np
 
 from hyrer.config import read_json
@@ -142,6 +141,9 @@ def rq3(data):
     book.add('objectives', '训练目标和双种子结果', [data.summary(k) for k in targets],
              note='各目标固定第 3 轮。mean 在每条报告上对两个种子的指标取平均，不合并排名。'
                   'E1 只用标签，E3 为未缩放的分差 MSE，E5 为标签与经 σ 校准的分差损失。')
+    book.file('objective-cases', '各目标单种子和双种子均值的逐报告 AP@10',
+              (dict(position=ref['position'], dataset_row=ref['dataset_row'],
+                    **{k:data.ap[k][i] for k in targets}) for i,ref in enumerate(data.refs)))
     book.stats('paired-objectives', '目标对照与双种子均值检验',
                data.bank.family('rq3_objectives', objective_contrasts(), data.ap))
     book.add('evidence', '相同候选上的单片段和最多三个片段',

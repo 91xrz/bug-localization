@@ -1,5 +1,4 @@
 """Link the frozen report list, new replay cases and cited historical results by identity."""
-from collections import Counter
 import math
 
 import numpy as np

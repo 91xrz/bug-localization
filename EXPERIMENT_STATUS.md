@@ -21,7 +21,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T00:15:17+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T00:19:05+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -44,9 +44,9 @@
 |共享监督 teacher|已完成|600 / 600|`supervision.log`|`artifacts/single/supervision/teacher/`|
 |文件对及校准尺度|已完成|1 / 1|`supervision.log`|`artifacts/single/supervision/`|
 |文件对与尺度复核|已完成|1 / 1|`audit-supervision.log`|`artifacts/work/audit/`|
-|训练 E5-20261203|运行中（第 1 轮，最近保存 200 条）|0 / 3|`fit-E5-20261203.log`|`artifacts/single/models/E5-20261203/`|
+|训练 E5-20261203|运行中（第 1 轮，最近保存 320 条）|0 / 3|`fit-E5-20261203.log`|`artifacts/single/models/E5-20261203/`|
 |训练 E5-20261204|待执行|0 / 3|`fit-E5-20261204.log`|`artifacts/single/models/E5-20261204/`|
-|训练 E1-20261203|运行中（第 2 轮，最近保存 160 条）|1 / 3|`fit-E1-20261203.log`|`artifacts/single/models/E1-20261203/`|
+|训练 E1-20261203|运行中（第 2 轮，最近保存 280 条）|1 / 3|`fit-E1-20261203.log`|`artifacts/single/models/E1-20261203/`|
 |训练 E1-20261204|待执行|0 / 3|`fit-E1-20261204.log`|`artifacts/single/models/E1-20261204/`|
 |训练 E3-20261203|待执行|0 / 3|`fit-E3-20261203.log`|`artifacts/single/models/E3-20261203/`|
 |训练 E3-20261204|待执行|0 / 3|`fit-E3-20261204.log`|`artifacts/single/models/E3-20261204/`|
@@ -133,3 +133,8 @@
 
 - 四个 RQ 的构造样例联测已通过，只在临时目录核验，不计入实验成绩。正式出表需 `artifacts/single/selection/frozen.json`、所有评测完成记录和 S0/S1 复核凭据，命令为 `bash scripts/blranker.sh --analysis` 或深度核验 `bash scripts/blranker.sh --verify`。本时点尚未出正式成绩。
 - 本地回归共 143 项，全部通过，无跳过，日志 `artifacts/logs/all-tests-offline.log`。首轮缺两个历史作者源码路径跳过 16 项，接入本地源码后还缺 GenLoc 分词依赖，补充原有 rrl-deps 后通过。额外依赖路径只用于测试，未加入训练与推理进程。
+
+## 2026-12-22 00:18 +08
+
+- `python -m hyrer.single.archive inputs` 生成 `artifacts/single/cache/blranker-inputs.tar`，5346744320 字节。127917 个文件均回读校验通过。SHA-256 为 `e42a00e5b30bcc7a9cb9ce8e130f4be926562f2b6b15fffe6867b12443d6670d`。逐文件明细在 `artifacts/single/manifests/inputs.json.gz`，日志 `artifacts/logs/archive-inputs.log`。
+- 标准库检查已能从 CSV 核实 2428 条报告身份、原标签和全部文件对的采样资格与尺度。完整公开表核验入口为 `bash scripts/blranker.sh --check-results`，需等正式出表后使用。
