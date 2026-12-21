@@ -23,7 +23,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T04:18:04+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T06:44:18+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -55,17 +55,17 @@
 |S3-validation-E5-20261203|已完成|400 / 400|`eval-S3-validation-E5-20261203.log`|`artifacts/single/predictions/S3/validation/E5-20261203/`|
 |开发集融合冻结|已完成|1 / 1|`freeze.log`|`artifacts/single/selection/`|
 |S3-test-A|已完成|1294 / 1294|`eval-S3-test-A.log`|`artifacts/single/predictions/S3/test/A/`|
-|S3-test-0.6B|运行中|128 / 1294|`eval-S3-test-0.6B.log`|`artifacts/single/predictions/S3/test/0.6B/`|
-|S3-test-4B|待执行|0 / 1294|`eval-S3-test-4B.log`|`artifacts/single/predictions/S3/test/4B/`|
+|S3-test-0.6B|已完成|1294 / 1294|`eval-S3-test-0.6B.log`|`artifacts/single/predictions/S3/test/0.6B/`|
+|S3-test-4B|运行中|861 / 1294|`eval-S3-test-4B.log`|`artifacts/single/predictions/S3/test/4B/`|
 |S3-test-8B|待执行|0 / 1294|`eval-S3-test-8B.log`|`artifacts/single/predictions/S3/test/8B/`|
 |S3-test-E1-20261203|已完成|1294 / 1294|`eval-S3-test-E1-20261203.log`|`artifacts/single/predictions/S3/test/E1-20261203/`|
-|S3-test-E1-20261204|运行中|453 / 1294|`eval-S3-test-E1-20261204.log`|`artifacts/single/predictions/S3/test/E1-20261204/`|
-|S3-test-E3-20261203|待执行|0 / 1294|`eval-S3-test-E3-20261203.log`|`artifacts/single/predictions/S3/test/E3-20261203/`|
-|S3-test-E3-20261204|待执行|0 / 1294|`eval-S3-test-E3-20261204.log`|`artifacts/single/predictions/S3/test/E3-20261204/`|
+|S3-test-E1-20261204|已完成|1294 / 1294|`eval-S3-test-E1-20261204.log`|`artifacts/single/predictions/S3/test/E1-20261204/`|
+|S3-test-E3-20261203|已完成|1294 / 1294|`eval-S3-test-E3-20261203.log`|`artifacts/single/predictions/S3/test/E3-20261203/`|
+|S3-test-E3-20261204|已完成|1294 / 1294|`eval-S3-test-E3-20261204.log`|`artifacts/single/predictions/S3/test/E3-20261204/`|
 |S3-test-E5-20261203|已完成|1294 / 1294|`eval-S3-test-E5-20261203.log`|`artifacts/single/predictions/S3/test/E5-20261203/`|
-|S3-test-E5-20261204|待执行|0 / 1294|`eval-S3-test-E5-20261204.log`|`artifacts/single/predictions/S3/test/E5-20261204/`|
-|S0 向量分片|待执行（已写 0 个分片）|0 / 1|`index-S0.log`|`artifacts/work/vectors/S0/test/`|
-|S0 检索|待执行|0 / 1294|`index-S0.log`|`artifacts/work/retrieval/S0/test/`|
+|S3-test-E5-20261204|已完成|1294 / 1294|`eval-S3-test-E5-20261204.log`|`artifacts/single/predictions/S3/test/E5-20261204/`|
+|S0 向量分片|运行中（已写 19 个分片）|0 / 1|`index-S0.log`|`artifacts/work/vectors/S0/test/`|
+|S0 检索|运行中|0 / 1294|`index-S0.log`|`artifacts/work/retrieval/S0/test/`|
 |S0-test-E5-20261203|待执行|0 / 1294|`eval-S0-test-E5-20261203.log`|`artifacts/single/predictions/S0/test/E5-20261203/`|
 |S0 逐块复核|待执行|0 / 1294|`audit-S0-test.log`|`artifacts/work/audit/`|
 |S1 向量分片|待执行（已写 0 个分片）|0 / 1|`index-S1.log`|`artifacts/work/vectors/S1/test/`|
@@ -211,3 +211,19 @@
 
 - [中文报告](results/blranker/EXPERIMENT_REPORT.md)已补充 RQ1、固定主模型的收益分解、项目与新旧比较。额外复核 SWE 的 39 项项目及 4 项历史比较，逐报告 AP 差、胜平负与校正均一致。中间表和两份逐文件记录的核对值为 `artifacts/work/verified/primary-checks.json`。
 - [SWE 案例](results/blranker/cases/test-analysis.md)及[逐文件记录](results/blranker/cases/test-files.csv)覆盖全部 2,057 个修复标签，保留 25 个快照缺失、185 个池外、232 个未入围及 1,615 个入围的标签。所有实验组按报告评价，不使用逐路径计数替换指标。
+
+## 2026-12-22 04:56 +08
+
+- E1 两个种子及原始 0.6B 均已完成 SWE 1,294 条推理，失败均为 0。通过原始预测中的最终文件序列、原始标签与完成清单独立核对 AP 和首位命中，结果保存在 `artifacts/work/verified/independent/`。0.6B、E1-20261203、E1-20261204 的 MAP@10 分别为 72.060%、74.980%、75.361%，首位命中分别为 891、938、944。训练目标完整检验仍待其他种子。
+- A、Full、0.6B 的同卡端到端均值分别为 0.1171、1.9162、1.7726 秒。4B 运行中，已核对同一 GPU、开发锁、候选、查询编码器、BF16、预热行号和批次。1 号设备正在运行 E3-20261203。
+
+## 2026-12-22 05:24 +08
+
+- E3-20261203 独立检查通过，共 1,294 条，MAP@10 为 75.308%，首位命中 947 条，失败 0。第二个种子已自动接续。4B 的预热和同卡条件检查通过。
+- 新版检查流程更新后的完整测试为 148 项通过，0 项跳过，日志 `artifacts/logs/post-verifier-tests.log`。
+
+## 2026-12-22 06:44 +08
+
+- E3 双种子与第二个 E5 均完成。六个适配器各 1,294 条、合计 7,764 条，失败为 0。逐个核对输入摘要、全部逐块分数数目、Max 与 Joint 的路径、最终排名、原始标签和用时。抽离最终排名单独计算逐报告 AP 后，经预先登记的 9 项训练目标比较与 Holm 校正，输出[训练目标逐报告表](results/blranker/rq3/objective-cases.csv)和[完整配对表](results/blranker/rq3/paired-objectives.csv)。独立核对版本保留在 `artifacts/work/verified/independent/`，待 RQ3 完整出表再比较。
+- E1、E3、E5 双种子均值分别为 75.170%、75.247%、75.727%。E1 优于基础 0.6B，E5 相对 E1 和 E3 的均值比较经校正后均未达显著。E5 第二种子为 75.984%，依约保持主种子 75.471% 的部署决策。
+- S0 正在编码 260,019 个去重文本，日志 `artifacts/logs/index-S0.log`。4B 评测进行中。RQ3 组件族及容量表仍未完成。
