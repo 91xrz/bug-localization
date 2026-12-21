@@ -112,3 +112,21 @@ for name in ('hyrer.hypothesis.generation', 'hyrer.retrieval.structure'):
         raise RuntimeError(name)
 """
         subprocess.run([sys.executable,'-B','-c',probe],cwd=ROOT,check=True)
+
+    def test_one_click_stops_if_development_lane_exits_before_freeze(self):
+        from hyrer.single import workflow
+        with tempfile.TemporaryDirectory() as tmp, patch.object(workflow,'RUN',Path(tmp)), \
+                patch.object(workflow.subprocess,'Popen') as spawn:
+            spawn.return_value.poll.return_value = 1
+            spawn.return_value.wait.return_value = 1
+            with self.assertRaisesRegex(ValueError,'Queue failed'):
+                workflow.queues('evaluate_queue',[0,1])
+            self.assertEqual(spawn.call_count,1)
+            spawn.return_value.wait.return_value = 0
+            with self.assertRaisesRegex(ValueError,'Development lock'):
+                workflow.queues('evaluate_queue',[0])
+            self.assertEqual(spawn.call_count,2)
+            (Path(tmp)/'selection').mkdir()
+            (Path(tmp)/'selection/frozen.json').touch()
+            workflow.queues('evaluate_queue',[0,1])
+            self.assertEqual(spawn.call_count,4)

@@ -16,12 +16,14 @@
 
 - 文件清单与分块使用 `python -m hyrer.single.inventory`、`python -m hyrer.single.chunks SPLIT`。三组索引分别通过 `bash scripts/blranker_index.sh MODE SPLIT...` 生成。
 - 共享监督使用 `CUDA_VISIBLE_DEVICES=1 bash scripts/blranker_supervision.sh`。训练分两条队列，`python -m hyrer.single.runner 0` 与 `python -m hyrer.single.runner 1`。E1 只依赖基础分数和文件对，E3 与 E5 等待所有 4B 监督封存。每个训练命令、代码提交及退出状态见 `artifacts/work/runs/fit-*.json`。
+- 评测使用 `python -m hyrer.single.evaluate_queue 0` 与 `python -m hyrer.single.evaluate_queue 1`。队列日志为 `artifacts/logs/eval0.log` 和 `eval1.log`。第一个队列负责开发确认、冻结、SWE 同卡计时，第二个队列负责 Java、其余五份适配器和两种结构对照。入口与逐项命令见 `artifacts/work/runs/`。
+- 全部预测完成后以 `bash scripts/blranker.sh --verify` 核验数据、重放和出表。已做过深度核验时可用 `bash scripts/blranker.sh --analysis` 仅重放，仓库内的表格可用 `bash scripts/blranker.sh --check-results` 只读核验。详见[复现说明](docs/blranker-reproduction.md)。
 - 用 `PYTHONPATH=src .venv/bin/python -m hyrer.single.status` 刷新下表。命令中的 python 指当前工作树的 .venv 解释器，模块入口需要 PYTHONPATH=src。
 
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T03:31:22+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T03:38:06+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -56,11 +58,11 @@
 |S3-test-0.6B|待执行|0 / 1294|`eval-S3-test-0.6B.log`|`artifacts/single/predictions/S3/test/0.6B/`|
 |S3-test-4B|待执行|0 / 1294|`eval-S3-test-4B.log`|`artifacts/single/predictions/S3/test/4B/`|
 |S3-test-8B|待执行|0 / 1294|`eval-S3-test-8B.log`|`artifacts/single/predictions/S3/test/8B/`|
-|S3-test-E1-20261203|运行中|173 / 1294|`eval-S3-test-E1-20261203.log`|`artifacts/single/predictions/S3/test/E1-20261203/`|
+|S3-test-E1-20261203|运行中|440 / 1294|`eval-S3-test-E1-20261203.log`|`artifacts/single/predictions/S3/test/E1-20261203/`|
 |S3-test-E1-20261204|待执行|0 / 1294|`eval-S3-test-E1-20261204.log`|`artifacts/single/predictions/S3/test/E1-20261204/`|
 |S3-test-E3-20261203|待执行|0 / 1294|`eval-S3-test-E3-20261203.log`|`artifacts/single/predictions/S3/test/E3-20261203/`|
 |S3-test-E3-20261204|待执行|0 / 1294|`eval-S3-test-E3-20261204.log`|`artifacts/single/predictions/S3/test/E3-20261204/`|
-|S3-test-E5-20261203|运行中|60 / 1294|`eval-S3-test-E5-20261203.log`|`artifacts/single/predictions/S3/test/E5-20261203/`|
+|S3-test-E5-20261203|运行中|304 / 1294|`eval-S3-test-E5-20261203.log`|`artifacts/single/predictions/S3/test/E5-20261203/`|
 |S3-test-E5-20261204|待执行|0 / 1294|`eval-S3-test-E5-20261204.log`|`artifacts/single/predictions/S3/test/E5-20261204/`|
 |S0 向量分片|待执行（已写 0 个分片）|0 / 1|`index-S0.log`|`artifacts/work/vectors/S0/test/`|
 |S0 检索|待执行|0 / 1294|`index-S0.log`|`artifacts/work/retrieval/S0/test/`|
@@ -193,3 +195,8 @@
 - GHRB 134/134 完成，零失败。通过 `python -m hyrer.single.stage ghrb` 逐报告回放及统计，日志 `artifacts/logs/stage-ghrb.log`。A 与 Full 的 MAP@10 为 54.145% 和 64.420%，配对差 10.275 个百分点，95% 区间 [5.881, 14.898]。相对原预算 BLAgent 和旧 ABC 的差均未达显著。
 - [迁移表](results/blranker/rq4/table.md)和[Java 案例](results/blranker/cases/ghrb-analysis.md)已单独验收。622 个标签均有逐路径证据，331 个标签来自同一报告。全量分析将另核对这 11 份迁移 CSV 的一致性。RQ4 的项目和效率部分仍待其余推理。
 - 同卡独立实测 A 1294/1294 完成，零失败，逐报告在线时间合计 151.514 秒，日志 `artifacts/logs/eval-S3-test-A.log`。SWE 主模型与 E1-20261203 正在并行推理。
+
+## 2026-12-22 03:38 +08
+
+- 补充独立核验的跨表引用、项目样本与胜平负检查，避免归档时读取自身仍在写入的日志。12 项回放及表格测试通过，日志 `artifacts/logs/verifier-tests.log`。两卡一键流程也已模拟开发确认异常退出，均能及时报错，可按原命令恢复。6 项工作流测试通过，日志 `artifacts/logs/workflow-tests.log`。
+- 以上改动不改变训练、推理、融合、样本或统计约定。已封存的开发确认和 Java 预测保持原样。

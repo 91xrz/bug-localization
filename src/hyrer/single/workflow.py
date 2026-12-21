@@ -3,7 +3,7 @@ import argparse
 import os
 from pathlib import Path
 import subprocess
-from time import time
+from time import sleep, time
 
 from hyrer.config import read_json
 from hyrer.data.snapshot import sha256_file
@@ -128,6 +128,15 @@ def queues(action, devices):
         running.clear()
         check(not errors, ('Queue failed', errors))
     for lane in (0, 1):
+        if action == 'evaluate_queue' and lane == 1:
+            # Manual queues have tmux exit markers. The one-click path launches
+            # its own child, so check that process before starting a dependent lane.
+            while not (RUN/'selection/frozen.json').is_file():
+                if not running or running[0][1].poll() is not None:
+                    finish()
+                    check((RUN/'selection/frozen.json').is_file(), 'Development lock was not written')
+                    break
+                sleep(5)
         command = module(action, str(lane), '--device', str(devices[lane % len(devices)]))
         running.append((command, subprocess.Popen(command)))
         if len(devices) == 1:
