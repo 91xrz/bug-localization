@@ -21,7 +21,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T00:27:26+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T01:10:48+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -44,10 +44,10 @@
 |共享监督 teacher|已完成|600 / 600|`supervision.log`|`artifacts/single/supervision/teacher/`|
 |文件对及校准尺度|已完成|1 / 1|`supervision.log`|`artifacts/single/supervision/`|
 |文件对与尺度复核|已完成|1 / 1|`audit-supervision.log`|`artifacts/work/audit/`|
-|训练 E5-20261203|运行中（第 1 轮，最近保存 560 条）|0 / 3|`fit-E5-20261203.log`|`artifacts/single/models/E5-20261203/`|
-|训练 E5-20261204|待执行|0 / 3|`fit-E5-20261204.log`|`artifacts/single/models/E5-20261204/`|
-|训练 E1-20261203|运行中（第 2 轮，最近保存 520 条）|1 / 3|`fit-E1-20261203.log`|`artifacts/single/models/E1-20261203/`|
-|训练 E1-20261204|待执行|0 / 3|`fit-E1-20261204.log`|`artifacts/single/models/E1-20261204/`|
+|训练 E5-20261203|已完成|3 / 3|`fit-E5-20261203.log`|`artifacts/single/models/E5-20261203/`|
+|训练 E5-20261204|运行中（第 2 轮，最近保存 0 条）|1 / 3|`fit-E5-20261204.log`|`artifacts/single/models/E5-20261204/`|
+|训练 E1-20261203|已完成|3 / 3|`fit-E1-20261203.log`|`artifacts/single/models/E1-20261203/`|
+|训练 E1-20261204|运行中（第 1 轮，最近保存 40 条）|0 / 3|`fit-E1-20261204.log`|`artifacts/single/models/E1-20261204/`|
 |训练 E3-20261203|待执行|0 / 3|`fit-E3-20261203.log`|`artifacts/single/models/E3-20261203/`|
 |训练 E3-20261204|待执行|0 / 3|`fit-E3-20261204.log`|`artifacts/single/models/E3-20261204/`|
 |S3-validation-E5-20261203|待执行|0 / 400|`eval-S3-validation-E5-20261203.log`|`artifacts/single/predictions/S3/validation/E5-20261203/`|
@@ -149,3 +149,14 @@
 
 - 本机执行 `bash scripts/blranker.sh --prepare-only` 命中 22 项已有记录，未再启动向量或监督计算。四个 S3 完成凭据、两份模型评分凭据、训练对与协议共 8 份 SHA-256 前后一致。日志 `artifacts/logs/prepare-resume.log`。
 - [复现说明](docs/blranker-reproduction.md) 和新版 README 已整理。历史 README 使用同一 Git 内容标识保存在 [README-HyRER.md](README-HyRER.md)。原外层指针差异仍为原始 M HyRER，旧发布工作树仍干净。
+
+## 2026-12-22 00:51 +08
+
+- 训练完成 1/6。E1-20261203 用时 3642.1 秒，三轮平均损失 0.316690、0.200654、0.147356。全部 591 条报告顺序和 3 份权重均核验通过。第 3 轮权重摘要以 8007a0855c 开头。
+- E5-20261203 已核验前两轮，已完成轮次的逐报告训练顺序与相同种子的 E1 一致。E5-20261204 已自动接续 0 号设备。
+
+## 2026-12-22 01:10 +08
+
+- 训练完成 2/6。预指定 E5-20261203 的三轮平均损失分别为 0.463984、0.314651、0.233712，单次耗时 3614.9 秒。第 3 轮权重为 `artifacts/single/models/E5-20261203/epoch3/adapter.safetensors`，SHA-256 为 `22ecbbff55d60d7a9f101baf863a8bdbd395b19f7a8a7cddb2550102cd834052`。
+- 在 CPU 上将此权重装入原始 Qwen3-Reranker-0.6B，112 个张量共 1146880 个参数与磁盘逐一相等，所有模型参数冻结。只做加载检查，未读取新模型测试结果。日志 `artifacts/logs/adapter-load.log`。
+- E5-20261204 已进入第 2 轮，E1-20261204 在第 1 轮。两项均沿用相同文件对。
