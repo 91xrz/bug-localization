@@ -1,0 +1,19 @@
+{
+  "test": {
+    "BM25": ["recall_full/20261118_swe2294_v2/L0"],
+    "RRL": ["rrl/full2294-20261119"],
+    "CoSIL": ["igsil/full2294-20261118"],
+    "LocAgent": ["locagent/20261211_full_swe/run"],
+    "Agentless": ["agentless/20261209_gpu_v2/full2294"],
+    "GenLoc": ["genloc/20261209_full_swe/seed42", "genloc/20261209_full_swe/seed43"],
+    "BLAgent": ["blagent/recovery-20261118/dual-v4/full2294"]
+  },
+  "ghrb": {
+    "BM25": ["ghrb_java_adaptations/20261214_v1/bm25"],
+    "RRL": ["ghrb_external/20261203_v1/rrl"],
+    "CoSIL": ["ghrb_external/20261203_v1/igsil"],
+    "GenLoc": ["ghrb_java_adaptations/20261214_v1/genloc"],
+    "BLAgent": ["ghrb_external/20261203_v1/blagent"],
+    "Agentless": ["ghrb_java_adaptations/20261214_v1/agentless"]
+  }
+}
