@@ -64,6 +64,9 @@ class Journal:
         status=dict(epoch=epoch,processed=len(losses),epochs_complete=len(self.completed),
                     seconds=elapsed,updated=utc(),**peak())
         save(self.folder/'progress.json',status)
+        if self.folder.parent == MODELS:
+            from .status import refresh
+            refresh()
         print('Checkpoint',epoch,len(losses),round(elapsed,1),flush=True)
 
     def step(self,epoch,order,losses,params,optimizer):

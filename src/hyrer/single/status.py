@@ -32,6 +32,8 @@ def refresh():
             n=total
         elif flag.is_file() and flag.read_text().strip() not in ('','0'):
             status='中断，见日志'
+        elif (WORK/'runs'/f'{log}.json').exists() and read_json(WORK/'runs'/f'{log}.json')['status']=='running':
+            status='运行中'
         elif n:
             status='部分写入'
         else:
@@ -77,11 +79,12 @@ def refresh():
         add(label,folder,'eval-'+label,SIZES[split],n=count(folder/'cases'))
     inference('S3','validation',EXP['main'])
     add('开发集融合冻结',RUN/'selection','freeze',1,RUN/'selection/frozen.json',n=0)
-    for name in (*EXP['capacity'],*(f'{a}-{s}' for a in EXP['objectives'] for s in EXP['seeds'])):
+    for name in ('A',*EXP['capacity'],*(f'{a}-{s}' for a in EXP['objectives'] for s in EXP['seeds'])):
         inference('S3','test',name)
     for mode in ('S0','S1'):
         target=WORK/'vectors'/mode/'test'
-        add(mode+' 向量分片',target,'index-'+mode,1,n=int((target/'complete.json').exists()))
+        add(mode+' 向量分片',target,'index-'+mode,1,n=int((target/'complete.json').exists()),
+            detail=f'（已写 {count(target)} 个分片）')
         root=WORK/'retrieval'/mode/'test'
         add(mode+' 检索',root,'index-'+mode,1294,n=count(root/'inputs'))
         inference(mode,'test',EXP['main'])

@@ -55,6 +55,7 @@ def execute(name, args, marker, device=None):
     data=dict(name=name,start_code=revision(),command=shlex.join(command),device=device,log=str(log),
               expected=str(marker))
     save(WORK/'runs'/f'{name}.json',dict(**data,started=utc(),status='running'))
+    refresh()
     print(utc(),device,name,data['command'],flush=True)
     with log.open('a') as stream:
         print(utc(),data,flush=True,file=stream)

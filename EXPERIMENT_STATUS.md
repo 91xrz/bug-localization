@@ -21,7 +21,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-21T23:42:43+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-21T23:46:10+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -33,10 +33,10 @@
 |分块 test|已完成|7627 / 7627|`chunks.log`|`artifacts/work/chunks/`|
 |S3 test|已完成|1294 / 1294|`s3.log`|`artifacts/work/retrieval/S3/test/`|
 |分块 ghrb|已完成|71340 / 71340|`chunks.log`|`artifacts/work/chunks/`|
-|S3 ghrb|待执行|0 / 134|`s3.log`|`artifacts/work/retrieval/S3/ghrb/`|
+|S3 ghrb|已完成|134 / 134|`s3.log`|`artifacts/work/retrieval/S3/ghrb/`|
 |外部原表导入|已完成|13 / 13|`external-reuse.log`|`artifacts/work/external-reuse/`|
 |路径过滤辅助核验（含 GenLoc 各种子）|已完成|14 / 14|`fairness.log`|`artifacts/work/fairness/`|
-|共享监督 base|部分写入|384 / 600|`supervision.log`|`artifacts/single/supervision/base/`|
+|共享监督 base|部分写入|505 / 600|`supervision.log`|`artifacts/single/supervision/base/`|
 |共享监督 teacher|待执行|0 / 600|`supervision.log`|`artifacts/single/supervision/teacher/`|
 |文件对及校准尺度|待执行|0 / 1|`supervision.log`|`artifacts/single/supervision/`|
 |训练 E5-20261203|待执行|0 / 3|`fit-E5-20261203.log`|`artifacts/single/models/E5-20261203/`|
@@ -47,6 +47,7 @@
 |训练 E3-20261204|待执行|0 / 3|`fit-E3-20261204.log`|`artifacts/single/models/E3-20261204/`|
 |S3-validation-E5-20261203|待执行|0 / 400|`eval-S3-validation-E5-20261203.log`|`artifacts/single/predictions/S3/validation/E5-20261203/`|
 |开发集融合冻结|待执行|0 / 1|`freeze.log`|`artifacts/single/selection/`|
+|S3-test-A|待执行|0 / 1294|`eval-S3-test-A.log`|`artifacts/single/predictions/S3/test/A/`|
 |S3-test-0.6B|待执行|0 / 1294|`eval-S3-test-0.6B.log`|`artifacts/single/predictions/S3/test/0.6B/`|
 |S3-test-4B|待执行|0 / 1294|`eval-S3-test-4B.log`|`artifacts/single/predictions/S3/test/4B/`|
 |S3-test-8B|待执行|0 / 1294|`eval-S3-test-8B.log`|`artifacts/single/predictions/S3/test/8B/`|
@@ -56,10 +57,10 @@
 |S3-test-E3-20261204|待执行|0 / 1294|`eval-S3-test-E3-20261204.log`|`artifacts/single/predictions/S3/test/E3-20261204/`|
 |S3-test-E5-20261203|待执行|0 / 1294|`eval-S3-test-E5-20261203.log`|`artifacts/single/predictions/S3/test/E5-20261203/`|
 |S3-test-E5-20261204|待执行|0 / 1294|`eval-S3-test-E5-20261204.log`|`artifacts/single/predictions/S3/test/E5-20261204/`|
-|S0 向量分片|待执行|0 / 1|`index-S0.log`|`artifacts/work/vectors/S0/test/`|
+|S0 向量分片|待执行（已写 0 个分片）|0 / 1|`index-S0.log`|`artifacts/work/vectors/S0/test/`|
 |S0 检索|待执行|0 / 1294|`index-S0.log`|`artifacts/work/retrieval/S0/test/`|
 |S0-test-E5-20261203|待执行|0 / 1294|`eval-S0-test-E5-20261203.log`|`artifacts/single/predictions/S0/test/E5-20261203/`|
-|S1 向量分片|待执行|0 / 1|`index-S1.log`|`artifacts/work/vectors/S1/test/`|
+|S1 向量分片|待执行（已写 0 个分片）|0 / 1|`index-S1.log`|`artifacts/work/vectors/S1/test/`|
 |S1 检索|待执行|0 / 1294|`index-S1.log`|`artifacts/work/retrieval/S1/test/`|
 |S1-test-E5-20261203|待执行|0 / 1294|`eval-S1-test-E5-20261203.log`|`artifacts/single/predictions/S1/test/E5-20261203/`|
 |S3-ghrb-E5-20261203|待执行|0 / 134|`eval-S3-ghrb-E5-20261203.log`|`artifacts/single/predictions/S3/ghrb/E5-20261203/`|
@@ -93,3 +94,9 @@
 - SWE 的 S3 候选完成 600 + 400 + 1294，每个划分都已生成原始分数和清单，无测试集调参。GHRB 分块进行中。
 - 按用户后续要求，直接引用现有本地适配结果。最初的离线逐例复核在 SWE BM25、RRL 检查后已停止，未触发任何外部推理。使用 `python -m hyrer.single.external` 按身份导入原表及每报告 AP，日志 `artifacts/logs/external-reuse.log`，13 个方法与数据集组合均已对齐。补跑只沿用已有记录。
 - 新增 `python -m hyrer.single.fairness` 只对保存的列表移除测试路径后发生变化的报告计分。原有成绩与新过滤结果隔离，`artifacts/work/fairness/`。历史补跑和本次的分布差异核验均不替代原主表。
+
+## 2026-12-21 23:46 +08
+
+- 全量 S3 结束，四个划分共 2428/2428，零失败，零空候选。训练、开发、测试、Java 分别有 29886、19937、64501、6691 个候选文件。四组去重后新增代码文本均复用通过模型与文本校验的本地向量，所有报告重新编码。
+- 外部表导入完成 13/13。新增过滤核验使用 14 份保存的列表，均已完成，日志 `artifacts/logs/fairness.log`。原预算 LocAgent 没有需要移除的测试路径。
+- 训练进程分别由 `blrk-train0`、`blrk-train1` 管理，每个种子单列日志。基础文件对和 4B 监督在 `blrk-supervision` 中依次生成。
