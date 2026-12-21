@@ -80,3 +80,23 @@ class ExperimentTests(unittest.TestCase):
             self.assertTrue(torch.equal(params['p'],p2['p']))
             with self.assertRaises(ValueError):
                 Journal(dest).bind(dict(accumulate_reports=2),{'model':'local'})
+
+    def test_offline_retrieval_audit(self):
+        from hyrer.single.audit import orders, verify_evidence
+        from hyrer.pipeline import prepare_single_a
+        scores={'b.py':[['z',.7],['y',.7],['x',.1],['o',.0]],'a.py':[['a',.7]]}
+        ranked,ids=orders(scores,.1)
+        self.assertEqual(ranked['max'],[['a.py',.7],['b.py',.7]])
+        self.assertEqual(ids['b.py'],['y','z','x'])
+        self.assertAlmostEqual(ranked['top3_mean'][1][1],.5)
+        self.assertLess(ranked['normalized_logsumexp'][1][1],.7)
+        docs=[dict(chunk_id=i,file_path=p,index_text='x',rerank_text='x')
+              for p,items in scores.items() for i,_ in items]
+        inp=prepare_single_a(dict(status='ok',query='q',scores=scores,documents=docs,
+                                  retrieval_backend='local_exact_cosine'))
+        verify_evidence(inp,ranked['max'],ids)
+        inp['prior']['b.py']=.2
+        with self.assertRaises(ValueError):
+            verify_evidence(inp,ranked['max'],ids)
+        with self.assertRaises(ValueError):
+            orders({'tests/b.py':[['x',1.]]},.1)

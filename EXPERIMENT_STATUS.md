@@ -21,7 +21,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-21T23:46:10+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-21T23:54:58+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -36,12 +36,12 @@
 |S3 ghrb|已完成|134 / 134|`s3.log`|`artifacts/work/retrieval/S3/ghrb/`|
 |外部原表导入|已完成|13 / 13|`external-reuse.log`|`artifacts/work/external-reuse/`|
 |路径过滤辅助核验（含 GenLoc 各种子）|已完成|14 / 14|`fairness.log`|`artifacts/work/fairness/`|
-|共享监督 base|部分写入|505 / 600|`supervision.log`|`artifacts/single/supervision/base/`|
-|共享监督 teacher|待执行|0 / 600|`supervision.log`|`artifacts/single/supervision/teacher/`|
+|共享监督 base|已完成|600 / 600|`supervision.log`|`artifacts/single/supervision/base/`|
+|共享监督 teacher|部分写入|215 / 600|`supervision.log`|`artifacts/single/supervision/teacher/`|
 |文件对及校准尺度|待执行|0 / 1|`supervision.log`|`artifacts/single/supervision/`|
 |训练 E5-20261203|待执行|0 / 3|`fit-E5-20261203.log`|`artifacts/single/models/E5-20261203/`|
 |训练 E5-20261204|待执行|0 / 3|`fit-E5-20261204.log`|`artifacts/single/models/E5-20261204/`|
-|训练 E1-20261203|待执行|0 / 3|`fit-E1-20261203.log`|`artifacts/single/models/E1-20261203/`|
+|训练 E1-20261203|运行中（第 1 轮，最近保存 160 条）|0 / 3|`fit-E1-20261203.log`|`artifacts/single/models/E1-20261203/`|
 |训练 E1-20261204|待执行|0 / 3|`fit-E1-20261204.log`|`artifacts/single/models/E1-20261204/`|
 |训练 E3-20261203|待执行|0 / 3|`fit-E3-20261203.log`|`artifacts/single/models/E3-20261203/`|
 |训练 E3-20261204|待执行|0 / 3|`fit-E3-20261204.log`|`artifacts/single/models/E3-20261204/`|
@@ -100,3 +100,9 @@
 - 全量 S3 结束，四个划分共 2428/2428，零失败，零空候选。训练、开发、测试、Java 分别有 29886、19937、64501、6691 个候选文件。四组去重后新增代码文本均复用通过模型与文本校验的本地向量，所有报告重新编码。
 - 外部表导入完成 13/13。新增过滤核验使用 14 份保存的列表，均已完成，日志 `artifacts/logs/fairness.log`。原预算 LocAgent 没有需要移除的测试路径。
 - 训练进程分别由 `blrk-train0`、`blrk-train1` 管理，每个种子单列日志。基础文件对和 4B 监督在 `blrk-supervision` 中依次生成。
+
+## 2026-12-21 23:55 +08
+
+- 基础 0.6B 已打分 600/600，591 条形成 7092 个文件对，9 条无正例。没有无负例或部分对报告。4B 监督仅覆盖采样文件，正在进行。第一项 E1 已写入恢复点。
+- S3 向量复核命令为 `python -m hyrer.single.audit S3`，开发集单独在 `artifacts/logs/audit-dev.log`，其余三个划分在 `artifacts/logs/audit-s3.log`。400 条开发报告、4515303 条块相似度已通过复核，最大余弦绝对误差小于 2e-15。
+- 评测队列入口为 `python -m hyrer.single.evaluate_queue 0` 和 `python -m hyrer.single.evaluate_queue 1`，均等待全部六个检查点。0 号设备在 400 条开发集上确认与冻结后实测 A、主模型、0.6B、4B 和 8B。1 号设备待冻结后做 Java 迁移、其余种子及结构消融。预检日志为 `artifacts/logs/online-preflight.log`。
