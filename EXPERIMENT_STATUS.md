@@ -25,3 +25,9 @@
 
 - 清单审计 blrk-inventory 退出码 0，耗时 296.55 秒。日志 `artifacts/logs/inventory.log`，逐报告源码与排除路径在 `artifacts/work/inventory/{split}.json.gz`。Java 的四个缺失路径另查上游压缩包，3 个 XML 在原包内，1 个 Java 路径不在原包内。
 - 分块 blrk-chunks 使用 14 个进程，运行 `for s in train validation test ghrb; do python -m hyrer.single.chunks "$s"; done`。各阶段有独立完成记录。向量和检索通过 `scripts/blranker_index.sh S3 train validation test ghrb` 顺序执行，写入 `artifacts/work/{vectors,retrieval}/S3/`。
+
+## 2026-12-21 23:30 +08
+
+- S3 训练分块已完成 36486/36486 个文件版本、1263029 个物理块，约 459 秒，详见 `artifacts/work/chunks/train.json`。训练索引正在按精确文本匹配，`blrk-s3` 日志 `artifacts/logs/s3.log`。
+- 两个历史向量库抽查结果在 `artifacts/work/legacy-check.json`。历史 SWE 库 1720/1720 命中，最低余弦 0.999062。单卡库 1719/1720，最低余弦 0.999749。复用实际历史向量会保留 BF16 组批差异。
+- 监督入口为 `CUDA_VISIBLE_DEVICES=1 bash scripts/blranker_supervision.sh`，先在相同向量下核对原始检索和批处理，再按报告保存基础与教师记录至 `artifacts/single/supervision/{base,teacher}/`。日志 `artifacts/logs/supervision.log`。
