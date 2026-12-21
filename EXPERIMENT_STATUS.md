@@ -21,7 +21,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T00:23:15+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T00:27:26+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -44,9 +44,9 @@
 |共享监督 teacher|已完成|600 / 600|`supervision.log`|`artifacts/single/supervision/teacher/`|
 |文件对及校准尺度|已完成|1 / 1|`supervision.log`|`artifacts/single/supervision/`|
 |文件对与尺度复核|已完成|1 / 1|`audit-supervision.log`|`artifacts/work/audit/`|
-|训练 E5-20261203|运行中（第 1 轮，最近保存 440 条）|0 / 3|`fit-E5-20261203.log`|`artifacts/single/models/E5-20261203/`|
+|训练 E5-20261203|运行中（第 1 轮，最近保存 560 条）|0 / 3|`fit-E5-20261203.log`|`artifacts/single/models/E5-20261203/`|
 |训练 E5-20261204|待执行|0 / 3|`fit-E5-20261204.log`|`artifacts/single/models/E5-20261204/`|
-|训练 E1-20261203|运行中（第 2 轮，最近保存 400 条）|1 / 3|`fit-E1-20261203.log`|`artifacts/single/models/E1-20261203/`|
+|训练 E1-20261203|运行中（第 2 轮，最近保存 520 条）|1 / 3|`fit-E1-20261203.log`|`artifacts/single/models/E1-20261203/`|
 |训练 E1-20261204|待执行|0 / 3|`fit-E1-20261204.log`|`artifacts/single/models/E1-20261204/`|
 |训练 E3-20261203|待执行|0 / 3|`fit-E3-20261203.log`|`artifacts/single/models/E3-20261203/`|
 |训练 E3-20261204|待执行|0 / 3|`fit-E3-20261204.log`|`artifacts/single/models/E3-20261204/`|
@@ -144,3 +144,8 @@
 - 完成已运行阶段的 [命令与版本记录](results/blranker/audit/jobs.csv) 及 [模型文件清单](results/blranker/audit/model-files.csv)。完整推理和训练成功后由分析流程补齐。
 - 旧假设生成和结构加分的导入移到旧 ABC 入口内。改动仅影响何时加载历史模块，评分、选块、训练及先验公式不变。独立进程导入核验和 146 项测试均通过，详见 `artifacts/logs/isolated-tests.log`。
 - `python -m hyrer.single.export train 1155 artifacts/examples/train-1155` 已验证可直接取出原始分数、输入、基础和教师逐块得分。日志 `artifacts/logs/example-export.log`。
+
+## 2026-12-22 00:27 +08
+
+- 本机执行 `bash scripts/blranker.sh --prepare-only` 命中 22 项已有记录，未再启动向量或监督计算。四个 S3 完成凭据、两份模型评分凭据、训练对与协议共 8 份 SHA-256 前后一致。日志 `artifacts/logs/prepare-resume.log`。
+- [复现说明](docs/blranker-reproduction.md) 和新版 README 已整理。历史 README 使用同一 Git 内容标识保存在 [README-HyRER.md](README-HyRER.md)。原外层指针差异仍为原始 M HyRER，旧发布工作树仍干净。

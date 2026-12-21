@@ -76,7 +76,8 @@ def preparation(device, second):
         subprocess.run(module('filters'), check=True)
     execute('external-reuse', module('external'), WORK/'external-reuse/complete.json')
     execute('fairness', module('fairness'), WORK/'fairness/complete.json')
-    subprocess.run(module('smoke', '--fixtures'), check=True)
+    if not all((SMOKE/(s+'.json')).is_file() for s in ('flask','requests')):
+        subprocess.run(module('smoke', '--fixtures'), check=True)
     for name in ('flask', 'requests'):
         target = SMOKE/(name+'.json')
         execute('smoke-'+name, [PY, 'scripts/preprocess.py', '--single-route', '--config',
@@ -93,6 +94,15 @@ def preparation(device, second):
     execute('supervision', [PY, 'scripts/train.py', '--single-experiment', '--prepare'],
             RUN/'supervision/protocol.json', second)
     execute('audit-supervision', module('audit', 'supervision'), WORK/'audit/supervision.json')
+    audit = read_json(WORK/'audit/supervision.json')
+    source = RUN/'supervision'
+    proof = read_json(source/'protocol.json')
+    check(audit['config_sha256'] == digest(CFG) and audit['protocol_sha256'] == sha256_file(source/'protocol.json')
+          and proof['base_sha256'] == sha256_file(source/'base/complete.json')
+          and proof['teacher_sha256'] == sha256_file(source/'teacher/complete.json')
+          and proof['pairs_sha256'] == sha256_file(source/'pairs.json.gz')
+          and audit['eligible'] == proof['eligible_reports'] and audit['pairs'] == proof['pair_count'],
+          'Previously sealed supervision changed')
 
 
 def audit_retrieval(mode, force):

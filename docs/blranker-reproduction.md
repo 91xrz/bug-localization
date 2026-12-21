@@ -1,0 +1,147 @@
+# 复现单路检索与 BLRanker
+
+根目录为本分支的独立工作树。运行时保持原仓库、旧结果及已封存模型只读。控制参数见[单路配置](../configs/blranker.yaml)、[训练配置](../configs/training-single-a.yaml)和[统计约定](blranker-protocol.md)。所有命令从本工作树根目录执行。
+
+## 1　选择复现层级
+
+|目的|入口|需要的资产|
+|---|---|---|
+|核实已提交的表格、标签、名次与校正|`bash scripts/blranker.sh --check-results`|完整出表后的 Git 文件，Python 3.12 标准库|
+|确认本地资产与原始报告身份|`bash scripts/blranker.sh --check`|基础模型、快照和数据集；未导入历史输出时还需保存的路径列表|
+|查看阶段、命令、日志与输出|`bash scripts/blranker.sh --status`|本次运行的完成凭据和进度文件|
+|用原始评分重放并生成 CSV 和 Markdown|`bash scripts/blranker.sh --analysis`|完整本次实验产物、模型本地目录与 Python 依赖，无需 GPU|
+|再核对每个块的余弦值、全部文件对与源标签|`bash scripts/blranker.sh --verify`|上一行加数据集、分片与原位置的配置|
+|仅准备共享训练监督|`bash scripts/blranker.sh --prepare-only --devices 0 1`|本地输入、兼容 GPU 和独立输出位置|
+|完整执行或断点恢复|`bash scripts/blranker.sh --devices 0 1`|同上。单卡顺序执行可用 `--devices 0`|
+
+已发布表格用 `--check-results` 只读核验。重新运行正式实验请使用新的工作树和独立的空产物目录。对中断任务执行同一命令会沿用已有凭据和同一份封存输入。不要在已有手动训练或评测队列仍运行时重复提交整个流程。
+
+## 2　环境和只读资产
+
+本服务器使用 Python 3.12、PyTorch 2.11.0+cu128、Transformers 5.19.0 和两张 NVIDIA RTX 4090。见[运行依赖清单](../results/blranker/audit/environment.csv)。从头安装时先按硬件配置对应的 PyTorch，再按 `requirements.txt` 准备依赖。现有工作树的 `.venv` 指向已有环境。运行脚本启用本地模型和数据集离线模式，禁用分词器并发，每进程分别限制 OpenMP、OpenBLAS 与 MKL 的线程数。
+
+在**空白工作树**中连接相同的服务器输入时可使用以下命令。链接均不带强制覆盖选项。独立复现可以让新的 `artifacts/single` 直接位于该工作树。数据盘上应另选全新目的地。
+
+```bash
+set -eu
+base=/data/xrz/bug-localization
+mkdir -p artifacts/logs artifacts/work
+ln -sT "$base/models" models
+ln -sT "$base/datasets" datasets
+ln -sT "$base/repos" repos
+ln -sT "$base/results" artifacts/legacy-results
+ln -sT "$base/cache/embeddings" artifacts/legacy-embeddings
+mkdir artifacts/single
+```
+
+本次实际的 `artifacts/single` 链接到 `/data/xrz/bug-localization/blranker-single-v1`。既有 `models`、`datasets`、`repos`、`results` 与 `cache/embeddings` 从不作为新实验的写入目标。工作树根目录 `cache` 是新建的冒烟缓存。基础模型目录为 Qwen3-Embedding-0.6B 和 Qwen3-Reranker-0.6B、4B、8B，完整文件摘要见[模型清单](../results/blranker/audit/model-files.csv)。
+
+- SWE 输入为 `datasets/swe_bench_formatted/test` 和 `repos/<owner>/<repo>/<before_fix_sha>/{snapshot.json,source/}`。报告在原始格式化数据集中的行号固定，依照 `data/splits/protocol.json` 划分。
+- Java 输入为 `datasets/ghrb_formatted/test`、`datasets/GHRB_sources/repository_aliases.json` 与同目录下的仓库快照。保留原始 ZIP 检查 Java 以外的标签。重建时快照元数据中记录的来源路径需要解析到相应的 source 目录。已封存数据重放不必重新物化仓库。
+- 原预算、追加预算与逐例 AP 来自 Git 的旧结果表。仅新增过滤敏感性检查需要 `artifacts/legacy-results` 下的已存预测，精确路径在 `configs/blranker-external.json`。可用 `BLR_RESULTS` 指向这些路径的根。已有 `artifacts/work/fairness` 时复用校验过的输出。无外部模型调用。
+- `artifacts/legacy-embeddings` 下只接纳通过编码器和数据校验的向量，可用 `BLR_LEGACY` 改路径。缺失文本才计算新向量。历史 BF16 批次和新批次的尾数可能不同。需要逐例复现本批结果时使用封存分片与查询向量。
+
+## 3　正式流程和恢复
+
+```bash
+bash scripts/blranker.sh --check
+tmux new-session -d -s blranker-repro -c "$PWD" 'bash scripts/blranker.sh --devices 0 1 >> artifacts/logs/workflow.log 2>&1'
+bash scripts/blranker.sh --status
+```
+
+按指定设备的物理编号启动，子进程只看到一张 GPU。若显存或利用率显示已有任务，队列等待。首次执行会核对样本和快照，构造两条训练报告的原始冒烟输入。随后按训练、开发、测试、Java 顺序构建 S3，审计所有保存的余弦、文件聚合、块序和先验，并预检长开发查询。已有历史外部结果按身份接入。本次实际执行的各阶段可部分并行，见[命令和时间](../results/blranker/audit/jobs.csv)。
+
+基础模型用 Max 在 S3 训练候选上采样，固定 seed 20261203。4B 只评分被采到的文件，监督协议保留全部符号，按文件对而非报告计算分差残差 RMS。无正例、无负例报告不进入训练，存在不足 12 对时保留全部有效对。所有损失先在报告内平均，每步累积至多 4 条。第 1、2、3 轮都存权重，每 10 个优化器步更新包括优化器和随机状态的恢复文件。
+
+两条训练队列分别是 E1-20261203、E5-20261204、E3-20261203 和 E5-20261203、E1-20261204、E3-20261204。全量训练核对后第一条评测队列确认 400 条开发报告，写入唯一 `selection/frozen.json`。其后 A、主模型、原始 0.6B、4B、8B 在同一张物理卡上独立计时。另一条队列等待冻结，运行 Java、其余五个检查点、S0 和 S1。两个索引变体只在测试快照上重新编码代码，沿用已封存的查询向量和物理分块。
+
+```bash
+export PATH="$PWD/.venv/bin:$PATH" PYTHONPATH=src
+export HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+# 仅在手工分阶段恢复时使用。下列命令分别给出共享监督、单次训练与一个评测的入口。
+CUDA_VISIBLE_DEVICES=1 python scripts/train.py --single-experiment --prepare
+CUDA_VISIBLE_DEVICES=1 python scripts/train.py --single-experiment --arm E5 --seed 20261203
+CUDA_VISIBLE_DEVICES=0 python -m hyrer.single.infer S3 test E5-20261203
+```
+
+`artifacts/work/runs` 存任务最近一次运行状态，`history` 存已退出的尝试，日志为 `artifacts/logs/<任务名>.log`。先检查对应 `.exit` 和完成凭据，空退出文件意味着命令还没有记录退出码。收到系统中断时，已写完的向量分片、监督记录、各轮适配器、报告预测均可复用。更换数据、模型文件、训练协议、设备或计时批次时不要接续旧实验。身份不符、缺文件和未完成任务会停止核验，不能当成零分报告。
+
+## 4　逐报告重放与扩展
+
+原始数据集的 `dataset_row` 从 0 开始，`position` 从 1 开始。SWE 的 position 为未划分前的全局位置。Java 有自己的行号空间。关键索引见[身份表](../results/blranker/audit/identities.csv)。每个导出示例使用一个新目录，避免覆盖。
+
+```bash
+export PYTHONPATH=src
+python -m hyrer.single.export train 1155 artifacts/example-train-1155
+python -m hyrer.single.export test 1 artifacts/example-test-1 --model E5-20261203
+python scripts/run.py --input artifacts/example-test-1/input.json \
+  --scores artifacts/example-test-1/scores.json --output artifacts/example-test-1/replayed.json
+```
+
+`input.json` 可直接交给原有单报告入口。`scores.json` 含逐块原分、Max 顺序、z、u 与实际最终排名，`joint.json` 保留按物理标识拼接的文件文本，`measurement.json` 保存硬件计时关联信息。训练报告另有 base 与 teacher 两份记录。离线重算可改变已评分前十内的融合，扩大 Joint 范围或更换片段会需要对应的新评分。
+
+对一条新 Python 报告独立推理时指定单路配置和新权重。Java 的正式批处理入口在 `hyrer.single.inventory` 选择 .java。以下默认配置的单仓库示例选择 .py。
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python scripts/preprocess.py --single-route \
+  --config configs/blranker.yaml --report report.txt --repository /path/to/pre-fix-source \
+  --output artifacts/new-input.json
+CUDA_VISIBLE_DEVICES=0 python scripts/run.py --config configs/blranker.yaml \
+  --adapter artifacts/single/models/E5-20261203/epoch3 \
+  --input artifacts/new-input.json --output artifacts/new-scores.json
+```
+
+## 5　中间产物、统计和归档
+
+|相对工作树的目录|主要文件与用途|
+|---|---|
+|`artifacts/work/inventory/`|每个划分的报告、修复标签、快照身份、路径到文件版本的映射及排除原因|
+|`artifacts/work/chunks/<分块指纹>/`|按源码版本存原文、裁剪后的结构字段、行号、字节区间及物理块 ID。通过 `hyrer.single.chunks.load_chunks(key)` 读取|
+|`artifacts/work/vectors/<模式>/<划分>/`|分片 .npy、文本 SHA-256、编码器身份、旧向量来源。S3 的 queries 保存查询向量、截断信息与时长|
+|`artifacts/work/retrieval/<模式>/<划分>/`|raw 与 inputs 各一份 `{dataset_row:04d}.json.gz`。raw 保存全量块分数和三种完整文件顺序，inputs 保存选中路径、先验、块原文和索引及重排文本|
+|`artifacts/single/supervision/`|base 与 teacher 的逐报告分数，`pairs.json.gz`、`protocol.json` 为最终采样与尺度|
+|`artifacts/single/models/<目标>-<种子>/`|protocol、model、progress、restart.pt、各 epoch 下的适配器、训练摘要与按实际报告顺序保存的 losses|
+|`artifacts/single/predictions/<模式>/<划分>/<模型>/`|protocol、complete 与逐例 cases，含输入摘要、块标识、分数、排名、用时、峰值显存|
+|`artifacts/work/replay/`|逐报告所有正式对照的排名、命中位置、各指标及计时|
+|`artifacts/work/analysis/tests/`|按项目顺序和差值数组复用的原始配对统计，Holm 调整按研究问题族单独写表|
+|`results/blranker/`|Git 中可复核的核验表、开发决策、逐报告指标、四组研究结果及辅助表|
+
+原始 AP@10 以全部去重的修复路径数作分母，查询失败保留且计零。Top-50 记录是否至少命中一次，Recall@50 逐报告计算再平均。CSV 的准确率为 0 到 1，Markdown 展示百分数。检验以 AP@10 为主，差值乘 100 后为百分点。置信区间按每项比较分别计算。两种子均值先在同一报告内计算，每个训练目标仍为 1294 个观测。详细检验族和辅助比较规则见[判断规则](blranker-protocol.md)。
+
+为便于迁移，可以在阶段结束后单独存档。先完成共享监督和 S3 核验，再存 inputs。structural 要求已核对 S0、S1。inference 和 analysis 在四个研究问题的表格通过验收后保存。在独立实验中，同一分组已有归档时只读回校验。
+
+```bash
+export PYTHONPATH=src
+python -m hyrer.single.archive inputs
+python -m hyrer.single.archive structural
+python -m hyrer.single.archive inference
+python -m hyrer.single.archive analysis
+python -m hyrer.single.archive inputs --verify-only
+```
+
+数据盘的 `artifacts/single/cache/blranker-<组>.tar` 只收录本次产物，清单在 `artifacts/single/manifests/<组>.json.gz`。每个成员都在写入后逐一回读。inputs 包含 S3 索引、候选、监督、已导入的外部表和额外过滤核验。structural 保存测试集 S0、S1。inference 保存模型目录、开发集锁与预测，analysis 保存回放、运行记录、统计、日志和表格快照。归档不含基础模型和原仓库全量源码。
+
+在新工作树重放已有 GPU 结果时，先配置只读模型输入，确保本地 `artifacts/work` 和 `artifacts/single` 是空白目录。校验本批发布的归档 SHA-256 后解包前三组即可。不要解包到原运行目录。如下命令中的 archive 指向已校验的数据盘归档文件夹。
+
+```bash
+archive=/data/xrz/bug-localization/blranker-single-v1/cache
+for part in inputs structural inference; do
+  tar --keep-old-files --no-same-owner -xf "$archive/blranker-$part.tar"
+done
+bash scripts/blranker.sh --analysis
+bash scripts/blranker.sh --check-results
+```
+
+## 6　单元测试
+
+本服务器的历史外部方法使用独立依赖。下列变量只在测试进程中设置，不能带入训练或推理。没有外部作者源码时相应封装测试会被跳过。单路部分可用 `PYTHONPATH=src .venv/bin/python -B -m unittest discover -s tests -p 'test_blranker*.py'` 和 `-p test_single_experiment.py` 分别检验。
+
+```bash
+runtime=/home/xrz/IRBL/bug-localization/.runtime
+env GENLOC_AUTHOR_CHECKOUT="$runtime/external-baselines/genloc-code" \
+    AGENTLESS_AUTHOR_CHECKOUT="$runtime/external-baselines/agentless-code" \
+    HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 OMP_NUM_THREADS=2 \
+    PYTHONPATH="src:$runtime/genloc-deps:$runtime/rrl-deps:$runtime/agentless-deps" \
+    .venv/bin/python -B -m unittest discover -s tests -v
+```

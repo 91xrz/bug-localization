@@ -33,8 +33,9 @@ def source_paths(group):
         check((WORK/'analysis/complete.json').is_file(), 'Complete the statistical analysis first')
         if group == 'inference':
             paths = [RUN/s for s in ('selection','models','predictions')]
+            paths += [WORK/p for p in ('runs','history') if (WORK/p).exists()]
         else:
-            paths = [WORK/p for p in ('replay','analysis','runs','history')]
+            paths = [WORK/p for p in ('replay','analysis')]
             paths += [ROOT/'results/blranker', ROOT/'artifacts/logs']
     found = []
     for root in paths:

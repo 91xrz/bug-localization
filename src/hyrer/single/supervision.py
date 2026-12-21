@@ -199,6 +199,11 @@ def prepare(role='both'):
     check(TRAIN['teacher']==EXP['teacher']=='models/Qwen3-Reranker-4B'
           and TRAIN['pair_seed']==EXP['pair_seed']==20261203 and TRAIN['scale'] is None,'Supervision protocol')
     with lock(BASE):
+        if role != 'base' and (BASE/'protocol.json').exists():
+            from .audit import supervision
+            supervision()
+            print('Verified the previous supervision without rescoring', flush=True)
+            return
         rows=samples()
         if role in ('base','both'):
             run_role(rows,'base')
