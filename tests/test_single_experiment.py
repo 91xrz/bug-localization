@@ -1,0 +1,82 @@
+"""CPU tests for the isolated single-route runner; no historical server data required."""
+import tempfile
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+import torch
+
+from hyrer.retrieval.chunking import span_id
+from hyrer.single.common import CFG, EXP
+from hyrer.single.fit import Journal
+from hyrer.single.retrieve import assemble
+from hyrer.single.supervision import plan
+from hyrer.single.chunks import render
+
+
+class ExperimentTests(unittest.TestCase):
+    def test_one_fixed_partition_and_prior(self):
+        self.assertNotIn('hypothesis', CFG)
+        self.assertEqual(EXP['seeds'], [20261203,20261204])
+        self.assertEqual(EXP['main'], 'E5-20261203')
+        self.assertEqual(EXP['objectives'], {'E1':'label','E3':'kd','E5':'mixed'})
+        files={'a.py':'a','b.py':'b'}
+        sample=dict(dataset_row=0,repository='owner/repo',issue_id=1,before_fix_sha='rev',
+                    query_sha256='q',snapshot_sha256='s',files=files,report='bug',split='test')
+        query=dict(query_sha256='q',embedding_text='Instruct: task\nQuery: bug')
+        raw={}
+        for path,k in files.items():
+            raw[k]=[dict(file_path=path,chunk_id=span_id('blagent_ast',path,0,0,1),route='blagent_ast',
+                         parent_id=0,start_byte=0,end_byte=1,code='x',
+                         structure={'clipped_fields':dict(path=path,**{'class':'Foo'},signature='bar()')})]
+        cat={k:[(raw[k][0]['chunk_id'],1,1,i)] for i,k in enumerate(raw)}
+        with patch('hyrer.single.retrieve.documents',side_effect=lambda k,m:[render(raw[k][0],m)]):
+            inputs=[]
+            for mode in ('S0','S1','S3'):
+                scores,inp=assemble(sample,mode,cat,np.eye(2),query,np.array([1.,0.]))
+                inputs.append(inp['input'])
+                self.assertEqual(inp['input']['prior'],{'a.py':1.,'b.py':0.})
+                self.assertEqual(scores['rankings']['top3_mean'],[['a.py',1.],['b.py',0.]])
+            for field in ('chunk_id','rerank_text','code'):
+                self.assertEqual(len({inp['documents'][0][field] for inp in inputs}),1)
+            self.assertEqual(len({inp['documents'][0]['index_text'] for inp in inputs}),3)
+            empty=assemble(dict(sample,files={}), 'S3',{},None,query,None)[1]['input']
+            self.assertTrue(empty['empty_reason'])
+
+    def test_partial_pairs_need_only_base(self):
+        row=dict(input=dict(paths=['a','b','c']),gold=['a','absent'],repository='o/p',issue_id=0,
+                 dataset_row=2,before_fix_sha='rev')
+        scores={'a':0.,'b':2.,'c':1.}
+        self.assertEqual(plan(row,scores)['reason'],'partial')
+        self.assertEqual(len(plan(row,scores)['pairs']),2)
+        self.assertEqual(plan(dict(row,gold=['z']),scores)['reason'],'no_positive')
+        self.assertEqual(plan(dict(row,gold=['a','b','c']),scores)['reason'],'no_negative')
+        self.assertEqual(plan(row,scores),plan(dict(row,teacher_scores={'a':float('nan')}),scores))
+
+    def test_resume_restores_optimizer_weights_and_rng(self):
+        def model():
+            p=torch.nn.Parameter(torch.tensor([.5]))
+            return {'p':p}, torch.optim.AdamW([p],lr=.025)
+        def update(params,opt):
+            opt.zero_grad()
+            (params['p']**2).sum().backward()
+            opt.step()
+        with tempfile.TemporaryDirectory() as tmp, patch('hyrer.single.fit.peak',return_value={}):
+            dest=Path(tmp)
+            journal=Journal(dest)
+            journal.bind(dict(accumulate_reports=1),{'model':'local'})
+            params,opt=model()
+            update(params,opt)
+            journal.persist(1,[1.],params,opt)
+            rand=torch.rand(3)
+            update(params,opt)
+            restored=Journal(dest)
+            restored.bind(dict(accumulate_reports=1),{'model':'local'})
+            p2,o2=model()
+            self.assertEqual(restored.restore(p2,o2),(1,[1.]))
+            self.assertTrue(torch.equal(rand,torch.rand(3)))
+            update(p2,o2)
+            self.assertTrue(torch.equal(params['p'],p2['p']))
+            with self.assertRaises(ValueError):
+                Journal(dest).bind(dict(accumulate_reports=2),{'model':'local'})

@@ -69,7 +69,7 @@ def prepare_supervision(rows, model_config, train_config):
     return result
 
 
-def train(rows, model_config, config, output):
+def train(rows, model_config, config, output, *, journal=None):
     import torch
     from safetensors.torch import save_file
     from hyrer.data.snapshot import sha256_file
@@ -95,6 +95,8 @@ def train(rows, model_config, config, output):
         order = sorted(inp['paths'],key=lambda p:-base[p])
         key = f"{row['repository']}#{row['issue_id']}@{row['before_fix_sha']}"
         pairs = select_pairs(key,order,row['gold'],config['pair_seed'])
+        if 'pairs' in row and pairs != row['pairs']:
+            raise ValueError('Sampled pairs changed after supervision was frozen')
         if not pairs:
             continue
         needed = {p[k] for p in pairs for k in ('left','right')}
@@ -125,8 +127,11 @@ def train(rows, model_config, config, output):
     if is_single_a(rows[0]['input']):
         protocol.update(mode='single_route', retrieval_backend=rows[0]['input']['retrieval_backend'])
     output = Path(output)
-    output.mkdir(parents=True,exist_ok=False)
-    write_json(output/'protocol.json',protocol)
+    if journal is None:
+        output.mkdir(parents=True,exist_ok=False)
+        write_json(output/'protocol.json',protocol)
+    else:
+        journal.bind(protocol, rr.identity)
     torch.manual_seed(config['seed'])
     targets = install(rr.model,config['rank'],config['alpha'])
     params = adapter_params(rr.model)
@@ -138,11 +143,12 @@ def train(rows, model_config, config, output):
     if any(m.p != 0 for m in rr.model.modules() if isinstance(m,torch.nn.Dropout)):
         raise ValueError('Nonzero dropout invalidates score-gradient replay')
     optimizer = torch.optim.AdamW(params.values(),lr=config['learning_rate'],weight_decay=config['weight_decay'])
-    for epoch in range(1,config['epochs']+1):
+    first, previous = journal.restore(params,optimizer) if journal else (1, [])
+    for epoch in range(first,config['epochs']+1):
         order = list(groups)
         random.Random(config['seed']+1000003*epoch).shuffle(order)
-        losses = []
-        for start in range(0,len(order),config['accumulate_reports']):
+        losses = previous if epoch==first else []
+        for start in range(len(losses),len(order),config['accumulate_reports']):
             keys = order[start:start+config['accumulate_reports']]
             optimizer.zero_grad(set_to_none=True)
             for key in keys:
@@ -152,8 +158,10 @@ def train(rows, model_config, config, output):
                 losses.append(value)
             torch.nn.utils.clip_grad_norm_(params.values(),config['gradient_clip'],error_if_nonfinite=True)
             optimizer.step()
+            if journal is not None:
+                journal.step(epoch,order,losses,params,optimizer)
         folder=output/f'epoch{epoch}'
-        folder.mkdir()
+        folder.mkdir(exist_ok=journal is not None)
         save_file({k:p.detach().cpu().contiguous() for k,p in params.items()},str(folder/'adapter.safetensors'))
         write_json(folder/'adapter_config.json',dict(format='c_lora_qv_v1',rank=config['rank'],alpha=config['alpha'],
             targets=targets,base_files_sha256=rr.identity['files_sha256'],instruction=rr.config['instruction'],
@@ -161,4 +169,6 @@ def train(rows, model_config, config, output):
         write_json(folder/'training.json',dict(epoch=epoch,seed=config['seed'],objective=objective,reports=len(groups),
                                              pairs=total_pairs,scale=effective_scale,
                                              mean_loss=sum(losses)/len(losses)))
+        if journal is not None:
+            journal.epoch(epoch,order,losses,params,optimizer)
         print(f'Epoch {epoch}: {len(groups)} reports ({total_pairs} pairs), mean loss {sum(losses)/len(losses):.6f}',flush=True)

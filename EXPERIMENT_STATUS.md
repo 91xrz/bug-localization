@@ -12,8 +12,8 @@
 |预检|通过，130 项中 16 项因历史外部依赖跳过|PYTHONPATH=src:../../.runtime/genloc-deps .venv/bin/python -B -m unittest discover -s tests，artifacts/logs/verified-tests.log|
 |单路原始快照冒烟|通过 2/2|scripts/preprocess.py --single-route --config configs/blranker.yaml，artifacts/smoke/{flask,requests}.json，artifacts/logs/smoke-raw.log|
 |数据与过滤审计|清单 2428/2428，121219 个唯一合格源码版本待逐内容核验|python -m hyrer.single.inventory，artifacts/work/inventory/|
-|S3|分块进行中，日志 artifacts/logs/chunks.log，命令 python -m hyrer.single.chunks SPLIT|训练 600，开发 400，测试 1294，GHRB 134|
-|监督|待执行|0.6B Max 采样和一次 4B 评分|
+|S3|训练开发 1000/1000，测试与跨语言进行中，日志 artifacts/logs/chunks.log，命令 python -m hyrer.single.chunks SPLIT|训练 600，开发 400，测试 1294，GHRB 134|
+|监督|基础评分进行中|0.6B Max 采样和一次 4B 评分|
 |LoRA|0/6|E5、E1、E3 各两次，保存全部 18 个轮次|
 |开发冻结|待执行|仅 400 条，主 E5|
 |SWE 推理|待执行|六个适配器和三个原始重排器|
@@ -31,3 +31,8 @@
 - S3 训练分块已完成 36486/36486 个文件版本、1263029 个物理块，约 459 秒，详见 `artifacts/work/chunks/train.json`。训练索引正在按精确文本匹配，`blrk-s3` 日志 `artifacts/logs/s3.log`。
 - 两个历史向量库抽查结果在 `artifacts/work/legacy-check.json`。历史 SWE 库 1720/1720 命中，最低余弦 0.999062。单卡库 1719/1720，最低余弦 0.999749。复用实际历史向量会保留 BF16 组批差异。
 - 监督入口为 `CUDA_VISIBLE_DEVICES=1 bash scripts/blranker_supervision.sh`，先在相同向量下核对原始检索和批处理，再按报告保存基础与教师记录至 `artifacts/single/supervision/{base,teacher}/`。日志 `artifacts/logs/supervision.log`。
+
+## 2026-12-21 23:35 +08
+
+- S3 训练和开发候选完成 600/600 与 400/400。训练 271318 条不同代码文本全部从同模型缓存读出，报告重新编码。固定向量下 Flask、Requests 共 1723 块精确分数与候选重放一致。另行从原始快照按不同 BF16 批次编码时，203 个入选块重合 200 个、候选文件集合相同、Requests 的前十顺序不同。以封存的索引和候选为正式输入。详见 `artifacts/work/smoke.json`。
+- 监督会话已开始基础评分。训练恢复单测验证参数、随机状态、AdamW 动量和下一步更新与不中断运行相同。训练调用 `python scripts/train.py --single-experiment --arm E5 --seed 20261203`，六项仅替换目标和种子。恢复间隔为 10 个优化器步，每轮另存文件与逐报告损失。
