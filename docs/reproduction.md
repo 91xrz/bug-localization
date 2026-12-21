@@ -65,30 +65,30 @@ GHRB 迁移另复制默认配置，将 `retrieval.extensions` 改为 `[.java]`�
 
 仅克隆仓库可以复核公开结果、固定划分与 CPU 方法行为。模型训练、从报告端到端推理和外部基线重跑还需要本地数据、快照、模型和上游依赖。
 
-## 5. 补充实验
+## 5. 逐例复核与绘图
 
 ### 从仓库内的逐报告记录复算
 
 ```bash
 python scripts/evaluate.py --check-tables
-PYTHONPATH=src python -m unittest discover -s tests -p 'test_supplement*.py'
+PYTHONPATH=src python -m unittest tests/test_evaluation.py tests/test_results.py
 python experiments/baselines/replay_recovery.py
 python experiments/efficiency/plan.py
 ```
 
-第一条检查[证据文件](../results/provenance.json)的 SHA-256 和五组统一表格。第二条用固定清单复算查询与蒸馏指标、计时均值和分位数、外部方法补跑及各组分母。安装 NumPy 后还会复算配对区间、双侧随机化检验和耗时比区间。第三条使用 NumPy，单独重建七组补跑的各项结果和两组 Holm 检验。第四条无需模型即可重建两种提示词的请求顺序与同负载重排样本，详见[效率实验](../experiments/efficiency/README.md)。
+第一条检查[证据文件](../results/provenance.json)的 SHA-256 和五组统一表格。第二条用固定清单复算查询与蒸馏指标、计时均值和分位数、外部方法补跑及各组分母；安装 NumPy 后还会复算配对区间、双侧随机化检验和耗时比区间。第三条使用 NumPy，单独重建七组补跑的各项结果和两组 Holm 检验。第四条无需模型即可重建两种提示词的请求顺序与同负载重排样本，详见[效率实验](../experiments/efficiency/README.md)。
 
-图表可从已发布的 CSV 重建。绘图额外使用 Matplotlib 3.11.2。以下命令在 `artifacts/figures/` 下生成 SVG、PDF 和 PNG，保留发布图原件。
+图表可从已发布的 CSV 重建（绘图额外依赖 Matplotlib 3.11.2），以下命令在 `artifacts/figures/` 下生成 SVG、PDF 和 PNG，不覆盖发布图原件：
 
 ```bash
 python -m pip install matplotlib==3.11.2
-python experiments/plot.py
+python experiments/efficiency/plot.py
 ```
 
 ### 重做模型实验
 
 - [蒸馏训练配置](../experiments/sensitivity/README.md#蒸馏训练参数)可直接交给 `scripts/train.py`。参考点的两种子第 3 轮需与单种子冻结测试分开评价。
 - [查询对照](../experiments/ablation/README.md#功能假设与普通改写)与[效率实验](../experiments/efficiency/README.md)使用独立生成、无查询缓存的在线流程。普通单条推理的缓存与 Elasticsearch 服务会改变计时条件。
-- [外部方法补跑](../experiments/baselines/README.md#失败样本补跑)需要原始请求、轨迹、作者代码、修复前源码和各方法的本地模型。公开证据可复核已记录的命中名次和分数。独立核对文件与真实标签的关系还需要原始标签。
+- [外部方法补跑](../experiments/baselines/README.md#失败样本补跑)需要原始请求、轨迹、作者代码、修复前源码和各方法的本地模型。公开证据可复核已记录的命中名次和分数，独立核对文件与真实标签的关系还需要原始标签。
 
-补充实验来自研究提交 [139ce19](https://github.com/91xrz/bug-localization/commit/139ce19f95020469f1f6eecc16ca2631d961a7ed)。[原始 E5 训练和 GPU 计时步骤](https://github.com/91xrz/bug-localization/blob/139ce19f95020469f1f6eecc16ca2631d961a7ed/docs/e5-additional/reproduction.md)与[失败样本推理和复核步骤](https://github.com/91xrz/bug-localization/blob/139ce19f95020469f1f6eecc16ca2631d961a7ed/docs/baseline-recovery/reproduction.md)使用该提交的目录结构及本地实验包。核验记录中的代码、检查点和运行目录标识均指向当时的实验。发布版将两个计时记录中的 GPU UUID 改为相同算法计算的 SHA-256 摘要，仍可核对两组测量是否来自同一张卡。
+两个计时核验记录中的 GPU UUID 使用相同算法计算的 SHA-256 摘要，可用于核对两组测量是否来自同一张显卡。

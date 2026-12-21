@@ -1,5 +1,4 @@
 """File-level Elasticsearch BM25 indexing and retrieval for a pinned snapshot."""
-from hyrer.paths import module_file
 
 import ast
 import hashlib
@@ -16,10 +15,8 @@ def validate_config(config):
     missing = required - config.keys()
     if missing:
         raise ValueError('Missing configuration fields: ' + ', '.join(sorted(missing)))
-    if config.get('source_provider') not in (None, 'bench4bl_release', 'lca_git'):
+    if config.get('source_provider') is not None:
         raise ValueError('Unknown source_provider')
-    if isinstance(config['dataset'], str) and config['dataset'].startswith('lca_') and config.get('source_provider') != 'lca_git':
-        raise ValueError('LCA datasets require the offline lca_git source provider')
     for name in ('dataset', 'split'):
         if not isinstance(config[name], str) or not config[name] or config[name] in ('.', '..') or any(c in config[name] for c in '/\\:'):
             raise ValueError(name + ' must be a single local directory name')
@@ -237,12 +234,6 @@ def run(project, config, *, report=None, output_directory=None, verbose=True):
             'scope': 'Single-report end-to-end validation; not a full benchmark evaluation',
             'ground_truth_coverage_complete': not missing_gold,
         }
-        if 'source_provenance' in manifest:
-            output['source_provenance'] = manifest['source_provenance']
-            output['source_provider_implementation_sha256'] = sha256_file(module_file('lca.py'))
-        if 'bench4bl_source' in manifest:
-            output['source_provenance'] = manifest['bench4bl_source']
-            output['source_provider_implementation_sha256'] = sha256_file(module_file('bench4bl.py'))
         folder = Path(output_directory) if output_directory is not None else project / 'results/bm25' / (row['repo_name'].replace('/', '__') + '-' + str(row['issue_id']))
         folder.mkdir(parents=True, exist_ok=True)
         (folder / 'result.json').write_text(json.dumps(output, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

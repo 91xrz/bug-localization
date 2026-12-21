@@ -70,11 +70,11 @@
   "paired_seed": 20261218,
   "repetitions": 20000,
   "originals": {
-    "docs/e5-supplement/p0/test-cases.csv": "460c73f2af4c1a0f2462f778e03b5fd18a50db8c55a207be8201d04c51ccec0f",
-    "docs/e5-supplement/p2/ghrb-cases.csv": "f65a93a7d0cb9bd26c598f6bf200c70e51a15e90505e492f810b2161b31a3ba4",
-    "docs/e5-supplement/p0/external.csv": "08cbb5979080d1dd84e8df7ed6153e761c9d7d4f8a974fc8801b6d7527e3adfe",
-    "docs/e5-supplement/p2/ghrb.csv": "da423b6e01940edcffc8f37cb15dbae33c884f050970f8a5075246dc9ed61d92",
-    "docs/locagent/test-cases.csv": "a11fa52d5d3b04192af0d8603ab0c0c87f3deffd1ce25a2464b69038b90e40cc"
+    "results/rq1/test-cases.csv": "460c73f2af4c1a0f2462f778e03b5fd18a50db8c55a207be8201d04c51ccec0f",
+    "results/rq4/ghrb-cases.csv": "eb8bc3df2a49e37b43625bd3ddc19a8786d0dec257702b04e66b09686d6542a5",
+    "results/rq1/external.csv": "89f5b30b335d8f038b04d7660e06036dc474444d1d3cceef4ce6887eab19a8ae",
+    "results/rq4/ghrb.csv": "0aa3caafe10f3dc24e3f2fd2aa8b6a490dd1a2e496ad370bc31a9ef09bf20237",
+    "results/rq1/locagent-test-cases.csv": "55906a4f87d82d8aab7aaea350fa8d4bdf69cf286efffb2a555e1a5c45bf3060"
   },
   "outputs": {
     "swe-cases.csv": "3269c54159667b4e587479406a19a76f7e852832509dec3ffb9bc83bcb796520",

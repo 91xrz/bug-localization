@@ -1,18 +1,9 @@
 """Label-free HyRER assembly from raw AST64 similarities and pre-fix evidence."""
-from fractions import Fraction
 import math
 
 from hyrer.retrieval.aggregation import aggregate_chunk_scores
 from hyrer.retrieval.candidates import rank_current_b
 from hyrer.retrieval.candidates import test_role
-
-
-def best_seed(selected):
-    """Within the locked E5 setting compare exact development AP, Top1, then smaller seed."""
-    records = selected['per_seed']
-    if not records or len(set(r['seed'] for r in records)) != len(records):
-        raise ValueError('Missing or duplicate development seeds')
-    return max(records, key=lambda r: (Fraction(r['ap_sum']), r['top1_hits'], -r['seed']))
 
 
 def retrieval(scores, column):

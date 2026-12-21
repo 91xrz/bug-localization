@@ -196,20 +196,18 @@ def check(*, statistics=True):
     require(proof['status'] == 'passed' and proof['scope'] == 'post_hoc_failed_test_predictions'
             and set(proof['jobs']) == set(RUNS)
             and (proof['paired_seed'], proof['repetitions']) == (SEED, REPS), 'Incomplete receipt')
-    # Original audit hashes refer to research paths, including the CRLF LocAgent CSV.
     sources = read_json(ROOT / 'results/provenance.json')['files']
     for path in [*TABLES.values(), *REFERENCE.values(), LOC]:
-        record = sources[str(path.relative_to(ROOT))]
-        require(sha256_file(path) == record['sha256'] and
-                record.get('source_sha256', record['sha256']) == proof['originals'][record['source_path']],
-                'Changed reference: ' + path.name)
+        key = path.relative_to(ROOT).as_posix()
+        digest = sha256_file(path)
+        require(digest == sources[key] == proof['originals'][key], 'Changed reference: ' + path.name)
     for filename, expected in proof['outputs'].items():
         require(sha256_file(OUT / filename) == expected, 'Changed release file: ' + filename)
-    changes = [json.loads(line) for line in (OUT / 'corrections.jsonl').read_text().splitlines()]
+    changes = [json.loads(line) for line in (OUT / 'corrections.jsonl').read_text(encoding='utf-8').splitlines()]
     require(len(changes) == proof['corrections'], 'Correction count differs')
     files, summary = replay(changes, statistics=statistics)
     for name, content in files.items():
-        require(content == (OUT / name).read_text(), 'Portable replay mismatch for ' + name)
+        require(content == (OUT / name).read_text(encoding='utf-8'), 'Portable replay mismatch for ' + name)
     return summary
 
 

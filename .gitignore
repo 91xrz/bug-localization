@@ -19,7 +19,6 @@
 !/results/rq4/
 !/results/rq5/
 !/results/provenance.json
-!/results/status.json
 
 .venv/
 venv/

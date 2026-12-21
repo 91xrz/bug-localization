@@ -1,5 +1,4 @@
 """Scale-calibrated supervision for a single file-Max adapter."""
-from fractions import Fraction
 import math
 from statistics import mean
 
@@ -60,17 +59,3 @@ def mixed_update(rr, group, budget, divisor, scale, eta, filtered):
                 raise ValueError('Changed scores during gradient replay')
             live.backward(gradient[ix])
     return float(loss.detach()), float(label.detach()), float(kd.detach())
-
-
-def best_setting(settings, seeds):
-    """Rank a balanced grid of settings, avoiding floating point tie-breaking."""
-    if len(seeds) < 2 or len(set(seeds)) != len(seeds):
-        raise ValueError('Paired distinct seeds required')
-    for row in settings:
-        if [item['seed'] for item in row['per_seed']] != list(seeds):
-            raise ValueError('Missing or inconsistent seed')
-    def key(row):
-        return (sum(Fraction(item['ap_sum']) for item in row['per_seed']),
-                sum(item['top1_hits'] for item in row['per_seed']),
-                -row['epoch'], -row['lr'], -row['eta'])
-    return max(settings, key=key)

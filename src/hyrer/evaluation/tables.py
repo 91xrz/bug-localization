@@ -8,120 +8,131 @@ from pathlib import Path
 
 from hyrer.paths import ROOT
 
-METRICS = ('MAP@10','MRR@10','Top1','Top5','Top10','Recall@10')
-COLUMNS = ('experiment','dataset','split','scope','repository','method','seed','view','n',
-           'failed_by_seed',*METRICS,'source')
+METRICS = ('MAP@10', 'MRR@10', 'Top1', 'Top5', 'Top10', 'Recall@10')
+COLUMNS = ('experiment', 'dataset', 'split', 'scope', 'repository', 'method', 'seed', 'view', 'n',
+           'failed_by_seed', *METRICS, 'source')
+TIMING_COLUMNS = ('experiment', 'split', 'method', 'phase', 'n', 'repeats', 'total_seconds',
+                  'mean_seconds', 'median_seconds', 'p95_seconds', 'peak_mib', 'source')
 SOURCES = {
-    'rq1': [('external.csv','external','test'),('locagent.csv','external','test')],
-    'rq2': [('test-components.csv','components','test'),('validation-components.csv','components','validation'),
-            ('routes.csv','routes','test'),('blocks.csv','blocks','test'),
-            ('loss-test-scores.csv','loss','test'),('loss-validation-scores.csv','loss','validation'),
-            ('query.csv','query','test')],
-    'rq3': [('test-weights.csv','weights','test'),('validation-weights.csv','weights','validation'),
-            ('bounds.csv','normalization','test'),('depth.csv','depth','test'),
-            ('depth-fixed.csv','depth_fixed_scores','test'),('capacity.csv','capacity','test'),
-            ('generators.csv','generators','test'),('generators-common.csv','generators_common','test'),
-            ('gate.csv','joint_gate','test'),('sensitivity.csv','distillation','validation'),
-            ('sensitivity-seeds.csv','distillation','validation')],
-    'rq4': [('projects.csv','swe_projects','test'),('ghrb.csv','transfer','external'),
-            ('ghrb-projects.csv','ghrb_projects','external')],
+    'rq1': [('external.csv', 'external', 'test'), ('locagent.csv', 'external', 'test')],
+    'rq2': [('test-components.csv', 'components', 'test'), ('validation-components.csv', 'components', 'validation'),
+            ('routes.csv', 'routes', 'test'), ('blocks.csv', 'blocks', 'test'),
+            ('loss-test-scores.csv', 'loss', 'test'), ('loss-validation-scores.csv', 'loss', 'validation'),
+            ('query.csv', 'query', 'test')],
+    'rq3': [('test-weights.csv', 'weights', 'test'), ('validation-weights.csv', 'weights', 'validation'),
+            ('bounds.csv', 'normalization', 'test'), ('depth-fixed.csv', 'depth', 'test'),
+            ('capacity.csv', 'capacity', 'test'),
+            ('generators.csv', 'generators', 'test'), ('generators-common.csv', 'generators_common', 'test'),
+            ('gate.csv', 'joint_gate', 'test'), ('sensitivity.csv', 'distillation', 'validation'),
+            ('sensitivity-seeds.csv', 'distillation', 'validation')],
+    'rq4': [('projects.csv', 'swe_projects', 'test'), ('ghrb.csv', 'transfer', 'external'),
+            ('ghrb-projects.csv', 'ghrb_projects', 'external')],
+}
+TABLE_DUPLICATES = {
+    'rq2': {('routes', 'AB+C'), ('blocks', 'C3_Max'), ('blocks', 'C3')},
+    'rq3': {('normalization', 'E5'), ('depth', 'K10'), ('capacity', 'E5_Max'), ('capacity', 'E5'),
+            ('generators', 'Qwen3_B'), ('generators', 'Qwen3_AB'), ('generators', 'Qwen3'),
+            ('joint_gate', 'E5'), ('joint_gate', 'K50')},
+}
+TABLE_NOTES = {
+    'rq2': 'Shared reference rows appear once in components (AB+C = C3 = E5; C3_Max = Max).\n\n',
+    'rq3': ('Shared reference rows appear once: weights/default is E5 (K10, Qwen3); '
+            'depth/K50 is reused in joint_gate; E5_Max, Qwen3_B and Qwen3_AB match Max, B and AB in RQ2.\n\n'),
 }
 RECOVERY = 'results/rq1/recovery/summary.csv'
 
 
 def read_csv(path):
-    with Path(path).open(encoding='utf-8-sig',newline='') as stream:
+    with Path(path).open(encoding='utf-8-sig', newline='') as stream:
         return list(csv.DictReader(stream))
 
 
 def csv_text(rows, columns):
     stream = io.StringIO(newline='')
-    writer=csv.DictWriter(stream,fieldnames=columns,lineterminator='\n')
+    writer = csv.DictWriter(stream, fieldnames=columns, lineterminator='\n')
     writer.writeheader()
     writer.writerows(rows)
     return stream.getvalue()
 
 
 def verify_evidence(root=ROOT):
-    provenance=json.loads((root/'results/provenance.json').read_text())
-    for file, record in provenance['files'].items():
-        if hashlib.sha256((root/file).read_bytes()).hexdigest()!=record['sha256']:
-            raise ValueError('Published evidence changed: '+file)
+    provenance = json.loads((root / 'results/provenance.json').read_text(encoding='utf-8'))
+    for file, expected in provenance['files'].items():
+        if hashlib.sha256((root / file).read_bytes()).hexdigest() != expected:
+            raise ValueError('Published evidence changed: ' + file)
     return len(provenance['files'])
 
 
 def metric_sources(rq, root):
+    primary_seeds = {}
     for filename, experiment, split in SOURCES[rq]:
-        source=f'results/{rq}/{filename}'
-        for row in read_csv(root/source):
-            if row.get('method')=='B0':
-                continue  # Historical two-student reference is not a release comparison.
+        source = f'results/{rq}/{filename}'
+        for row in read_csv(root / source):
             if experiment == 'query':
                 if row['method'].endswith(('_Max', '_ABC')):
                     row['seed'] = '20261203'  # Adapter seed, not the shuffled request order.
                 if row['scope'] != 'all' or row['method'].endswith('_Max'):
                     row['view'] = 'diagnostic'
-            if experiment == 'distillation':
+            elif experiment == 'distillation':
                 row['method'] = row['setting']
+                row.setdefault('n', '400')
                 if 'seed' not in row:
                     row.update(seed='20261203/20261204 mean', failed_by_seed='0/0')
+                else:
+                    row.setdefault('failed_by_seed', '0')
+            if row.get('method') and row.get('seed') and row.get('repository', 'all') == 'all':
+                primary_seeds.setdefault(row['method'], row['seed'])
             yield source, experiment, split, row
 
-    # The same evidence file covers two cohorts. Keep the original full-split
-    # rows and expose the higher-budget estimates only in a separate view.
+    # Expose post-hoc higher-budget retries in a separate view while keeping full-split primary rows intact.
     if rq in ('rq1', 'rq4'):
         dataset, split = ('swe', 'test') if rq == 'rq1' else ('ghrb', 'external')
         for row in read_csv(root / RECOVERY):
             if row['dataset'] == dataset:
                 yield RECOVERY, 'recovery', split, dict(
-                    method=row['method'], n=row['n'], view='post_hoc', failed_by_seed=row['failed_after'],
+                    method=row['method'], seed=primary_seeds.get(row['method'], ''), n=row['n'],
+                    view='post_hoc', failed_by_seed=row['failed_after'],
                     **{metric: row['after_' + metric] for metric in METRICS})
 
 
 def metric_rows(rq, root=ROOT):
-    output=[]
+    output = []
     for source, experiment, split, row in metric_sources(rq, root):
-        n=int(row.get('n') or (1294 if split=='test' else 400))
-        method=row.get('method',row.get('arm',row.get('name','')))
-        if not method:
-            method=f"beta={row['beta']},lambda={row['prior_weight']}"
-        item=dict(experiment=experiment,dataset='GHRB' if split=='external' else 'SWE',
-                  split=split,scope=row.get('scope','common' if experiment=='generators_common' else 'all'),
-                  repository=row.get('repository','all'),method=method,
-                  seed=row.get('seed',''),view=row.get('view','primary'),n=n,
-                  failed_by_seed=row.get('failed_by_seed','1' if split=='test' and experiment in ('weights','loss') else '0'),
-                  source=source)
-        if not item['seed']:
-            item['seed'] = ({'GenLoc':'42/43 mean','E5':'20261203','LocAgent':'42',
-                             'Agentless':'42','BLAgent':'42'}.get(method,'')
-                            if item['dataset']=='SWE' else
-                            {'GenLoc':'42','E5':'20261203','Agentless':'42','BLAgent':'42'}.get(method,''))
+        n = int(row['n'])
+        method = row.get('method') or row.get('arm') or row.get('name') or f"beta={row['beta']},lambda={row['prior_weight']}"
+        item = dict(
+            experiment=experiment, dataset='GHRB' if split == 'external' else 'SWE',
+            split=split, scope=row.get('scope', 'common' if experiment == 'generators_common' else 'all'),
+            repository=row.get('repository', 'all'), method=method,
+            seed=row.get('seed', ''), view=row.get('view', 'primary'), n=n,
+            failed_by_seed=row['failed_by_seed'], source=source)
         for metric in METRICS:
-            value=float(row[metric])
-            if n<1 or not math.isfinite(value) or not 0<=value<=1:
-                raise ValueError('Invalid metric in '+source)
-            item[metric]=value
+            value = float(row[metric])
+            if n < 1 or not math.isfinite(value) or not 0 <= value <= 1:
+                raise ValueError('Invalid metric in ' + source)
+            item[metric] = value
         output.append(item)
     return output
 
 
 def timing_rows(root=ROOT):
     output = []
-    for name in ('inference', 'routes', 'blocks', 'capacity', 'depth', 'generators', 'online', 'matched'):
-        path = 'results/rq5/inference.csv' if name == 'inference' else f'results/rq5/{name}-timing.csv'
+    training = json.loads((root / 'results/rq5/training.json').read_text(encoding='utf-8'))
+    for phase, key in [('train', 'train_including_overhead_s'), ('development', 'development_s')]:
+        output.append(dict(
+            experiment='training', split='train' if phase == 'train' else 'validation', method='E5',
+            phase=phase, n=592 if phase == 'train' else 400, repeats='',
+            total_seconds=training[key], mean_seconds='', median_seconds='', p95_seconds='',
+            peak_mib='', source='results/rq5/training.json'))
+    for name in ('online', 'matched'):
+        path = f'results/rq5/{name}-timing.csv'
         for row in read_csv(root / path):
             output.append(dict(
                 experiment=name, split=row.get('split', 'test'), method=row.get('method', 'E5'),
-                phase=row.get('phase', row.get('stage')), n=row.get('successful', row.get('reports')),
-                repeats=row.get('repeats', ''), total_seconds=row['total_seconds'],
-                mean_seconds=row['mean_seconds'], median_seconds=row['median_seconds'],
-                p95_seconds=row['p95_seconds'], peak_mib=row.get('peak_mib', row.get('process_peak_mib')),
-                source=path))
-    training = json.loads((root / 'results/rq5/training.json').read_text())
-    for phase, key in [('train', 'train_including_overhead_s'), ('development', 'development_s')]:
-        output.append(dict(experiment='training', split='train' if phase=='train' else 'validation', method='E5',
-                           phase=phase, n=592 if phase=='train' else 400, total_seconds=training[key],
-                           mean_seconds='', peak_mib='', source='results/rq5/training.json'))
+                phase=row['phase'], n=row['successful'], repeats=row['repeats'],
+                total_seconds=row['total_seconds'], mean_seconds=row['mean_seconds'],
+                median_seconds=row['median_seconds'], p95_seconds=row['p95_seconds'],
+                peak_mib=row['peak_mib'], source=path))
     return output
 
 
@@ -190,10 +201,10 @@ def markdown(rq, rows, root=ROOT):
     text = f'# {rq.upper()}\n\nGenerated by `python scripts/evaluate.py --tables`. '
     if rq == 'rq5':
         text += ('Time is in seconds and memory is in MiB. [Complete timing data](timing.csv).\n\n'
-                 '## Training and reranking\n\n'
-                 'Training includes overhead. C scoring excludes retrieval and query generation.\n\n')
-        columns = ['experiment', 'split', 'method', 'phase', 'n', 'total_seconds', 'mean_seconds', 'peak_mib']
-        text += grid([r for r in rows if r['experiment'] not in ('online', 'matched')], columns)
+                 '## Training\n\n'
+                 'Training includes overhead.\n\n')
+        text += grid([r for r in rows if r['experiment'] == 'training'],
+                     ['split', 'method', 'phase', 'n', 'total_seconds'])
         columns = ['method', 'phase', 'n', 'repeats', 'mean_seconds', 'median_seconds', 'p95_seconds', 'peak_mib']
         text += ('\n## Online requests with a ready index\n\n'
                  'Single RTX 4090, one request at a time. Each total includes generation, retrieval and reranking. '
@@ -210,9 +221,12 @@ def markdown(rq, rows, root=ROOT):
     text += ('All metrics use [0, 1]. Full-split scores count failures as zero. '
              'Scope and sample counts must match before comparing rows.\n\n'
              '[Complete metrics, including project and development rows](metrics.csv).\n\n')
+    text += TABLE_NOTES.get(rq, '')
     columns = ['experiment', 'dataset', 'split', 'scope', 'method', 'seed', 'n', 'failed_by_seed', *METRICS]
+    skip = TABLE_DUPLICATES.get(rq, set())
     selected = [r for r in rows if r['split'] != 'validation' and r['repository'] == 'all'
-                and r['view'] == 'primary' and r['experiment'] != 'query']
+                and r['view'] == 'primary' and r['experiment'] != 'query'
+                and (r['experiment'], r['method']) not in skip]
     if rq == 'rq4':
         selected = [r for r in selected if r['scope'] in ('all', 'common')]
         selected.sort(key=lambda r: r['scope'] != 'all')
@@ -225,19 +239,19 @@ def markdown(rq, rows, root=ROOT):
 
 
 def build_tables(root=ROOT, *, check=False):
-    verified=verify_evidence(root)
-    count=0
-    for rq in ('rq1','rq2','rq3','rq4','rq5'):
-        rows=timing_rows(root) if rq=='rq5' else metric_rows(rq,root)
-        name='timing.csv' if rq=='rq5' else 'metrics.csv'
-        columns=list(rows[0]) if rq=='rq5' else COLUMNS
-        files={name:csv_text(rows,columns),'table.md':markdown(rq,rows,root)}
-        for name,text in files.items():
-            path=root/'results'/rq/name
+    verified = verify_evidence(root)
+    count = 0
+    for rq in ('rq1', 'rq2', 'rq3', 'rq4', 'rq5'):
+        rows = timing_rows(root) if rq == 'rq5' else metric_rows(rq, root)
+        name = 'timing.csv' if rq == 'rq5' else 'metrics.csv'
+        columns = TIMING_COLUMNS if rq == 'rq5' else COLUMNS
+        files = {name: csv_text(rows, columns), 'table.md': markdown(rq, rows, root)}
+        for name, text in files.items():
+            path = root / 'results' / rq / name
             if check:
-                if not path.exists() or path.read_text()!=text:
-                    raise ValueError('Stale generated table: '+str(path))
+                if not path.exists() or path.read_text(encoding='utf-8') != text:
+                    raise ValueError('Stale generated table: ' + str(path))
             else:
-                path.write_text(text,encoding='utf-8')
-        count+=len(rows)
-    return dict(evidence_files=verified,table_rows=count,mode='checked' if check else 'generated')
+                path.write_text(text, encoding='utf-8', newline='\n')
+        count += len(rows)
+    return dict(evidence_files=verified, table_rows=count, mode='checked' if check else 'generated')

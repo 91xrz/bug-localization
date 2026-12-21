@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 INK, MUTED, GRID = '#162b42', '#4b6177', '#dfe7ec'
 BLUE, TEAL, GOLD = '#3168a3', '#037c74', '#ce7825'
 plt.rcParams.update({'font.size':10, 'text.color':INK, 'axes.labelcolor':MUTED,

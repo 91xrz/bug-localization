@@ -45,7 +45,7 @@ def p95(values):
     return ordered[left]+(q-left)*(ordered[min(len(ordered)-1,left+1)]-ordered[left])
 
 
-class SupplementTests(unittest.TestCase):
+class ResultVerificationTests(unittest.TestCase):
     def test_audits_match_release(self):
         for name in ('sensitivity', 'online', 'matched'):
             receipt = read_json(evidence(name + '-audit.json'))
