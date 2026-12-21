@@ -49,3 +49,12 @@ Thumbs.db
 *.parquet
 *.zip
 *.tar.gz
+
+# Local read-only mounted input links and generated single-route artifacts
+/models
+/venv
+/.venv
+/datasets
+/repos
+/cache
+!/results/blranker/

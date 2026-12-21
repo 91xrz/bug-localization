@@ -1,0 +1,22 @@
+# BLRanker 单路检索实验进度
+
+本次基线为 `codex/hyrer-release@56d1752`，工作树为 `/home/xrz/IRBL/bug-localization/.runtime/blranker-single-retrieval`，分支为 `experiment/blranker-single-retrieval`。以下命令在该工作树执行。服务器使用北京时间。仅记录已经核验的完成项。
+
+- 数据盘独立目录 `artifacts/single/` 指向 `/data/xrz/bug-localization/blranker-single-v1/`。本地 NVMe 上的 `artifacts/work/`、`cache/` 仅用于本次运行。所有旧结果与模型均保留。
+- 固定主模型为 E5、20261203、第 3 轮。400 条开发数据仅确认一次默认融合，不按测试结果选型。训练种子均为 20261203、20261204，采样种子恒为 20261203。
+- 方案文件 SHA-256 为 `420b935a03bfe8afaa012a64d282c6394a0ee8da3a5aaa5f7d56934e9cd6250d`。采用用户补充的六次训练与 8B 对照，跳过附录可选试验。
+
+|阶段|进度|命令和产物|
+|---|---|---|
+|仓库及环境|已审计|外层 139ce19 原有 HyRER 指针差异保持不变。两张 4090，64 个逻辑 CPU，251 GiB RAM|
+|预检|通过，130 项中 16 项因历史外部依赖跳过|PYTHONPATH=src:../../.runtime/genloc-deps .venv/bin/python -B -m unittest discover -s tests，artifacts/logs/verified-tests.log|
+|单路原始快照冒烟|通过 2/2|scripts/preprocess.py --single-route --config configs/blranker.yaml，artifacts/smoke/{flask,requests}.json，artifacts/logs/smoke-raw.log|
+|数据与过滤审计|查询指纹 2428/2428，快照待全量复核|python -m hyrer.single.inventory，artifacts/work/inventory/|
+|S3|待执行|训练 600，开发 400，测试 1294，GHRB 134|
+|监督|待执行|0.6B Max 采样和一次 4B 评分|
+|LoRA|0/6|E5、E1、E3 各两次，保存全部 18 个轮次|
+|开发冻结|待执行|仅 400 条，主 E5|
+|SWE 推理|待执行|六个适配器和三个原始重排器|
+|S0、S1|待执行|固定 S3 物理区间，重排统一 S3|
+|GHRB 与计时|待执行|Java 零样本，SWE 同卡实测|
+|外部复用与四个 RQ|待执行|原预算和事后补跑分列，逐例回放与配对统计|
