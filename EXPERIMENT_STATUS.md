@@ -1,8 +1,8 @@
 # BLRanker 单路检索实验进度
 
-**2026 年 12 月 22 日追加 GHRB 同候选比较。** 通用 0.6B、E1-20261203 第 3 轮和通用 4B 均在原 S3 候选上独立推理。原 A 和 E5 的成绩冻结复用。以下原核心实验结论与计数不包含这组后续补跑。
+**2026 年 12 月 22 日追加的 GHRB 同候选比较已完成并通过独立复现。** 通用 0.6B、E1-20261203 第 3 轮和通用 4B 各完成 134 条，合计 402 份新增预测，零失败。原 A 和 E5 的成绩冻结复用。[补充报告](results/ghrb-supplement/README.md) · [准确率与检验](results/ghrb-supplement/table.md) · [运行与日志](results/ghrb-supplement/runs.csv)
 
-**全部核心实验已完成并核验，2026 年 12 月 22 日。** 下表 50 项均有完成凭据。6 次训练共保存 18 份权重，14 组正式评测共 16,062 份预测，零失败。已通过 150 项回归测试、全量余弦与排名重放，以及不使用原统计缓存的独立 CPU 复现。过去已完成的外部论文实验直接复用。
+**原核心实验已完成并核验，2026 年 12 月 22 日。** 下表前 50 项为原核心实验，最后 4 项为后续 GHRB 补充。原有 6 次训练共保存 18 份权重，14 组正式评测共 16,062 份预测，零失败。已通过 150 项回归测试、全量余弦与排名重放，以及不使用原统计缓存的独立 CPU 复现。过去已完成的外部论文实验直接复用。
 
 [中文报告](results/blranker/EXPERIMENT_REPORT.md) · [40 项作业记录](results/blranker/audit/jobs.csv) · [六次训练](results/blranker/rq4/training.csv) · [检查点](results/blranker/rq4/checkpoints.csv) · [开发冻结](results/blranker/validation/lock.csv) · [复现说明](docs/blranker-reproduction.md) · [归档 SHA-256](docs/blranker-archives.sha256)
 
@@ -30,7 +30,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T20:03:07+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T21:20:00+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -84,10 +84,10 @@
 |RQ2 表格与统计|已完成|1 / 1|`analysis.log`|`results/blranker/rq2/`|
 |RQ3 表格与统计|已完成|1 / 1|`analysis.log`|`results/blranker/rq3/`|
 |RQ4 表格与统计|已完成|1 / 1|`analysis.log`|`results/blranker/rq4/`|
-|S3-ghrb-0.6B|待执行|0 / 134|`eval-S3-ghrb-0.6B.log`|`artifacts/single/predictions/S3/ghrb/0.6B/`|
-|S3-ghrb-E1-20261203|待执行|0 / 134|`eval-S3-ghrb-E1-20261203.log`|`artifacts/single/predictions/S3/ghrb/E1-20261203/`|
-|S3-ghrb-4B|待执行|0 / 134|`eval-S3-ghrb-4B.log`|`artifacts/single/predictions/S3/ghrb/4B/`|
-|GHRB 补充比较|待执行|0 / 1|`ghrb-analysis.log`|`results/ghrb-supplement/`|
+|S3-ghrb-0.6B|已完成|134 / 134|`eval-S3-ghrb-0.6B.log`|`artifacts/single/predictions/S3/ghrb/0.6B/`|
+|S3-ghrb-E1-20261203|已完成|134 / 134|`eval-S3-ghrb-E1-20261203.log`|`artifacts/single/predictions/S3/ghrb/E1-20261203/`|
+|S3-ghrb-4B|已完成|134 / 134|`eval-S3-ghrb-4B.log`|`artifacts/single/predictions/S3/ghrb/4B/`|
+|GHRB 补充比较|已完成|1 / 1|`ghrb-analysis.log`|`results/ghrb-supplement/`|
 
 同一条目有部分写入但无完成凭据时，应先看对应日志和进程。训练保存最近一次优化器状态，每轮保存独立的适配器。
 
@@ -318,3 +318,20 @@
 
 - 持久会话 `blrk-ghrb-queue` 已启动。首次运行使用 `21443d6` 的推理入口，队列结束后单独运行 `bash scripts/blranker_ghrb.sh --analysis`。新入口可在一条命令中完成推理与分析，见[复现说明第 8 节](docs/blranker-reproduction.md)。目前主机内存与交换空间均接近耗尽，1 号卡空闲，等待主机内存恢复，尚无新增预测。
 - 按原候选路径与标签独立重建 A 和 E5 的所有排名。核对 6,691 个文件、17,962 个片段、622 个原标签，134 条报告的所有指标均与原表一致。首次补充测试 5 项通过，覆盖候选顺序、不可达标签、断点和设备等待。新比较将单独输出至 `results/ghrb-supplement/`。
+
+## 2026-12-22 20:51 +08
+
+- 主机内存恢复，1 号卡在 20:46:21 开始执行通用 0.6B。该模型已于 20:50 写入 134 份预测，全部成功，重排请求合计 223.50 秒。已核验候选、每份预测的全部片段分、Max、Joint、融合与原始标签。独立复核日志 `artifacts/logs/ghrb-audit-06.log`。
+- 通用 0.6B 的 MAP@10 为 60.128%，首位命中 88 条，Full 相对它提高 4.291 个百分点，27 胜、92 平、15 负。五项 Holm 检验等待另外两个模型。回归测试 155 项全部通过，无跳过，日志 `artifacts/logs/ghrb-full-tests.log`。原结果 `bash scripts/blranker.sh --check-results` 仍通过。
+
+## 2026-12-22 20:57 +08
+
+- E1-20261203 第 3 轮已完成 134 条，零失败。独立逐例复核 MAP@10 为 62.595%，首位命中 88 条，较通用 0.6B 新增 7 条、丢失 7 条。E5 相对 E1 增加 1.825 个百分点，22 胜、98 平、14 负。见 `artifacts/logs/ghrb-audit-e1.log`。
+- 4B 于 20:55:48 启动。在 4B 推理期间已按补充计划将其余 4 对的原始统计保存在 `artifacts/work/ghrb-supplement/tests/`。这次只预计算原始统计，待五组结果齐备再作统一 Holm 校正。
+
+## 2026-12-22 21:20 +08
+
+- 4B 于 21:14:02 完成 134/134，零失败。三份新推理及总队列均以 0 退出。全部使用 1 号 RTX 4090、相同预热样本和批次。原 E5 和三份新推理的硬件指纹与输入校验通过，原始模型身份、分词器、适配器与对应 SWE 评测一致。额外导出原始行 0，四组模型的输入逐字节相同，逐块分、z、u 和排名均可离线重建。
+- `bash scripts/blranker_ghrb.sh --analysis` 已完成，见 `artifacts/logs/ghrb-analysis.log` 和 `artifacts/work/ghrb-supplement/complete.json`。独立复查 670 份排名、536 份计时与原始标签，见 `artifacts/logs/ghrb-audit-all.log`。先前的 4 项原始统计与出表值一致。五项校正中 E5 对通用 0.6B 的增益显著，差 4.291 个百分点，pH 为 0.01325。E5 对 E1 差 +1.825，对 4B 差 −0.060 个百分点，均未达显著。
+- `bash scripts/blranker_ghrb.sh --archive` 封存 859 个成员，160,348,160 字节，见 `artifacts/logs/ghrb-archive.log`、`artifacts/single/cache/blranker-ghrb-supplement.tar` 和 `artifacts/single/manifests/ghrb-supplement.json.gz`。[整包 SHA-256](docs/ghrb-supplement.sha256) 通过核对。未改写原核心实验四组归档。
+- `bash scripts/blranker_ghrb.sh --check-archives` 从 `58f15c1` 提交导出代码，禁用 GPU，从空目录重建 8 份 CSV 和 1 份 Markdown 表格，结果逐字节一致。见 `artifacts/logs/ghrb-reproduce.log`。补充与原实验各自的 `--check-results` 均通过。新增工作按阶段本地提交，未推送。
