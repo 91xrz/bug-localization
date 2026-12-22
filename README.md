@@ -43,7 +43,7 @@ SWE 测试集的 MAP@10 从单路检索的 67.73% 提高至 75.47%，首位命�
 bash scripts/blranker.sh --check-results
 ```
 
-有本批归档和本地模型时，`bash scripts/blranker.sh --check-archives` 会在独立临时目录禁用 GPU，重建结果并比对指纹。已有输入与评分时，`bash scripts/blranker.sh --analysis` 用 CPU 重放。路径与依赖见[复现说明](docs/blranker-reproduction.md)。从头执行完整实验或恢复中断任务使用以下命令。
+有本批归档和本地模型时，`bash scripts/blranker.sh --check-archives` 会在独立临时目录禁用 GPU，重建结果并比对指纹。本次复现已确认 75 份 CSV 和 7 份 Markdown 表格逐字节一致。已有输入与评分时，`bash scripts/blranker.sh --analysis` 用 CPU 重放。详见[复现说明](docs/blranker-reproduction.md)与[四份归档的 SHA-256](docs/blranker-archives.sha256)。从头执行完整实验或恢复中断任务使用以下命令。
 
 ```bash
 bash scripts/blranker.sh --check

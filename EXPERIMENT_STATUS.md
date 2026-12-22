@@ -1,5 +1,9 @@
 # BLRanker 单路检索实验进度
 
+**全部核心实验已完成并核验，2026 年 12 月 22 日。** 下表 50 项均有完成凭据。6 次训练共保存 18 份权重，14 组正式评测共 16,062 份预测，零失败。已通过 150 项回归测试、全量余弦与排名重放，以及不使用原统计缓存的独立 CPU 复现。过去已完成的外部论文实验直接复用。
+
+[中文报告](results/blranker/EXPERIMENT_REPORT.md) · [40 项作业记录](results/blranker/audit/jobs.csv) · [六次训练](results/blranker/rq4/training.csv) · [检查点](results/blranker/rq4/checkpoints.csv) · [开发冻结](results/blranker/validation/lock.csv) · [复现说明](docs/blranker-reproduction.md) · [归档 SHA-256](docs/blranker-archives.sha256)
+
 本次基线为 `codex/hyrer-release@56d1752`，工作树为 `/home/xrz/IRBL/bug-localization/.runtime/blranker-single-retrieval`，分支为 `experiment/blranker-single-retrieval`。以下命令在该工作树执行。服务器使用北京时间。仅记录已经核验的完成项。
 
 - 数据盘独立目录 `artifacts/single/` 指向 `/data/xrz/bug-localization/blranker-single-v1/`。本地 NVMe 上的 `artifacts/work/`、`cache/` 仅用于本次运行。所有旧结果与模型均保留。
@@ -9,7 +13,8 @@
 |阶段|进度|命令和产物|
 |---|---|---|
 |仓库及环境|已审计|外层 139ce19 原有 HyRER 指针差异保持不变。两张 4090，64 个逻辑 CPU，251 GiB RAM|
-|预检|通过，130 项中 16 项因历史外部依赖跳过|PYTHONPATH=src:../../.runtime/genloc-deps .venv/bin/python -B -m unittest discover -s tests，artifacts/logs/verified-tests.log|
+|初次预检|通过，130 项中 16 项因历史外部依赖跳过|PYTHONPATH=src:../../.runtime/genloc-deps .venv/bin/python -B -m unittest discover -s tests，artifacts/logs/verified-tests.log|
+|最终回归|150 项全部通过，无跳过|[本地依赖和测试命令](docs/blranker-reproduction.md)，artifacts/logs/final-tests.log|
 |单路原始快照冒烟|通过 2/2|scripts/preprocess.py --single-route --config configs/blranker.yaml，artifacts/smoke/{flask,requests}.json，artifacts/logs/smoke-raw.log|
 
 ## 运行入口
@@ -23,7 +28,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T12:35:18+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T12:36:41+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -289,3 +294,9 @@
 - `bash scripts/blranker.sh --check-archives` 退出码为 0，日志 `artifacts/logs/reproduce.log`。从 `d040146` 单独导出 Git 代码，在空目录中禁用 GPU，恢复 inputs、structural、inference 共 149,865 个成员，未解包 analysis 或使用预存统计缓存。75 份 CSV、7 份 Markdown 表格和 20 项输入清单均逐字节通过，累计 102 项。空目录在核验后自动清理。
 - 用 `python -m hyrer.single.export` 与 `python scripts/run.py --scores` 核验训练行 1155 的监督导出和测试行 1 的容量对照。四组重排输入逐字节一致，各模型分别从缓存还原全部 50 个候选的顺序，见 `artifacts/logs/final-example.log`。
 - 手写的同卡成本、阶段时长、评分比和主比较表已逐格校对，全部 50 个进度项的输出目录和日志均在。正式报告见[中文实验报告](results/blranker/EXPERIMENT_REPORT.md)。
+
+## 2026-12-22 12:36 +08
+
+- `python -m hyrer.single.archive analysis` 已在提交 `e6b3aaf` 上封存统计、回放、结果、报告与日志。回读 376 个成员，67,993,600 字节，日志为 `artifacts/logs/archive-analysis.log`。归档内 86 份结果文件与本工作树逐文件一致。
+- 四组归档共 150,241 个成员、9,687,101,440 字节，均在写入时逐成员回读。独立执行 `sha256sum -c` 已通过四个整包的校验。目录为 `/data/xrz/bug-localization/blranker-single-v1/cache`，清单见 [blranker-archives.sha256](docs/blranker-archives.sha256)。18 份权重和 40 份任务凭据已核对，记录中的 17 个阶段代码版本均可在分支历史中追溯。
+- 本次正式训练、推理、统计与归档任务均已结束。未启动可选实验，未合并或推送。历史 HyRER 工作树、旧结果及划分未修改。

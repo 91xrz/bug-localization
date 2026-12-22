@@ -125,6 +125,22 @@ python -m hyrer.single.archive inputs --verify-only
 
 数据盘的 `artifacts/single/cache/blranker-<组>.tar` 只收录本次产物，清单在 `artifacts/single/manifests/<组>.json.gz`。每个成员都在写入后逐一回读。inputs 包含 S3 索引、候选、监督、已导入的外部表和额外过滤核验。structural 保存测试集 S0、S1。inference 保存模型目录、开发集锁与预测，analysis 保存回放、运行记录、统计、日志和表格快照。归档不含基础模型和原仓库全量源码。
 
+本次四个文件共 9.02 GiB。数据盘目录为 `/data/xrz/bug-localization/blranker-single-v1/cache`。下表对应本次已核验的发布版本。完整指纹见[归档 SHA-256](blranker-archives.sha256)。
+
+|分组|文件数|字节数|归档时提交|
+|---|---:|---:|---|
+|inputs|127,917|5,346,744,320|`797fdbc`|
+|structural|5,708|3,953,264,640|`57ab579`|
+|inference|16,240|319,098,880|`5de00f5`|
+|analysis|376|67,993,600|`e6b3aaf`|
+
+```bash
+checksums="$PWD/docs/blranker-archives.sha256"
+(cd /data/xrz/bug-localization/blranker-single-v1/cache && sha256sum -c "$checksums")
+```
+
+2026 年 12 月 22 日从提交 `d040146` 使用前三组归档完成了独立复现。日志为 `artifacts/logs/reproduce.log`。75 份 CSV 和 7 份 Markdown 表格的 SHA-256 与正式版本完全一致。手写报告和案例分析随 analysis 保存，另有 Git 版本记录。
+
 在本分支发布结果后，可直接执行 `bash scripts/blranker.sh --check-archives`。该入口在 `artifacts/` 内新建临时目录，导出 Git HEAD 中除 `results/blranker` 以外的文件，校验并解包 inputs、structural、inference 三组。它禁用 GPU，不读取 analysis 归档或现有统计缓存，重新核验逐例预测和原始统计，在临时目录生成全部 CSV 和表格，最后比较发布清单中每份文件的 SHA-256。临时目录在退出时自动清理。因环境版本也写入表格，跨环境时需要单独确认环境清单差异。
 
 在新工作树重放已有 GPU 结果时，先配置只读模型输入，确保本地 `artifacts/work` 和 `artifacts/single` 是空白目录。校验本批发布的归档 SHA-256 后解包前三组即可。不要解包到原运行目录。如下命令中的 archive 指向已校验的数据盘归档文件夹。
