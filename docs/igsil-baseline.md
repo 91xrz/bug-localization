@@ -1,5 +1,7 @@
 # IGSIL / CoSIL 文件级实验
 
+[十文件版](external-top10/README.md)在 SWE 固定测试和 GHRB 上另行执行初选、导入关系复核与短名单续选。下文保留早期五文件设置。
+
 更新：2026-11-16。接入 ASE 2025 *Issue Localization via LLM-Driven Iterative Code Graph Searching* 的作者文件级流程。会议页面使用 IGSIL，作者仓库和预印本使用 CoSIL；这两个名称指同一项工作。论文和资源见 [ASE 会议页面](https://conf.researchr.org/details/ase-2025/ase-2025-papers/110/Issue-Localization-via-LLM-Driven-Iterative-Code-Graph-Searching)、[作者仓库](https://github.com/ZhonghaoJiang/CoSIL)及 [预印本 v3](https://arxiv.org/html/2503.22424v3)。
 
 ## 当前实现及其边界

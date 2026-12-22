@@ -1,0 +1,8 @@
+# Extra Java LocAgent packages for a fresh .runtime/locagent/java-deps target.
+# Inherits Python 3.12, numpy 2.5.4, networkx 3.7, tree-sitter 0.26.0,
+# tree-sitter-java 0.23.5 and datasets 5.1.0 from the project environment.
+# Install with --no-deps. The SWE Python graph has a different Tree-sitter version.
+bm25s==0.2.3
+PyStemmer==2.2.0.3
+scipy==1.16.3
+rapidfuzz==3.10.1

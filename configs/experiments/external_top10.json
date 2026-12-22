@@ -1,0 +1,20 @@
+{
+  "protocol": "external_file_top10_v1",
+  "datasets": ["swe", "ghrb"],
+  "file_limit": 10,
+  "max_pages": 8,
+  "max_tokens": 1024,
+  "cosil": {
+    "author_prompts": ".runtime/external-baselines/igsil/CoSIL/fl/FL_prompt.py",
+    "prompts_sha256": "6dc3f3ebedf4d1ef48ab20165ca73ee9d2cef2514d8d24229e2e0c19133bde41",
+    "preselect": 15,
+    "model": "coder",
+    "slots": 4
+  },
+  "agentless": {
+    "combine_top_n": 10,
+    "retrieval_chunk_limit": 100,
+    "model": "agentless",
+    "slots": 3
+  }
+}

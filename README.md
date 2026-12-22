@@ -31,6 +31,8 @@ E5 在[双种子对照](docs/shared-lora-mixed/README.md)的开发集上选中�
 
 ## E5 补充实验
 
+[本地论文方法十文件对照](docs/external-top10/README.md)与[可编辑总表](docs/external-top10/comparison.xlsx)覆盖 SWE 测试集和 GHRB。CoSIL、Agentless 已按十文件设置重跑，[LocAgent 的 Java 适配](docs/external-top10/locagent-ghrb.md)补入 GHRB 全部 134 条。表中分列原预算、失败补跑、保留原名次追加候选和重新推理的结果。
+
 [蒸馏超参数、查询改写与推理成本](docs/e5-additional/README.md)覆盖双种子开发集敏感性和同卡计时。1,294 条测试报告上，功能假设相对普通改写的完整 MAP@10 高 0.004916，Holm 校正后 p=0.1652。索引就绪时，功能假设组成功请求的平均端到端耗时为 6.456 秒。[分阶段结果与同负载重排对照](docs/e5-additional/query-and-time.md)另列。
 
 [外部方法失败样本补跑](docs/baseline-recovery/README.md)单列 SWE 和 GHRB 的修正排名、完整分母指标与新增推理预算。原来成功的报告保留原排名。

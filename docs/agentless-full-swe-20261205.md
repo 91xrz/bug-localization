@@ -1,5 +1,7 @@
 # Agentless：完整文件级定位的本地模型复现
 
+[十文件版](external-top10/README.md)将文件选择和两路投票深度同时扩大到十项，并单列仅重投票和保留旧顺序的对照。
+
 [后续补跑](baseline-recovery/README.md#agentless)覆盖冻结 SWE 测试集内的 76 条失败和 GHRB Java 的 51 条失败，单独保存重评结果。下文的全量验收记录保持原值。
 
 <!-- agentless-acceptance-20261214 -->

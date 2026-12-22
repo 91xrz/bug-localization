@@ -1,5 +1,7 @@
 # 外部基线与本地复现
 
+[十文件对照与全部方法总表](external-top10/README.md)单列 CoSIL、Agentless 扩大输出深度后的推理结果和 [LocAgent 的 GHRB 全量实验](external-top10/locagent-ghrb.md)。[Excel 工作簿](external-top10/comparison.xlsx)可直接对照原预算与调整后结果。
+
 [失败样本补跑](baseline-recovery/README.md)列出 LocAgent、RRL、Agentless 和 CoSIL 在新增预算下的排名与指标。下表保留原预算的结果。
 
 [本地 SWE 实测](#5-本地-swe-实测)按统一清单重算。各方法保留论文工作流与本地模型替换之间的差异，完整分母包含失败。历史 500 条用于方法开发，仅在对应的配对报告中展示。
@@ -13,7 +15,7 @@
 | BLAgent | Qwen3-8B BF16，双槽各 32,768，最多 36 次调用，Embedding-0.6B AST64 | [dual-v4 配置](../configs/experiments/blagent_full2294_dual_v4.json)，[运行](../scripts/experiments/run_blagent_parallel.py)和[独立审计](../scripts/analysis/audit_blagent.py) |
 | GenLoc | Qwen3-8B BF16 与 CodeXEmbed-400M，最多 9 次请求 | [两种子、工具预算及原始审计](genloc-full-swe-20261209.md) |
 | Agentless | Qwen3-8B Q4_K_M 与 Qwen3-Embedding-0.6B | [两路合并、失败计数和补审](agentless-full-swe-20261205.md) |
-| LocAgent | 作者 7B-CL Q4_K_M，32,768 上下文，每例两条轨迹 | [正式测试 1,294 条核验通过](locagent-full-swe-20261211.md)，原预测保留，失败计零；未重新验收全量 |
+| LocAgent | 作者 7B-CL Q4_K_M，32,768 上下文，每例两条轨迹 | [SWE 正式测试 1,294 条核验](locagent-full-swe-20261211.md)，保留原全量审计状态。另有 [GHRB 134 条 Java 适配](external-top10/locagent-ghrb.md) |
 
 RRL 全量启动时对比历史 GPU 497 条的实现、配置、GGUF、分词器及服务设置。共享 JSON 哈希函数迁移由[旧实现核验](../src/bug_localization/rrl_compat.py)约束。RRL 使用逐报告 Lucene 索引，图搜索和向量检索另有独立配置。
 

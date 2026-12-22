@@ -36,6 +36,7 @@
 
 | 范围 | 实验记录 |
 |---|---|
+| SWE 与 GHRB 十文件对照 | [本地论文方法总表](external-top10/README.md) · [Excel](external-top10/comparison.xlsx) · [LocAgent Java 全量实验](external-top10/locagent-ghrb.md) · [历史输出长度](external-top10/historical.md) · [复核与运行](external-top10/reproduction.md) |
 | SWE 外部对比 | [模型与预算](external-baselines.md) · [1,294 条测试集](external-baselines.md#本轮蒸馏测试集-1294-条) · [2,294 条全量描述](external-baselines.md#全量-2294-条) |
 | SWE 与 GHRB 失败样本补跑 | [修正结果与方法](baseline-recovery/README.md) · [逐条排名](baseline-recovery/corrections.jsonl) · [复核命令](baseline-recovery/reproduction.md) |
 | SWE 各方法运行记录 | [GenLoc 双种子](genloc-full-swe-20261209.md) · [Agentless](agentless-full-swe-20261205.md) · [LocAgent 测试集核验](locagent-full-swe-20261211.md) |
