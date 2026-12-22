@@ -30,7 +30,8 @@ def allowed(mode,split,model):
     if split=='validation':
         return mode=='S3' and model==MAIN
     if split=='ghrb':
-        return mode=='S3' and model==MAIN
+        from .ghrb_queue import EXTRA
+        return mode=='S3' and model in (MAIN, *EXTRA)
     if split!='test':
         return False
     return ((mode=='S3' and model in (*CAPACITY,*ARMS)) or

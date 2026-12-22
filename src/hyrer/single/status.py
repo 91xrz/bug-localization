@@ -100,6 +100,11 @@ def refresh():
     for rq in range(1,5):
         folder=ROOT/'results/blranker'/f'rq{rq}'
         add(f'RQ{rq} 表格与统计',folder,'analysis',1,WORK/'analysis'/f'rq{rq}.json',n=0)
+    if (WORK/'ghrb-supplement').is_dir():
+        from .ghrb_queue import EXTRA, GROUP
+        for name in EXTRA:
+            inference('S3','ghrb',name)
+        add('GHRB 补充比较',ROOT/'results'/GROUP,'ghrb-analysis',1,WORK/GROUP/'complete.json',n=0)
     lines.extend(['', '同一条目有部分写入但无完成凭据时，应先看对应日志和进程。训练保存最近一次优化器状态，每轮保存独立的适配器。','',END])
     status=ROOT/'EXPERIMENT_STATUS.md'
     old=status.read_text()

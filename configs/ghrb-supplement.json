@@ -1,0 +1,26 @@
+{
+  "name": "ghrb-supplement",
+  "split": "ghrb",
+  "mode": "S3",
+  "reports": 134,
+  "epoch": 3,
+  "reference": "E5-20261203",
+  "rerankers": ["0.6B", "E1-20261203", "4B"],
+  "family": "ghrb_supplement_ap",
+  "contrasts": [
+    ["Full", "0.6B"],
+    ["0.6B", "A"],
+    ["E1-20261203", "0.6B"],
+    ["Full", "E1-20261203"],
+    ["Full", "4B"]
+  ],
+  "input_sha256": {
+    "data/splits/ghrb.json": "9996e0c2506018ed5aa1f8c31b26b362bb0e4946e8d3ff0f7379390cd0c5265d",
+    "results/blranker/manifest.json": "58201a947678007c5f4d69c6a4218702c37a3202090940143e3d0c3afb940f5d",
+    "artifacts/work/inventory/ghrb.json.gz": "61208df11ce9f6f26a101079a8cc6d766cad4c0debaeccbea4c1f15c3cd13908",
+    "artifacts/work/retrieval/S3/ghrb/complete.json": "b23e43f57621285f4d5ebfe7c1a0ed72d49ed65bd4b108afefb323f029cbc2ed",
+    "artifacts/single/selection/frozen.json": "9cda4b744e82b39c28b3edfa1e32789024f683fe98350ed180cf8bd9608b5d64",
+    "artifacts/single/predictions/S3/ghrb/E5-20261203/complete.json": "0f0a610559daf7dd3284214a5d8a454b34dbdc5a45fe2b3cb084b94ac4d1165b",
+    "artifacts/single/models/E1-20261203/epoch3/adapter.safetensors": "8007a0855c6cb2d8158f79a65dfcdeb7b6b5b163841cd3e6724925c79c0abdc8"
+  }
+}

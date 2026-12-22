@@ -1,5 +1,7 @@
 # BLRanker 单路检索实验进度
 
+**2026 年 12 月 22 日追加 GHRB 同候选比较。** 通用 0.6B、E1-20261203 第 3 轮和通用 4B 均在原 S3 候选上独立推理。原 A 和 E5 的成绩冻结复用。以下原核心实验结论与计数不包含这组后续补跑。
+
 **全部核心实验已完成并核验，2026 年 12 月 22 日。** 下表 50 项均有完成凭据。6 次训练共保存 18 份权重，14 组正式评测共 16,062 份预测，零失败。已通过 150 项回归测试、全量余弦与排名重放，以及不使用原统计缓存的独立 CPU 复现。过去已完成的外部论文实验直接复用。
 
 [中文报告](results/blranker/EXPERIMENT_REPORT.md) · [40 项作业记录](results/blranker/audit/jobs.csv) · [六次训练](results/blranker/rq4/training.csv) · [检查点](results/blranker/rq4/checkpoints.csv) · [开发冻结](results/blranker/validation/lock.csv) · [复现说明](docs/blranker-reproduction.md) · [归档 SHA-256](docs/blranker-archives.sha256)
@@ -300,3 +302,10 @@
 - `python -m hyrer.single.archive analysis` 已在提交 `e6b3aaf` 上封存统计、回放、结果、报告与日志。回读 376 个成员，67,993,600 字节，日志为 `artifacts/logs/archive-analysis.log`。归档内 86 份结果文件与本工作树逐文件一致。
 - 四组归档共 150,241 个成员、9,687,101,440 字节，均在写入时逐成员回读。独立执行 `sha256sum -c` 已通过四个整包的校验。目录为 `/data/xrz/bug-localization/blranker-single-v1/cache`，清单见 [blranker-archives.sha256](docs/blranker-archives.sha256)。18 份权重和 40 份任务凭据已核对，记录中的 17 个阶段代码版本均可在分支历史中追溯。
 - 本次正式训练、推理、统计与归档任务均已结束。未启动可选实验，未合并或推送。历史 HyRER 工作树、旧结果及划分未修改。
+
+## 2026-12-22 19:54 +08
+
+- 原核心实验随后按要求推送至 `origin/experiment/blranker-single-retrieval@037ddeb`。本次 GHRB 是其后的独立补充。固定 E1 与 E5 同为种子 20261203、第 3 轮。三组新推理不训练、不用 GHRB 选参、不更改候选或外部方法。先运行通用 0.6B，再运行 E1 和 4B。
+- [补充配置](configs/ghrb-supplement.json)记录同候选五项比较及原输入指纹。Full 对通用 0.6B、通用 0.6B 对 A、E1 对通用 0.6B、Full 对 E1、Full 对 4B 为一个新增 Holm 族，沿用每项 20,000 次按项目分层配对 Bootstrap 与 20,000 次双侧配对随机化，种子 20261218。原 Full 对 A 的检验保持不变。
+- `bash scripts/blranker_ghrb.sh --check` 通过。已核对所有 134 条输入和 E5 预测摘要、开发锁、E1 适配器及原结果清单。补跑命令为 `bash scripts/blranker_ghrb.sh --device 1`，总日志 `artifacts/logs/ghrb-queue.log`，分模型日志 `artifacts/logs/eval-S3-ghrb-<模型>.log`。逐例原分在 `artifacts/single/predictions/S3/ghrb/<模型>/cases/`。原来同卡运行的 E5 只读复用。
+- 19:52 观察到 1 号卡空闲但服务器可用内存接近零。先等待可用内存恢复再加载模型，沿用按报告写入的断点。
