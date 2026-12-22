@@ -23,7 +23,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T08:48:28+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T08:51:26+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -57,7 +57,7 @@
 |S3-test-A|已完成|1294 / 1294|`eval-S3-test-A.log`|`artifacts/single/predictions/S3/test/A/`|
 |S3-test-0.6B|已完成|1294 / 1294|`eval-S3-test-0.6B.log`|`artifacts/single/predictions/S3/test/0.6B/`|
 |S3-test-4B|已完成|1294 / 1294|`eval-S3-test-4B.log`|`artifacts/single/predictions/S3/test/4B/`|
-|S3-test-8B|运行中|317 / 1294|`eval-S3-test-8B.log`|`artifacts/single/predictions/S3/test/8B/`|
+|S3-test-8B|运行中|336 / 1294|`eval-S3-test-8B.log`|`artifacts/single/predictions/S3/test/8B/`|
 |S3-test-E1-20261203|已完成|1294 / 1294|`eval-S3-test-E1-20261203.log`|`artifacts/single/predictions/S3/test/E1-20261203/`|
 |S3-test-E1-20261204|已完成|1294 / 1294|`eval-S3-test-E1-20261204.log`|`artifacts/single/predictions/S3/test/E1-20261204/`|
 |S3-test-E3-20261203|已完成|1294 / 1294|`eval-S3-test-E3-20261203.log`|`artifacts/single/predictions/S3/test/E3-20261203/`|
@@ -256,3 +256,8 @@
 - S1 重排 1,294/1,294，零失败，1 号队列退出码为 0。`python -m hyrer.single.stage rq3` 在 S3、S0、S1 上逐份核对入围集合和完整预测。日志 `artifacts/logs/stage-rq3.log`，表格指纹 `artifacts/work/verified/rq3-tables.json`。两份训练目标 CSV 与先前从原始排名独立生成的文件逐字节一致。独立核对三组前缀与全部 13 项组件检验通过。
 - [RQ3 完整表格](results/blranker/rq3/table.md)已发布。S0、S1、S3 的完整 MAP@10 为 74.123%、74.884%、75.471%。相对单段的 Max 增加 2.055 个百分点，完整公式相对去 Joint 和去先验分别增加 0.515 与 0.764 个百分点，去先验的差在校正后未达显著。文件级 Max 与前三平均未分出显著差异。
 - 14 项正式评测中已有 13 项写入完成凭据。剩下 8B 的全量评测仍在运行。
+
+## 2026-12-22 08:51 +08
+
+- 从原始逐块分数用未平移的 `0.1 × log(mean(exp(s/0.1)))` 复核全部 794,212 个 SWE 测试文件，最大绝对误差 1.67×10⁻¹⁶。该检查只读取现有结果，不改温度或增加模型对照。新增[首位文件特征](results/blranker/cases/aggregation-profile.csv)和[逐例明细](results/blranker/cases/aggregation-leaders.csv)。3,882 个首位及命中状态与正式 RQ3 一致，重新导出的全部修复路径明细与已提交的 CSV 逐字节一致。
+- 回放和表格测试 13 项全部通过，含对非首位文件得分损坏的拦截。日志 `artifacts/logs/aggregation-tests.log`。已将 RQ3 完整结果、无显著差异的比较与失败分析写入[中文报告](results/blranker/EXPERIMENT_REPORT.md)。

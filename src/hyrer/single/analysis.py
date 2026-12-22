@@ -10,7 +10,7 @@ from .cohort import Cohort, mean
 from .common import CFG, EXP, WORK, SIZES, check, receipt, reports, save
 from .comparisons import rq1
 from .components import rq2, rq3, band
-from .diagnostics import evidence_rows
+from .diagnostics import evidence_rows, leader_summary
 from .infer import FREEZE, MAIN, CAPACITY, ARMS, PRED
 from .ledger import audit_tables
 from .paired import PLAN
@@ -111,10 +111,16 @@ def case_tables(data):
                    for key,n in sorted(counts.items())]
         book.add(split+'-groups', split+' 结果分类与首位得失', summary)
         book.file(split+'-diagnostics', split+' 全部报告分类及新旧首位路径', events)
+        leaders = [] if split=='test' else None
         book.file(split+'-files', split+' 全部原标签与各阶段首位路径的名次、片段 ID 和评分',
-                  evidence_rows(cohort))
+                  evidence_rows(cohort,leaders))
         book.lines.extend(['A_rank 包括第 50 名以后的原始文件排名。只有入围文件才有 u 与 fused。'
                            'selected_logits 与 selected_ids 按检索块序一一对应。空白表示该项未参与评分。', ''])
+        if leaders is not None:
+            book.add('aggregation-profile','SWE 三种检索聚合的首位文件特征',leader_summary(leaders,cohort),
+                     note='统计每条报告的首位文件含多少物理块。首位得失相对检索 Max，one_chunk 是首位'
+                          '只有一块的报告数。最后一列为直接按全部块计算归一化 LogSumExp 的最大绝对偏差。')
+            book.file('aggregation-leaders','逐报告三种聚合的首位文件、块数与分数',leaders)
         chosen = {}
         for row in events:
             if row['event'] != '保持首位':

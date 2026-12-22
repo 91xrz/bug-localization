@@ -1,0 +1,4 @@
+method,n,first_hits,median_chunks,one_chunk,same_path_as_max,gained,lost,max_abs_error
+max,1294,813,39.0,30,1294,0,0,
+top3_mean,1294,812,40.0,69,1031,75,76,
+normalized_logsumexp,1294,467,6.0,372,547,50,396,1.6653345369377348e-16

@@ -143,6 +143,20 @@ class TableTests(unittest.TestCase):
 
 
 class IntegrityTests(unittest.TestCase):
+    def test_aggregation_leaders_check_every_file_before_truncation(self):
+        from hyrer.single.audit import orders
+        from hyrer.single.diagnostics import aggregation_leaders
+        ref = dict(position=1,dataset_row=0,repository='r',issue_id=1,gold=['long.py'])
+        scores = {'long.py':[['a',.8],['b',-.5]],'short.py':[['c',.79]]}
+        rankings,_ = orders(scores,.1)
+        raw = dict(scores=scores,rankings=rankings)
+        leaders = list(aggregation_leaders(ref,raw))
+        self.assertEqual([r['path'] for r in leaders],['long.py','short.py','short.py'])
+        self.assertLess(leaders[-1]['max_abs_error'],1e-12)
+        rankings['normalized_logsumexp'][-1][1] += .01
+        with self.assertRaises(ValueError):
+            list(aggregation_leaders(ref,raw))
+
     def test_archive_omits_own_log_and_exit(self):
         from pathlib import Path
         from tempfile import TemporaryDirectory
