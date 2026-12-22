@@ -23,7 +23,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T08:54:54+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T08:57:06+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -57,7 +57,7 @@
 |S3-test-A|已完成|1294 / 1294|`eval-S3-test-A.log`|`artifacts/single/predictions/S3/test/A/`|
 |S3-test-0.6B|已完成|1294 / 1294|`eval-S3-test-0.6B.log`|`artifacts/single/predictions/S3/test/0.6B/`|
 |S3-test-4B|已完成|1294 / 1294|`eval-S3-test-4B.log`|`artifacts/single/predictions/S3/test/4B/`|
-|S3-test-8B|运行中|355 / 1294|`eval-S3-test-8B.log`|`artifacts/single/predictions/S3/test/8B/`|
+|S3-test-8B|运行中|367 / 1294|`eval-S3-test-8B.log`|`artifacts/single/predictions/S3/test/8B/`|
 |S3-test-E1-20261203|已完成|1294 / 1294|`eval-S3-test-E1-20261203.log`|`artifacts/single/predictions/S3/test/E1-20261203/`|
 |S3-test-E1-20261204|已完成|1294 / 1294|`eval-S3-test-E1-20261204.log`|`artifacts/single/predictions/S3/test/E1-20261204/`|
 |S3-test-E3-20261203|已完成|1294 / 1294|`eval-S3-test-E3-20261203.log`|`artifacts/single/predictions/S3/test/E3-20261203/`|
@@ -266,3 +266,7 @@
 
 - 核验复现流程时发现最初的离线分析从已有过滤汇总表读数。已改为直接读取 `artifacts/work/inventory/label-audit.json.gz` 和报告身份重建，保留 Java 压缩包中的 3 条范围外路径。在空目录生成的两份过滤 CSV 和预备任务清单均与 Git 版本逐字节一致。
 - 调整运行命令的路径还原，使换工作树后仍按原执行目录转换相对路径。无模型与评分改动。完整回归 150 项全部通过，无跳过，详见 `artifacts/logs/archive-path-tests.log`。
+
+## 2026-12-22 08:57 +08
+
+- 新增 `bash scripts/blranker.sh --check-archives`。已验证隔离导出的 Git 源码能从临时目录加载，未包含任何 `results/blranker`，且还原逻辑拒绝覆盖已有文件。13 项回放和归档测试通过，日志 `artifacts/logs/archive-restoration-tests.log`。全量跨目录复现要等 8B、正式出表和 inference 归档之后执行。

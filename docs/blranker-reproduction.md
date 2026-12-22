@@ -7,6 +7,7 @@
 |目的|入口|需要的资产|
 |---|---|---|
 |核实已提交的表格、标签、名次、校正与实测成本|`bash scripts/blranker.sh --check-results`|完整出表后的 Git 文件，Python 3.12 标准库|
+|从归档单独重建整套结果，并逐文件核对|`bash scripts/blranker.sh --check-archives`|同一提交的代码、完整表格、三份输入归档和清单、基础模型、相同依赖环境，临时磁盘空间约 12 GiB|
 |确认本地资产与原始报告身份|`bash scripts/blranker.sh --check`|基础模型、快照和数据集；未导入历史输出时还需保存的路径列表|
 |查看阶段、命令、日志与输出|`bash scripts/blranker.sh --status`|本次运行的完成凭据和进度文件|
 |用原始评分重放并生成 CSV 和 Markdown|`bash scripts/blranker.sh --analysis`|完整本次实验产物、模型本地目录与 Python 依赖，无需 GPU|
@@ -123,6 +124,8 @@ python -m hyrer.single.archive inputs --verify-only
 ```
 
 数据盘的 `artifacts/single/cache/blranker-<组>.tar` 只收录本次产物，清单在 `artifacts/single/manifests/<组>.json.gz`。每个成员都在写入后逐一回读。inputs 包含 S3 索引、候选、监督、已导入的外部表和额外过滤核验。structural 保存测试集 S0、S1。inference 保存模型目录、开发集锁与预测，analysis 保存回放、运行记录、统计、日志和表格快照。归档不含基础模型和原仓库全量源码。
+
+在本分支发布结果后，可直接执行 `bash scripts/blranker.sh --check-archives`。该入口在 `artifacts/` 内新建临时目录，导出 Git HEAD 中除 `results/blranker` 以外的文件，校验并解包 inputs、structural、inference 三组。它禁用 GPU，不读取 analysis 归档或现有统计缓存，重新核验逐例预测和原始统计，在临时目录生成全部 CSV 和表格，最后比较发布清单中每份文件的 SHA-256。临时目录在退出时自动清理。因环境版本也写入表格，跨环境时需要单独确认环境清单差异。
 
 在新工作树重放已有 GPU 结果时，先配置只读模型输入，确保本地 `artifacts/work` 和 `artifacts/single` 是空白目录。校验本批发布的归档 SHA-256 后解包前三组即可。不要解包到原运行目录。如下命令中的 archive 指向已校验的数据盘归档文件夹。
 

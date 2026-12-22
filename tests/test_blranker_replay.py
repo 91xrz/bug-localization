@@ -197,3 +197,15 @@ class IntegrityTests(unittest.TestCase):
                 verify_bundle(out, [(p.name,2,'wrong')])
             with self.assertRaises(FileExistsError):
                 write_bundle(out, entries, base)
+            with self.assertRaises(ValueError):
+                verify_bundle(out, entries, restore_root=base/'target')
+            source = base/'artifacts/work'
+            source.mkdir(parents=True)
+            (source/'case.json').write_bytes(b'{}')
+            entries = hashes([source/'case.json'],base)
+            sealed = base/'cases.tar'
+            write_bundle(sealed,entries,base)
+            verify_bundle(sealed,entries,restore_root=base/'target')
+            self.assertEqual((base/'target/artifacts/work/case.json').read_bytes(),b'{}')
+            with self.assertRaises(FileExistsError):
+                verify_bundle(sealed,entries,restore_root=base/'target')

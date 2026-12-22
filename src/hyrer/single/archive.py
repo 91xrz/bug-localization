@@ -1,5 +1,6 @@
 """Store verified, relocatable copies of this experiment's products on the data disk."""
 import argparse
+from contextlib import nullcontext
 import hashlib
 import os
 from pathlib import Path
@@ -69,15 +70,24 @@ def write_bundle(target, entries, root):
                 tar.addfile(info, stream)
 
 
-def verify_bundle(path, entries):
+def verify_bundle(path, entries, *, restore_root=None):
     with tarfile.open(path, 'r|', bufsize=2**20) as tar:
         for member, (name,size,checksum) in zip(tar, entries, strict=True):
             check(member.name == name and member.size == size and member.isfile() and
                   not Path(name).is_absolute() and '..' not in Path(name).parts, name)
             h = hashlib.sha256()
-            with tar.extractfile(member) as f:
+            output = nullcontext()
+            if restore_root is not None:
+                check(name.startswith('artifacts/'), name)
+                dest = restore_root/name
+                check(dest.resolve().is_relative_to(restore_root.resolve()), name)
+                dest.parent.mkdir(exist_ok=True,parents=True)
+                output = dest.open('xb')
+            with output as dest, tar.extractfile(member) as f:
                 while block := f.read(2**20):
                     h.update(block)
+                    if dest is not None:
+                        dest.write(block)
             check(h.hexdigest() == checksum, name)
 
 
