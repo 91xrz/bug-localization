@@ -23,7 +23,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T08:57:06+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T12:30:53+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -57,7 +57,7 @@
 |S3-test-A|已完成|1294 / 1294|`eval-S3-test-A.log`|`artifacts/single/predictions/S3/test/A/`|
 |S3-test-0.6B|已完成|1294 / 1294|`eval-S3-test-0.6B.log`|`artifacts/single/predictions/S3/test/0.6B/`|
 |S3-test-4B|已完成|1294 / 1294|`eval-S3-test-4B.log`|`artifacts/single/predictions/S3/test/4B/`|
-|S3-test-8B|运行中|367 / 1294|`eval-S3-test-8B.log`|`artifacts/single/predictions/S3/test/8B/`|
+|S3-test-8B|已完成|1294 / 1294|`eval-S3-test-8B.log`|`artifacts/single/predictions/S3/test/8B/`|
 |S3-test-E1-20261203|已完成|1294 / 1294|`eval-S3-test-E1-20261203.log`|`artifacts/single/predictions/S3/test/E1-20261203/`|
 |S3-test-E1-20261204|已完成|1294 / 1294|`eval-S3-test-E1-20261204.log`|`artifacts/single/predictions/S3/test/E1-20261204/`|
 |S3-test-E3-20261203|已完成|1294 / 1294|`eval-S3-test-E3-20261203.log`|`artifacts/single/predictions/S3/test/E3-20261203/`|
@@ -74,9 +74,9 @@
 |S1 逐块复核|已完成|1294 / 1294|`audit-S1-test.log`|`artifacts/work/audit/`|
 |S3-ghrb-E5-20261203|已完成|134 / 134|`eval-S3-ghrb-E5-20261203.log`|`artifacts/single/predictions/S3/ghrb/E5-20261203/`|
 |RQ1 表格与统计|已完成|1 / 1|`analysis.log`|`results/blranker/rq1/`|
-|RQ2 表格与统计|待执行|0 / 1|`analysis.log`|`results/blranker/rq2/`|
+|RQ2 表格与统计|已完成|1 / 1|`analysis.log`|`results/blranker/rq2/`|
 |RQ3 表格与统计|已完成|1 / 1|`analysis.log`|`results/blranker/rq3/`|
-|RQ4 表格与统计|待执行|0 / 1|`analysis.log`|`results/blranker/rq4/`|
+|RQ4 表格与统计|已完成|1 / 1|`analysis.log`|`results/blranker/rq4/`|
 
 同一条目有部分写入但无完成凭据时，应先看对应日志和进程。训练保存最近一次优化器状态，每轮保存独立的适配器。
 
@@ -270,3 +270,16 @@
 ## 2026-12-22 08:57 +08
 
 - 新增 `bash scripts/blranker.sh --check-archives`。已验证隔离导出的 Git 源码能从临时目录加载，未包含任何 `results/blranker`，且还原逻辑拒绝覆盖已有文件。13 项回放和归档测试通过，日志 `artifacts/logs/archive-restoration-tests.log`。全量跨目录复现要等 8B、正式出表和 inference 归档之后执行。
+
+## 2026-12-22 12:26 +08
+
+- 最后的 8B 作业于 12:23:20 写入完成凭据，两条评测队列退出码均为 0。8B 在 1,294 条上全部成功，MAP@10 为 77.657%，首位命中 982 条，在线计时合计 16,314.16 秒。14 份评测累计 16,062 份预测，0 失败。每份独立从保存的路径列表与原始标签计算汇总并记录 `artifacts/work/verified/independent/`，未改用其他种子。
+- 12:24 启动 `bash scripts/blranker.sh --verify`，日志为 `artifacts/logs/verify.log` 和 `artifacts/logs/analysis.log`。正在对 6 份检索记录、训练监督、预测、全部表格再次核验，暂未标记为最终验收。
+- 评测队列结束后无本实验 GPU 任务。计时为同一物理卡、非独占整机条件。结束时观察到的新 GPU 任务在该设备的正式评测完成之后才启动，另一张卡的使用与本次部分时段可能并行。原 HyRER 发布工作树仍干净，外层工作树原有 Git 链接差异和运行期间新增的 `external_top10` 相关未跟踪项均未触碰。
+
+## 2026-12-22 12:31 +08
+
+- `bash scripts/blranker.sh --verify` 于 12:30:05 成功结束，总用时 352.67 秒，凭据 `artifacts/work/runs/workflow.json`。复核 6 份检索集合、56,631,922 个逐块余弦，最大绝对差 2.89×10⁻¹⁵。600 份监督、7,092 个文件对、18 份适配器和 14 组预测均通过。2,428 条报告身份及全部标签与原划分一致。
+- 已生成 [RQ1](results/blranker/rq1/table.md)、[RQ2](results/blranker/rq2/table.md)、[RQ3](results/blranker/rq3/table.md)、[RQ4](results/blranker/rq4/table.md) 及[逐报告明细](results/blranker/cases/table.md)。4 份结果凭据共对应 52 份 CSV 和 Markdown，逐一比对指纹通过。SWE 86 组及 Java 17 组不同的配对检验已执行，跨表复用相同原始检验。历史、项目、案例及已独立验收的结果一致。外部模型未调用。
+- `bash scripts/blranker.sh --check-results` 和仅加载标准库的 `PYTHONPATH=src .venv/bin/python -S -B -m hyrer.single.public` 均通过。40 个任务的日志与凭据均存在，逐份校验通过。15 项前期准备任务只记录完成时的代码版本，启动版本留空。禁用 GPU 后的最终回归 150 项全部通过，无跳过，见 `artifacts/logs/final-tests.log`。
+- `python -m hyrer.single.archive inference` 已封存评测与训练产物，回读 16,240 个成员，319,098,880 字节。SHA-256 为 `9eedc09a1cfd01392a93591b790fc1393eeb788f8afc63c5631f4bac1bf95f35`，见 `artifacts/logs/archive-inference.log`。下一步从三组输入归档在独立空目录做整套 CPU 复现。
