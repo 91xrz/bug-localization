@@ -29,6 +29,8 @@ COLUMNS = {
     'seconds':'秒', 'minutes':'分钟', 'files':'文件', 'chunks':'块', 'split':'划分',
     'sign':'分差符号', 'pairs':'文件对', 'reports':'报告', 'metric':'指标',
     'short':'不足 50', 'empty':'空结果', 'mean_loss':'平均损失', 'fraction':'比例',
+    'top1_count':'首位命中数', 'max_mean':'Max 均值（秒）', 'joint_mean':'Joint 均值（秒）',
+    'score_mean':'评分均值（秒）', 'transfer':'来源',
     'mean_s':'均值 s', 'median_s':'中位数 s', 'p95_s':'P95 s', 'allocated_GiB':'峰值 GiB',
     'reserved_GiB':'预留峰值 GiB', 'Top1':'Top-1', 'Top5':'Top-5', 'Top10':'Top-10',
     'Top50':'Top-50', 'low_s':'95% 下界 s', 'high_s':'95% 上界 s',

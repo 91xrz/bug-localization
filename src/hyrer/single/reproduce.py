@@ -23,15 +23,33 @@ def unpack(root, group):
     print('Restored and verified',group,record['success'],'files',flush=True)
 
 
-def source_tree(root, commit):
-    # A clean export deliberately omits all published single-route results.
+def source_tree(root, commit, exclude='results/blranker'):
+    # A clean export deliberately omits the tables being reproduced.
     source = root/'source.tar'
     subprocess.run(['git','archive','--format=tar','--output',source,commit,'--','.',
-                    ':(exclude)results/blranker'],cwd=ROOT,check=True)
+                    ':(exclude)'+exclude],cwd=ROOT,check=True)
     with tarfile.open(source) as archive:
         archive.extractall(root, filter='data')
-    check(not (root/'results/blranker').exists() and not (root/'artifacts').exists(), root)
+    check(not (root/exclude).exists() and not (root/'artifacts').exists(), root)
     (root/'models').symlink_to((ROOT/'models').resolve(strict=True),target_is_directory=True)
+
+
+def check_ghrb():
+    from .ghrb_queue import GROUP
+    from .ghrb_verify import OUT, verify as verify_ghrb
+    verify_ghrb()
+    commit = revision()
+    print('Reproducing GHRB from Git', commit, flush=True)
+    with TemporaryDirectory(dir=ROOT/'artifacts', prefix='ghrb-restore-') as folder:
+        root = Path(folder)
+        source_tree(root, commit, 'results/'+GROUP)
+        unpack(root, GROUP)
+        check(not (root/'artifacts/work'/GROUP).exists(), 'Unexpected supplementary cache')
+        env = dict(os.environ, CUDA_VISIBLE_DEVICES='', PYTHONDONTWRITEBYTECODE='1')
+        subprocess.run(['bash','scripts/blranker_ghrb.sh','--analysis'], cwd=root, env=env, check=True)
+        manifest = OUT/'manifest.json'
+        check(sha256_file(root/manifest.relative_to(ROOT))==sha256_file(manifest), 'GHRB output changed')
+        print('Reproduced all GHRB tables from the supplementary archive.', flush=True)
 
 
 def run():

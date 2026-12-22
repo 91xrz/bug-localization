@@ -103,7 +103,11 @@ def read_proofs(mode, split, rows, stage=None):
     runs = {}
     hardware = encoder = None
     names = models(mode, split)
-    if stage:
+    if stage == 'ghrb-supplement':
+        from .ghrb_queue import EXTRA
+        check((mode, split) == ('S3', 'ghrb'), 'GHRB supplement needs frozen Java candidates')
+        names = (MAIN, *EXTRA)
+    elif stage:
         check((mode,split) == ('S3','test') and stage in ('rq1','rq3'), 'Invalid intermediate replay')
         names = ('A', MAIN) if stage == 'rq1' else ('A','0.6B',*ARMS)
     for name in names:
@@ -155,7 +159,7 @@ def one(item):
             else:
                 ranks['Full'] = pred['ranking']
         elif name != 'A':
-            ranks[name] = pred['ranking']
+            ranks[name] = orders(inp, pred)['Full'] if split == 'ghrb' else pred['ranking']
     cases = {name: scored(r, row['gold'], inp['status']) for name, r in ranks.items()}
     for name, result in cases.items():
         check(set(ranks[name]) == set(inp['paths']) and

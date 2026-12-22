@@ -13,7 +13,7 @@ from hyrer.retrieval.embeddings import digest
 from .common import RUN, WORK, SPLITS, CFG, check, receipt, save
 from .supervision import lock
 
-GROUPS = ('inputs','structural','inference','analysis')
+GROUPS = ('inputs','structural','inference','analysis','ghrb-supplement')
 
 
 def source_paths(group):
@@ -30,6 +30,29 @@ def source_paths(group):
     elif group == 'structural':
         paths = [WORK/base/m for m in ('S0','S1') for base in ('vectors','retrieval')]
         paths += [WORK/'audit'/f'{m}-test.json' for m in ('S0','S1')]
+    elif group == 'ghrb-supplement':
+        from .ghrb_queue import JAVA, EXTRA, PLAN, preflight
+        from .ghrb_verify import OUT, verify
+        verify()
+        preflight()
+        seal = read_json(WORK/group/'complete.json')
+        check(seal['manifest']==sha256_file(OUT/'manifest.json'), 'Unverified supplementary tables')
+        main = PLAN['reference']
+        # Compact, standalone CPU replay: include the frozen Java inputs, but no
+        # derived tables, paired statistics, optimizer state or SWE report pool.
+        paths = [WORK/p for p in ('inventory/ghrb.json.gz','retrieval/S3/ghrb','audit/S3-ghrb.json')]
+        paths += [RUN/'selection/frozen.json', RUN/'predictions/S3/validation'/main/'complete.json']
+        for model in (main, *EXTRA):
+            check(sha256_file(JAVA/model/'complete.json') == seal['predictions'][model], model)
+            paths.append(JAVA/model)
+            if model.startswith(('E1-', 'E5-')):
+                paths += [RUN/'models'/model/k for k in
+                          ('protocol.json','complete.json','model.json','epoch1','epoch2','epoch3')]
+            label = 'eval-S3-ghrb-'+model
+            for path in (WORK/'runs'/(label+'.json'), ROOT/'artifacts/logs'/(label+'.log'),
+                         ROOT/'artifacts/logs'/(label+'.exit')):
+                if path.is_file():
+                    paths.append(path)
     else:
         check((WORK/'analysis/complete.json').is_file(), 'Complete the statistical analysis first')
         if group == 'inference':

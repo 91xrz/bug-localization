@@ -30,7 +30,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T12:36:41+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T20:03:07+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -84,6 +84,10 @@
 |RQ2 表格与统计|已完成|1 / 1|`analysis.log`|`results/blranker/rq2/`|
 |RQ3 表格与统计|已完成|1 / 1|`analysis.log`|`results/blranker/rq3/`|
 |RQ4 表格与统计|已完成|1 / 1|`analysis.log`|`results/blranker/rq4/`|
+|S3-ghrb-0.6B|待执行|0 / 134|`eval-S3-ghrb-0.6B.log`|`artifacts/single/predictions/S3/ghrb/0.6B/`|
+|S3-ghrb-E1-20261203|待执行|0 / 134|`eval-S3-ghrb-E1-20261203.log`|`artifacts/single/predictions/S3/ghrb/E1-20261203/`|
+|S3-ghrb-4B|待执行|0 / 134|`eval-S3-ghrb-4B.log`|`artifacts/single/predictions/S3/ghrb/4B/`|
+|GHRB 补充比较|待执行|0 / 1|`ghrb-analysis.log`|`results/ghrb-supplement/`|
 
 同一条目有部分写入但无完成凭据时，应先看对应日志和进程。训练保存最近一次优化器状态，每轮保存独立的适配器。
 
@@ -309,3 +313,8 @@
 - [补充配置](configs/ghrb-supplement.json)记录同候选五项比较及原输入指纹。Full 对通用 0.6B、通用 0.6B 对 A、E1 对通用 0.6B、Full 对 E1、Full 对 4B 为一个新增 Holm 族，沿用每项 20,000 次按项目分层配对 Bootstrap 与 20,000 次双侧配对随机化，种子 20261218。原 Full 对 A 的检验保持不变。
 - `bash scripts/blranker_ghrb.sh --check` 通过。已核对所有 134 条输入和 E5 预测摘要、开发锁、E1 适配器及原结果清单。补跑命令为 `bash scripts/blranker_ghrb.sh --device 1`，总日志 `artifacts/logs/ghrb-queue.log`，分模型日志 `artifacts/logs/eval-S3-ghrb-<模型>.log`。逐例原分在 `artifacts/single/predictions/S3/ghrb/<模型>/cases/`。原来同卡运行的 E5 只读复用。
 - 19:52 观察到 1 号卡空闲但服务器可用内存接近零。先等待可用内存恢复再加载模型，沿用按报告写入的断点。
+
+## 2026-12-22 20:03 +08
+
+- 持久会话 `blrk-ghrb-queue` 已启动。首次运行使用 `21443d6` 的推理入口，队列结束后单独运行 `bash scripts/blranker_ghrb.sh --analysis`。新入口可在一条命令中完成推理与分析，见[复现说明第 8 节](docs/blranker-reproduction.md)。目前主机内存与交换空间均接近耗尽，1 号卡空闲，等待主机内存恢复，尚无新增预测。
+- 按原候选路径与标签独立重建 A 和 E5 的所有排名。核对 6,691 个文件、17,962 个片段、622 个原标签，134 条报告的所有指标均与原表一致。首次补充测试 5 项通过，覆盖候选顺序、不可达标签、断点和设备等待。新比较将单独输出至 `results/ghrb-supplement/`。

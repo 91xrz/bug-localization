@@ -30,7 +30,8 @@ def preflight():
             raise ValueError(f'Frozen input differs from the original experiment: {rel}')
     original = read_json(ROOT/'results/blranker/manifest.json')['sha256']
     for rel in ('configs/blranker.yaml', 'configs/blranker-analysis.yaml',
-                'results/blranker/audit/model-files.csv', 'results/blranker/cases/ghrb-metrics.csv',
+                'results/blranker/audit/model-files.csv', 'results/blranker/audit/identities.csv',
+                'results/blranker/cases/ghrb-metrics.csv',
                 'results/blranker/rq4/transfer.csv'):
         if checksum(ROOT/rel) != original[rel]:
             raise ValueError(f'Changed published input: {rel}')

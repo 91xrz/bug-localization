@@ -96,7 +96,7 @@ def identity_checks(records, refs):
 
 
 class Cohort:
-    def __init__(self, split, refs, replayed, *, objectives=True):
+    def __init__(self, split, refs, replayed, *, objectives=True, include_external=True):
         check(len(refs) == SIZES[split], split)
         self.refs = refs
         self.split = split
@@ -123,7 +123,7 @@ class Cohort:
                     k:np.mean([self.metrics[run][k] for run in seeds], axis=0) for k in METRICS}
                 self.failures[arm+'-mean'] = '/'.join(self.failures[run] for run in seeds)
         self.ap = {k:v['MAP@10'] for k,v in self.metrics.items()}
-        if split in ('test', 'ghrb'):
+        if include_external and split in ('test', 'ghrb'):
             self.external = references(split, refs)
             self.history = old_routes(split, refs)
 

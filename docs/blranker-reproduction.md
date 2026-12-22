@@ -172,3 +172,21 @@ env GENLOC_AUTHOR_CHECKOUT="$runtime/external-baselines/genloc-code" \
 单独表格可以在全部依赖满足时提前核验。开发确认后用 `python -m hyrer.single.stage validation`，Java 预测完整后用 `python -m hyrer.single.stage ghrb`。SWE 的 A 和主模型均写满时可用 `python -m hyrer.single.stage rq1`，S0/S1 检索及评分、基础 0.6B 和全部六个适配器均完成时可用 `python -m hyrer.single.stage rq3`。这些命令只读评分，均要求已存在开发集锁。Java 子表先写入 `artifacts/work/verified/ghrb`，最后归入 RQ4。
 
 一键流程直接在所有作业完成后出表。若存在提前验收的结果，最终汇总会逐 CSV 对比其指纹，发现差异则停止。正式统计计划和每项比较的报告集合在两种用法下相同。
+
+## 8　追加的 GHRB 通用模型与 E1 对照
+
+这组补充比较以已封存的单路实验为输入。入口为 `scripts/blranker_ghrb.sh`，独立的[配置](../configs/ghrb-supplement.json)固定候选、开发锁、训练产物、原结果清单和统计族。原 RQ4 的 Full 对 A 和外部论文表格继续保留。补充对照只新增通用 0.6B、与主模型同种子同轮次的 E1-20261203 和通用 4B，不生成新监督。
+
+|目标|命令|
+|---|---|
+|仅检查冻结输入及原 E5 预测| `bash scripts/blranker_ghrb.sh --check` |
+|依次补跑缺少的模型并完成离线分析| `bash scripts/blranker_ghrb.sh --device 1` |
+|只补跑推理| `bash scripts/blranker_ghrb.sh --predict --device 1` |
+|从逐块分数与 Joint 分数回放，核对原 A、E5 并出表| `bash scripts/blranker_ghrb.sh --analysis` |
+|仅从 Git 内的完整排名与标签复核成绩、配对差、校正和耗时| `bash scripts/blranker_ghrb.sh --check-results` |
+|单独保存 GHRB 补充归档| `bash scripts/blranker_ghrb.sh --archive` |
+|从补充归档在隔离目录中用 CPU 重建所有补充表格| `bash scripts/blranker_ghrb.sh --check-archives` |
+
+按服务器实际情况选空闲设备。本次用原 GHRB 评测的 1 号卡。加载前检查主机可用内存和 GPU 使用情况，按报告保存预测。中断后用同一设备重复该命令。原始记录在 `artifacts/single/predictions/S3/ghrb/<模型>/`，分析在 `artifacts/work/ghrb-supplement/`，表格在 `results/ghrb-supplement/`。每个文件的独立评分、合并阅读输入和完整预测也可按第 4 节的方法导出，例如 `PYTHONPATH=src .venv/bin/python -m hyrer.single.export ghrb 0 artifacts/ghrb-0-base --model 0.6B`。
+
+在新工作树中追加推理时，先按第 5 节校验并解包原 inputs 和 inference 两组，接入原基础模型。单独核验补充归档时，只需将 `blranker-ghrb-supplement.tar` 和 `ghrb-supplement.json.gz` 分别放入 `artifacts/single/cache/`、`artifacts/single/manifests/`，保留同版本代码、依赖、已提交的结果与本地模型链接。补充包内保存 Java 全部检索记录、原始模型预测、E1 和 E5 检查点以及开发确认凭据。复现时禁用 GPU，排除补充表格与统计缓存，重新计算配对区间与检验。
