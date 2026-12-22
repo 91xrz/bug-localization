@@ -23,7 +23,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T12:30:53+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T12:35:18+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -283,3 +283,9 @@
 - 已生成 [RQ1](results/blranker/rq1/table.md)、[RQ2](results/blranker/rq2/table.md)、[RQ3](results/blranker/rq3/table.md)、[RQ4](results/blranker/rq4/table.md) 及[逐报告明细](results/blranker/cases/table.md)。4 份结果凭据共对应 52 份 CSV 和 Markdown，逐一比对指纹通过。SWE 86 组及 Java 17 组不同的配对检验已执行，跨表复用相同原始检验。历史、项目、案例及已独立验收的结果一致。外部模型未调用。
 - `bash scripts/blranker.sh --check-results` 和仅加载标准库的 `PYTHONPATH=src .venv/bin/python -S -B -m hyrer.single.public` 均通过。40 个任务的日志与凭据均存在，逐份校验通过。15 项前期准备任务只记录完成时的代码版本，启动版本留空。禁用 GPU 后的最终回归 150 项全部通过，无跳过，见 `artifacts/logs/final-tests.log`。
 - `python -m hyrer.single.archive inference` 已封存评测与训练产物，回读 16,240 个成员，319,098,880 字节。SHA-256 为 `9eedc09a1cfd01392a93591b790fc1393eeb788f8afc63c5631f4bac1bf95f35`，见 `artifacts/logs/archive-inference.log`。下一步从三组输入归档在独立空目录做整套 CPU 复现。
+
+## 2026-12-22 12:35 +08
+
+- `bash scripts/blranker.sh --check-archives` 退出码为 0，日志 `artifacts/logs/reproduce.log`。从 `d040146` 单独导出 Git 代码，在空目录中禁用 GPU，恢复 inputs、structural、inference 共 149,865 个成员，未解包 analysis 或使用预存统计缓存。75 份 CSV、7 份 Markdown 表格和 20 项输入清单均逐字节通过，累计 102 项。空目录在核验后自动清理。
+- 用 `python -m hyrer.single.export` 与 `python scripts/run.py --scores` 核验训练行 1155 的监督导出和测试行 1 的容量对照。四组重排输入逐字节一致，各模型分别从缓存还原全部 50 个候选的顺序，见 `artifacts/logs/final-example.log`。
+- 手写的同卡成本、阶段时长、评分比和主比较表已逐格校对，全部 50 个进度项的输出目录和日志均在。正式报告见[中文实验报告](results/blranker/EXPERIMENT_REPORT.md)。

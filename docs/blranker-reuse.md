@@ -15,3 +15,9 @@
 |聚合、单段、M、前十去项、转移、项目与配对统计|从新分数离线计算|保留各块及文件原始分数，先校验完整公式逐例回放|
 
 已核实发布版提供 collect_source_files、ExactCosineIndex、prepare_single_a、固定区间 span_id、S3 裁剪后前缀、独立 rerank_text、aggregate_chunk_scores、select_pairs、training_scale、按报告求均值及原始分数回放。单报告入口没有全量任务调度、旧向量只读接入、监督断点及四个 RQ 出表功能，本分支补充。原 training.yaml 仅供历史 ABC 使用，新实验使用 training-single-a.yaml。
+
+## 实际复用结果
+
+- S3 的 586,330 个去重代码文本向量均命中兼容缓存。2,428 条原始查询重新编码，独立生成逐块余弦、文件排名、候选及先验。S0 与 S1 共用 S3 物理分块与查询，新编码 260,019 和 277,787 个文本，详见[索引清单](../results/blranker/rq4/index.csv)。
+- 从单路训练输入得到 591 条有监督的报告和 7,092 个文件对。一次 4B 评分供 E3 和 E5 共用，E1 使用同一份采样结果。6 次训练、18 份适配器及 14 组正式预测均来自新流程。见[监督审计](../results/blranker/audit/table.md)与[训练记录](../results/blranker/rq4/training.csv)。
+- 七个 SWE 与六个 Java 外部方法的原预算、既有追加预算成绩均直接沿用。只对保存列表中受过滤影响的报告额外计算过滤后分数。与新方法的逐报告配对检验另行生成。未发出外部推理请求，未改写原表。详见 [SWE 对照](../results/blranker/rq1/table.md)与 [Java 对照](../results/blranker/rq4/table.md)。
