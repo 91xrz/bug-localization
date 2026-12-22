@@ -23,7 +23,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T07:49:16+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-22T08:48:28+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -57,7 +57,7 @@
 |S3-test-A|已完成|1294 / 1294|`eval-S3-test-A.log`|`artifacts/single/predictions/S3/test/A/`|
 |S3-test-0.6B|已完成|1294 / 1294|`eval-S3-test-0.6B.log`|`artifacts/single/predictions/S3/test/0.6B/`|
 |S3-test-4B|已完成|1294 / 1294|`eval-S3-test-4B.log`|`artifacts/single/predictions/S3/test/4B/`|
-|S3-test-8B|运行中|2 / 1294|`eval-S3-test-8B.log`|`artifacts/single/predictions/S3/test/8B/`|
+|S3-test-8B|运行中|317 / 1294|`eval-S3-test-8B.log`|`artifacts/single/predictions/S3/test/8B/`|
 |S3-test-E1-20261203|已完成|1294 / 1294|`eval-S3-test-E1-20261203.log`|`artifacts/single/predictions/S3/test/E1-20261203/`|
 |S3-test-E1-20261204|已完成|1294 / 1294|`eval-S3-test-E1-20261204.log`|`artifacts/single/predictions/S3/test/E1-20261204/`|
 |S3-test-E3-20261203|已完成|1294 / 1294|`eval-S3-test-E3-20261203.log`|`artifacts/single/predictions/S3/test/E3-20261203/`|
@@ -68,14 +68,14 @@
 |S0 检索|已完成|1294 / 1294|`index-S0.log`|`artifacts/work/retrieval/S0/test/`|
 |S0-test-E5-20261203|已完成|1294 / 1294|`eval-S0-test-E5-20261203.log`|`artifacts/single/predictions/S0/test/E5-20261203/`|
 |S0 逐块复核|已完成|1294 / 1294|`audit-S0-test.log`|`artifacts/work/audit/`|
-|S1 向量分片|运行中（已写 57 个分片）|0 / 1|`index-S1.log`|`artifacts/work/vectors/S1/test/`|
-|S1 检索|运行中|0 / 1294|`index-S1.log`|`artifacts/work/retrieval/S1/test/`|
-|S1-test-E5-20261203|待执行|0 / 1294|`eval-S1-test-E5-20261203.log`|`artifacts/single/predictions/S1/test/E5-20261203/`|
-|S1 逐块复核|待执行|0 / 1294|`audit-S1-test.log`|`artifacts/work/audit/`|
+|S1 向量分片|已完成（已写 136 个分片）|1 / 1|`index-S1.log`|`artifacts/work/vectors/S1/test/`|
+|S1 检索|已完成|1294 / 1294|`index-S1.log`|`artifacts/work/retrieval/S1/test/`|
+|S1-test-E5-20261203|已完成|1294 / 1294|`eval-S1-test-E5-20261203.log`|`artifacts/single/predictions/S1/test/E5-20261203/`|
+|S1 逐块复核|已完成|1294 / 1294|`audit-S1-test.log`|`artifacts/work/audit/`|
 |S3-ghrb-E5-20261203|已完成|134 / 134|`eval-S3-ghrb-E5-20261203.log`|`artifacts/single/predictions/S3/ghrb/E5-20261203/`|
 |RQ1 表格与统计|已完成|1 / 1|`analysis.log`|`results/blranker/rq1/`|
 |RQ2 表格与统计|待执行|0 / 1|`analysis.log`|`results/blranker/rq2/`|
-|RQ3 表格与统计|待执行|0 / 1|`analysis.log`|`results/blranker/rq3/`|
+|RQ3 表格与统计|已完成|1 / 1|`analysis.log`|`results/blranker/rq3/`|
 |RQ4 表格与统计|待执行|0 / 1|`analysis.log`|`results/blranker/rq4/`|
 
 同一条目有部分写入但无完成凭据时，应先看对应日志和进程。训练保存最近一次优化器状态，每轮保存独立的适配器。
@@ -243,3 +243,16 @@
 
 - 8B 在同一物理设备上完成 3 次预热并写入首批正式预测。已逐项核对三种原始重排模型与主模型的硬件、精度、批次、候选、开发锁、预热报告。
 - 增强 `--check-results`，从逐项时延与显存独立验证各阶段、P95、Full−A 配对增量和评分成本比。12 项局部测试通过，含损坏计时表的拦截检查。日志 `artifacts/logs/cost-tests.log`。正式成本表仍等待 8B 完成。
+
+## 2026-12-22 08:11 +08
+
+- S1 索引与检索 1,294/1,294。277,787 个去重文本新编码，向量阶段 1,285.44 秒。与 S0、S3 的物理分区摘要相同。全部模式使用相同报告查询。
+- `python -m hyrer.single.audit S1 test` 复核 14,530,107 个块分数，最大绝对偏差 2.89×10⁻¹⁵，零空结果。另逐一核对 177,479 个入选片段的路径、正文及 S3 重排文本，与 S3 同一报告共有 118,897 个相同片段。S1 A 的 MAP@10 为 65.026%，前 50 命中 1,272 条。日志 `artifacts/logs/audit-S1-test.log`。
+- `python -m hyrer.single.archive structural` 已生成 `artifacts/single/cache/blranker-structural.tar`，3,953,264,640 字节，5,708 个成员回读通过，SHA-256 为 `443e23d5dc2a155042c83cf5c8ccf0aa39415db751bd9611dbbd7ddcafdf22cf`。清单 `artifacts/single/manifests/structural.json.gz`，日志 `artifacts/logs/archive-structural.log`。
+- S1 重排及原始 8B 评测运行中。
+
+## 2026-12-22 08:48 +08
+
+- S1 重排 1,294/1,294，零失败，1 号队列退出码为 0。`python -m hyrer.single.stage rq3` 在 S3、S0、S1 上逐份核对入围集合和完整预测。日志 `artifacts/logs/stage-rq3.log`，表格指纹 `artifacts/work/verified/rq3-tables.json`。两份训练目标 CSV 与先前从原始排名独立生成的文件逐字节一致。独立核对三组前缀与全部 13 项组件检验通过。
+- [RQ3 完整表格](results/blranker/rq3/table.md)已发布。S0、S1、S3 的完整 MAP@10 为 74.123%、74.884%、75.471%。相对单段的 Max 增加 2.055 个百分点，完整公式相对去 Joint 和去先验分别增加 0.515 与 0.764 个百分点，去先验的差在校正后未达显著。文件级 Max 与前三平均未分出显著差异。
+- 14 项正式评测中已有 13 项写入完成凭据。剩下 8B 的全量评测仍在运行。
