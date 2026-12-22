@@ -130,3 +130,17 @@ for name in ('hyrer.hypothesis.generation', 'hyrer.retrieval.structure'):
             (Path(tmp)/'selection/frozen.json').touch()
             workflow.queues('evaluate_queue',[0,1])
             self.assertEqual(spawn.call_count,4)
+
+    def test_filter_table_archive_preserves_pre_index_label_scope(self):
+        from hyrer.single.filters import archived_classification
+        audit = dict(files=1,excluded=1,labels=2,missing=['b.xml'],filtered=[],other=[],
+                     unreachable=False,lost_last=False)
+        row = dict(split='ghrb',dataset_row=1,files=['a.java'],excluded=['test/t.java'],
+                   gold=['a.java','b.xml'],audit=audit)
+        saved = dict(audit,missing=[],other=['b.xml'])
+        self.assertEqual(archived_classification(row,saved),saved)
+        for change in (dict(other=[]),dict(filtered=['a.java']),dict(labels=1)):
+            with self.assertRaises(ValueError):
+                archived_classification(row,dict(saved,**change))
+        with self.assertRaises(ValueError):
+            archived_classification(dict(row,split='test'),saved)

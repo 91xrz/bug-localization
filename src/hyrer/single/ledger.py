@@ -10,11 +10,11 @@ from .audit import AUDIT
 from .cohort import fields
 from .common import CFG, WORK, SPLITS, EXP, SIZES, check, reports
 from .components import supervision_rows
-from .external import csv_rows
+from .filters import filter_tables
 from .resources import scoring_costs
 from .provenance import jobs
 from .supervision import BASE, data_path
-from .tables import Book, OUTPUT, csv_file
+from .tables import Book
 
 
 def retrieval_checks(mode, split):
@@ -88,9 +88,7 @@ def environment():
 def audit_tables(all_modes=False):
     book = Book('audit', '数据、分块与训练监督审计',
                 '所有计数均来自当前单路实验。文件与块按快照报告计次，不同报告可共用一个物理文件版本。')
-    rows = csv_rows(OUTPUT/'audit/filtering.csv')
-    for row in rows:
-        row.update({k:int(v) for k,v in row.items() if k != 'split'})
+    rows = filter_tables(cached=True)
     book.add('filtering', '文件范围与标签可达性', rows,
              note='files 为合格文件，excluded 为被 test_role 排除的文件。missing 在修复前快照中不存在，'
                   'other 是其他范围限制，filtered 是被测试规则排除的标签。affected 指受测试规则影响的报告，'

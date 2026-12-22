@@ -28,7 +28,9 @@ def jobs(complete):
             trace = read_json(run)
             start_code = trace['start_code']
             if stage not in ('vectors','retrieval','chunks'):
-                command = trace['command'].replace(str(ROOT)+'/', '')
+                # Use the original run's working tree even after an archive move.
+                run_root = Path(trace['log']).parents[2]
+                command = trace['command'].replace(str(run_root)+'/', '')
         hw = done.get('hardware',{})
         device = hw.get('info','') or ', '.join(done.get('encoder',{}).get('gpu',[]))
         rows.append(dict(name=name,stage=stage,seed=seed,unit=unit,success=done.get('success',1),
