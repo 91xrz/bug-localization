@@ -124,6 +124,13 @@ def train(rows, model_config, config, output, *, journal=None):
     if objective in ('mixed','filtered') and effective_scale is None:
         raise ValueError('Mixed or filtered objective requires a valid training scale')
     protocol = dict(config, scale=effective_scale, eligible_reports=len(groups), pair_count=total_pairs)
+    # Preserve and verify the training-only RMS, but remove its effect on the
+    # signed margin MSE for the matched, fixed-eta control.
+    if config.get('unscaled_kd'):
+        if objective != 'mixed' or computed_scale is None or configured_scale is not None:
+            raise ValueError('The unscaled control needs a mixed objective and a measured training RMS')
+        effective_scale = 1.0
+        protocol.update(calibration_rms=computed_scale, scale=effective_scale)
     if is_single_a(rows[0]['input']):
         protocol.update(mode='single_route', retrieval_backend=rows[0]['input']['retrieval_backend'])
     output = Path(output)

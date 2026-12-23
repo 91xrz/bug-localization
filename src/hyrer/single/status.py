@@ -71,17 +71,18 @@ def refresh():
     protocol=RUN/'supervision/protocol.json'
     add('文件对及校准尺度',protocol.parent,'supervision',1,protocol,n=int(protocol.exists()))
     add('文件对与尺度复核',WORK/'audit','audit-supervision',1,WORK/'audit/supervision.json',n=0)
+    def training(name):
+        folder=RUN/'models'/name
+        progress=folder/'progress.json'
+        n=sum(1 for _ in folder.glob('epoch*/training.json'))
+        detail=''
+        if progress.exists() and not (folder/'complete.json').exists():
+            p=read_json(progress)
+            detail=f"（第 {p['epoch']} 轮，最近保存 {p['processed']} 条）"
+        add('训练 '+name,folder,'fit-'+name,3,n=n,detail=detail)
     for arm in ('E5','E1','E3'):
         for seed in EXP['seeds']:
-            name=f'{arm}-{seed}'
-            folder=RUN/'models'/name
-            progress=folder/'progress.json'
-            n=sum(1 for _ in folder.glob('epoch*/training.json'))
-            detail=''
-            if progress.exists() and not (folder/'complete.json').exists():
-                p=read_json(progress)
-                detail=f"（第 {p['epoch']} 轮，最近保存 {p['processed']} 条）"
-            add('训练 '+name,folder,'fit-'+name,3,n=n,detail=detail)
+            training(f'{arm}-{seed}')
     def inference(mode,split,name):
         label=f'{mode}-{split}-{name}'
         folder=RUN/'predictions'/mode/split/name
@@ -114,6 +115,16 @@ def refresh():
         index_progress('S2')
         add('S2 结构对照补充',ROOT/'results/s2-supplement','s2-analysis',1,
             WORK/'s2-supplement/complete.json',n=0)
+    if (WORK/'rq3-supplement').is_dir():
+        width=RUN/'rq3-supplement/joint'
+        add('Joint 入围宽度',width,'rq3-width',SIZES['test'],n=count(width/'cases'))
+        for seed in EXP['seeds']:
+            training(f'NoScale-{seed}')
+            inference('S3','test',f'NoScale-{seed}')
+        for task,label in (('cached','七项组合、纯 Max 与开发集热力图'),
+                           ('width-results','入围宽度与耗时'),('analysis','训练对照与统计复核')):
+            add(label,ROOT/'results/rq3-supplement','rq3-'+task,1,
+                WORK/'rq3-supplement'/f'{task}.json',n=0)
     lines.extend(['', '同一条目有部分写入但无完成凭据时，应先看对应日志和进程。训练保存最近一次优化器状态，每轮保存独立的适配器。','',END])
     status=ROOT/'EXPERIMENT_STATUS.md'
     old=status.read_text()

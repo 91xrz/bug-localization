@@ -1,0 +1,195 @@
+{
+  "name": "rq3-supplement",
+  "main": "E5-20261203",
+  "epoch": 3,
+  "split": "test",
+  "mode": "S3",
+  "student": "Qwen3-Reranker-0.6B",
+  "control": {
+    "arm": "NoScale",
+    "objective": "mixed",
+    "unscaled_kd": true,
+    "loss_scale": 1.0,
+    "eta": 0.125,
+    "seeds": [
+      20261203,
+      20261204
+    ],
+    "pair_seed": 20261203
+  },
+  "widths": [
+    5,
+    10,
+    20,
+    50
+  ],
+  "timing": {
+    "h5": "timing_only_full_head",
+    "h10": "frozen",
+    "extra": [
+      [
+        11,
+        20
+      ],
+      [
+        21,
+        50
+      ]
+    ]
+  },
+  "validation": {
+    "split": "validation",
+    "beta": [
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0
+    ],
+    "prior": [
+      0.0,
+      0.5,
+      1.0,
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      3.5,
+      4.0,
+      4.5,
+      5.0,
+      5.5,
+      6.0,
+      6.5,
+      7.0,
+      7.5,
+      8.0
+    ],
+    "neighborhood_beta": 0.1,
+    "neighborhood_prior": 1.0,
+    "within_pp": 0.5,
+    "allow_selection": false
+  },
+  "terms": {
+    "M": "p (A order)",
+    "Max": "z",
+    "Joint": "u",
+    "NoJoint": "0.75z+4p",
+    "NoPrior": "0.75z+0.25u",
+    "NoMax": "0.25u+4p",
+    "Full": "0.75z+0.25u+4p"
+  },
+  "statistics": {
+    "components_extend": "results/s2-supplement/paired.csv",
+    "components_family": "rq3_components_with_width",
+    "components_add": [
+      [
+        "Full",
+        "Joint"
+      ],
+      [
+        "Full",
+        "NoMax"
+      ],
+      [
+        "Full",
+        "H5"
+      ],
+      [
+        "Full",
+        "H20"
+      ],
+      [
+        "Full",
+        "H50"
+      ],
+      [
+        "H5",
+        "H5-NoJoint"
+      ],
+      [
+        "H20",
+        "H20-NoJoint"
+      ],
+      [
+        "H50",
+        "H50-NoJoint"
+      ]
+    ],
+    "objectives_extend": "results/blranker/rq3/paired-objectives.csv",
+    "objectives_family": "rq3_objectives_with_max",
+    "max_add": [
+      [
+        "E1",
+        "0.6B"
+      ],
+      [
+        "E5",
+        "E1"
+      ],
+      [
+        "E5",
+        "E3"
+      ],
+      [
+        "E5",
+        "NoScale"
+      ]
+    ],
+    "full_add": [
+      [
+        "E5",
+        "NoScale"
+      ]
+    ],
+    "variants": [
+      "20261203",
+      "20261204",
+      "mean"
+    ]
+  },
+  "input_sha256": {
+    "results/blranker/manifest.json": "58201a947678007c5f4d69c6a4218702c37a3202090940143e3d0c3afb940f5d",
+    "results/s2-supplement/manifest.json": "58842d506897066d906eccead9848f245adf366b5de079045e40dfd8f11474c6",
+    "configs/blranker.yaml": "16bf7b2cb44eb0831c7bbc0a1f065e067e1255e5f96b293d841ae0d2ad7d8d99",
+    "configs/blranker-analysis.yaml": "1a84ff0fed67d448e0fc0ff1a94f26bd7741b5656217d20cdfb7df4c89798f09",
+    "configs/training-single-a.yaml": "a80205e25219b5931ef20c8effdbf7268e919a505b28b24107664d8a70d77617",
+    "data/splits/protocol.json": "8e100ef68d38fcc789633e629d652c2c20db532e44dca94a3ad0eb2ac7bc7e7a",
+    "data/splits/swe_full.json": "06d1e75dbc1e43b41ccdd4d7718e5e3658960a67f1575ceaf4e5d744b9f30f5b",
+    "artifacts/single/supervision/protocol.json": "dec467908b9e3cbc24c9857b32b441f5190a711123745119602eaeee6b6feb43",
+    "artifacts/single/selection/frozen.json": "9cda4b744e82b39c28b3edfa1e32789024f683fe98350ed180cf8bd9608b5d64",
+    "artifacts/single/predictions/S3/validation/E5-20261203/complete.json": "7050f786be5cd007caeb70e2915d4ba387825338831c2ff6c37c72d09f918f07",
+    "artifacts/work/retrieval/S3/train/complete.json": "6e5e157d582a6ad1f3cd0b7581c8ede422d8348aedf5b51699fcfb558c4c9e42",
+    "artifacts/work/retrieval/S3/validation/complete.json": "998da6292581cb2fa9d27383d1e2e021dc40d224e854e6aa185ecff7bbd4f797",
+    "artifacts/work/retrieval/S3/test/complete.json": "72db6b5465971c67b774a4b4b07deb32476d929b64604e537a6fdc63759d8496",
+    "artifacts/work/inventory/validation.json.gz": "f8608350c673c148dbd11d2ffb475b50eaad9321eb9e9096d2514aa8beb7e95c",
+    "artifacts/work/inventory/test.json.gz": "9e7fb555634bde12df5c881e00472b7aa5d7b121d732bb8a26f1afb328410396",
+    "artifacts/single/predictions/S3/test/0.6B/complete.json": "d6748b7bc6c762179e5d2bba1d417c7419ffe9c7ee524aff964b3d73b6f8d3d0",
+    "artifacts/single/predictions/S3/test/E1-20261203/complete.json": "7812742713f94ef8ae77d2e687aa7e1a5a7b5d67ed18ce16f0ebd05b5d6f1384",
+    "artifacts/single/predictions/S3/test/E1-20261204/complete.json": "ff507a2f3201a0cc0de48332a9a1e097411f0de8c3497c0d21f3fbdd8ea211cd",
+    "artifacts/single/predictions/S3/test/E3-20261203/complete.json": "d3eab8b377a40e5df4c5edf3ffcc2ec6a8ab0b2c64645783bc32766382cf0003",
+    "artifacts/single/predictions/S3/test/E3-20261204/complete.json": "6aa17b77e42a317fbf3fffae514fb64d95b929e1cf98f9dff3b0dbae137b6794",
+    "artifacts/single/predictions/S3/test/E5-20261203/complete.json": "b1148247b85b8aac97c886596f61d40d232aeff937188298f2a039758aee75b2",
+    "artifacts/single/predictions/S3/test/E5-20261204/complete.json": "95aa09bedf05eef5bdfc3dd87ca3b1bcacb96e4aaa85354f884747408c2534e0",
+    "artifacts/single/models/E5-20261203/protocol.json": "2a0290056352b9ea21f8cadb27037814bc42f32d1bf5f18a1b4825f117ae3987",
+    "artifacts/single/models/E5-20261203/complete.json": "5aa78aca754efc243e051cff54eb404be6ca1597a024e4798a83270d5514a59a",
+    "artifacts/single/models/E5-20261204/protocol.json": "fed28319a902fbd3a44a5eceb8593349cd45eb144f524a407bce3fa60de4af0b",
+    "artifacts/single/models/E5-20261204/complete.json": "1213c687db630e9a5cd67fafb9358bd4021f0e73c621d2663b9306374fa267be"
+  }
+}

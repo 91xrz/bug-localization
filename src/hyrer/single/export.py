@@ -7,7 +7,7 @@ from hyrer.retrieval.chunking import PREFIX_MODES
 from hyrer.data.snapshot import sha256_file
 from hyrer.reranking.evidence import file_packets
 from .common import EXP, SPLITS, check, reports, save
-from .infer import PRED, ARMS, case_path, verify_case, allowed
+from .infer import PRED, ARMS, CONTROLS, case_path, verify_case, allowed
 from .retrieve import DEST, candidate, paths
 from .supervision import BASE, data_path
 
@@ -23,7 +23,7 @@ def export(mode, split, row_id, output, model=None):
     inp = candidate(mode,split,row)
     files = {'input.json':inp,'retrieval.json.gz':read_json(raw)}
     if model:
-        check(model in (*ARMS,*EXP['capacity']) and allowed(mode,split,model), 'No such reranking run')
+        check(model in (*ARMS,*CONTROLS,*EXP['capacity']) and allowed(mode,split,model), 'No such reranking run')
         path = case_path(mode,split,model,row)
         done = read_json(PRED/mode/split/model/'complete.json')
         check(done['case_sha256'][i] == sha256_file(path), path)
@@ -54,6 +54,6 @@ if __name__=='__main__':
     p.add_argument('dataset_row', type=int, help='Original zero-based dataset row')
     p.add_argument('output', type=Path, help='New directory, never overwrites an existing export')
     p.add_argument('--mode', choices=PREFIX_MODES, default='S3')
-    p.add_argument('--model', choices=(*ARMS,*EXP['capacity']))
+    p.add_argument('--model', choices=(*ARMS,*CONTROLS,*EXP['capacity']))
     args = p.parse_args()
     export(args.mode,args.split,args.dataset_row,args.output,args.model)

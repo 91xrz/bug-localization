@@ -1,6 +1,8 @@
 # BLRanker 单路检索实验进度
 
-**2026 年 12 月 23 日追加的 S2 结构对照已完成并通过隔离复现。** SWE 的 1,294 条报告全部成功。S2 纯检索 MAP@10 为 66.20%，Full 为 75.09%。S0 至 S3 仅改变索引前缀，共用相同物理分块与完整 S3 重排文本。见下表最后 5 项及[补充报告](results/s2-supplement/README.md) · [逐档表](results/s2-supplement/adjacent.csv) · [运行记录](results/s2-supplement/runs.csv) · [复现配置](configs/s2-supplement.json)。
+**2026 年 12 月 23 日追加 3.4 与 3.5 的 RQ3 对照，进行中。** 四个入围宽度、七种前十评分组合、各训练目标纯 Max 和 Full、开发集参数敏感性、双种子无 σ 对照。见[执行配置](configs/rq3-supplement.json)及表末 8 项。
+
+**2026 年 12 月 23 日追加的 S2 结构对照已完成并通过隔离复现。** SWE 的 1,294 条报告全部成功。S2 纯检索 MAP@10 为 66.20%，Full 为 75.09%。S0 至 S3 仅改变索引前缀，共用相同物理分块与完整 S3 重排文本。见[补充报告](results/s2-supplement/README.md) · [逐档表](results/s2-supplement/adjacent.csv) · [运行记录](results/s2-supplement/runs.csv) · [复现配置](configs/s2-supplement.json)。
 
 **2026 年 12 月 22 日追加的 GHRB 同候选比较已完成并通过独立复现。** 通用 0.6B、E1-20261203 第 3 轮和通用 4B 各完成 134 条，合计 402 份新增预测，零失败。原 A 和 E5 的成绩冻结复用。[补充报告](results/ghrb-supplement/README.md) · [准确率与检验](results/ghrb-supplement/table.md) · [运行与日志](results/ghrb-supplement/runs.csv)
 
@@ -32,7 +34,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-23T12:08:04+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-23T12:58:36+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -95,6 +97,14 @@
 |S2 逐块复核|已完成|1294 / 1294|`audit-S2-test.log`|`artifacts/work/audit/`|
 |S2-test-E5-20261203|已完成|1294 / 1294|`eval-S2-test-E5-20261203.log`|`artifacts/single/predictions/S2/test/E5-20261203/`|
 |S2 结构对照补充|已完成|1 / 1|`s2-analysis.log`|`results/s2-supplement/`|
+|Joint 入围宽度|待执行|0 / 1294|`rq3-width.log`|`artifacts/single/rq3-supplement/joint/`|
+|训练 NoScale-20261203|待执行|0 / 3|`fit-NoScale-20261203.log`|`artifacts/single/models/NoScale-20261203/`|
+|S3-test-NoScale-20261203|待执行|0 / 1294|`eval-S3-test-NoScale-20261203.log`|`artifacts/single/predictions/S3/test/NoScale-20261203/`|
+|训练 NoScale-20261204|待执行|0 / 3|`fit-NoScale-20261204.log`|`artifacts/single/models/NoScale-20261204/`|
+|S3-test-NoScale-20261204|待执行|0 / 1294|`eval-S3-test-NoScale-20261204.log`|`artifacts/single/predictions/S3/test/NoScale-20261204/`|
+|七项组合、纯 Max 与开发集热力图|待执行|0 / 1|`rq3-cached.log`|`results/rq3-supplement/`|
+|入围宽度与耗时|待执行|0 / 1|`rq3-width-results.log`|`results/rq3-supplement/`|
+|训练对照与统计复核|待执行|0 / 1|`rq3-analysis.log`|`results/rq3-supplement/`|
 
 同一条目有部分写入但无完成凭据时，应先看对应日志和进程。训练保存最近一次优化器状态，每轮保存独立的适配器。
 
@@ -375,3 +385,10 @@
 - `bash scripts/blranker_s2.sh --archive` 封存 8,076 个文件，共 2,378,536,960 字节。数据盘位置 `artifacts/single/cache/blranker-s2-supplement.tar`，清单 `artifacts/single/manifests/s2-supplement.json.gz`，[归档摘要](docs/s2-supplement.sha256)。日志 `artifacts/logs/s2-archive.log`。
 - `bash scripts/blranker_s2.sh --check-archives` 从 `e50b562` 独立导出，移除补充表与统计缓存的依赖，禁用 GPU，重建 12 个 CSV 和 1 份 Markdown 表格，全部逐字节一致。日志 `artifacts/logs/s2-restore.log`。160 项回归测试和主实验、GHRB 只读核验均通过，见 `artifacts/logs/s2-tests-e50b562.log`。用 `hyrer.single.export test 9` 导出的真实样例位于 `artifacts/work/s2-supplement/example-9/`。
 - [中文结果与案例](results/s2-supplement/README.md) · [分档指标](results/s2-supplement/adjacent.csv) · [17 项差异、区间、胜平负及校正](results/s2-supplement/paired.csv) · [逐报告并排核对](results/s2-supplement/paired-cases.csv)。已结束本批全部任务，原主表、外部对照、历史分支与原始标签未修改。
+
+## 2026-12-23 12:58 +08　追加前十评分、入围宽度及损失对照
+
+- 已核对 S3 输入、原始预测、训练监督、开发冻结、0.6B 权重与两份 E5 的 3 轮适配器。训练与恢复冒烟测试 20 项通过，日志 `artifacts/logs/rq3-supplement-smoke.log`。固定方案见 `configs/rq3-supplement.json`，原六次训练、原表和外部方法保持原样。
+- 选一组无 σ 的联合损失对照 NoScale，用原两种子各训练 3 轮并以第三轮评测。只将 KD 的除数改为 1，保留实测 RMS 校验、η=0.125 和 7,092 对带符号教师分差。首队列 `python -m hyrer.single.rq3_queue --lane 0 --device 1` 跑 20261203，第二队列 `--lane 1 --device 0` 先补入围宽度再跑 20261204。队列日志 `artifacts/logs/rq3-lane{0,1}.log`。
+- H=5 和 H=10 的准确率均复用原前十，H=5 单独计时。第 11–20、21–50 名各计一次新增 Joint。按实际可用文件数截断，前缀以外保留 Max 顺序。预设同宽去 Joint 对照。原组件 17 项增加 8 项，训练目标 9 项增加 15 项，分别重新计算族内 Holm 值。
+- 仅在 400 条开发报告对 β=0…1、λ=0…8 做描述性网格回放。固定原主模型和系数，保留所有网格点。离线输出独立写入 `results/rq3-supplement/`。

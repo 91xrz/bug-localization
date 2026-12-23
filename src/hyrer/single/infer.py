@@ -16,7 +16,7 @@ from hyrer.retrieval.prepare import SingleAIndex
 from hyrer.retrieval.vector import ExactCosineIndex
 from hyrer.training.adapter import load_adapter
 from .common import CFG, EXP, RUN, WORK, check, save, receipt, reports, revision
-from .fit import MODELS, verify_fit
+from .fit import CONTROL, MODELS, verify_fit
 from .retrieve import DEST, candidate, compact_index, identity, paths, snapshot
 from .supervision import gpu, lock, peak
 
@@ -25,6 +25,7 @@ FREEZE=RUN/'selection/frozen.json'
 MAIN=EXP['main']
 CAPACITY=('A',MAIN,*EXP['capacity'])
 ARMS=tuple(f'{a}-{s}' for a in EXP['objectives'] for s in EXP['seeds'])
+CONTROLS=tuple(f'{CONTROL}-{s}' for s in EXP['seeds'])
 
 
 def allowed(mode,split,model):
@@ -35,7 +36,7 @@ def allowed(mode,split,model):
         return mode=='S3' and model in (MAIN, *EXTRA)
     if split!='test':
         return False
-    return ((mode=='S3' and model in (*CAPACITY,*ARMS)) or
+    return ((mode=='S3' and model in (*CAPACITY,*ARMS,*CONTROLS)) or
             (mode in ('S0','S1','S2') and model==MAIN))
 
 
@@ -45,7 +46,7 @@ def settings(mode,split,model):
     version=None
     if model in EXP['capacity']:
         config.update(model_path='models/Qwen3-Reranker-'+model)
-    elif model in ARMS:
+    elif model in (*ARMS,*CONTROLS):
         version=verify_fit(model)['epochs'][EXP['epoch']-1]['sha256']
     if split!='validation':
         frozen=read_json(FREEZE)

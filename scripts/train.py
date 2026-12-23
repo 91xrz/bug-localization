@@ -16,7 +16,7 @@ def main():
     parser.add_argument('--output',type=Path)
     parser.add_argument('--single-experiment', action='store_true', help='Use the isolated fixed S3 experiment')
     parser.add_argument('--role',choices=('base','teacher','both'),default='both')
-    parser.add_argument('--arm',choices=('E1','E3','E5'))
+    parser.add_argument('--arm',choices=('E1','E3','E5','NoScale'))
     parser.add_argument('--seed',type=int,choices=(20261203,20261204))
     args=parser.parse_args()
     if args.single_experiment:

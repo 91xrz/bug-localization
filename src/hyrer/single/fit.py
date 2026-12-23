@@ -12,6 +12,8 @@ from .common import CFG, EXP, RUN, check, save, atomic, receipt, revision, utc
 from .supervision import TRAIN, BASE, lock, samples, load_role, gpu, peak
 
 MODELS=RUN/'models'
+CONTROL='NoScale'
+OBJECTIVES={**EXP['objectives'], CONTROL:'mixed'}
 
 
 class Journal:
@@ -91,8 +93,12 @@ def verify_fit(name):
     check(summary['name']==name and summary['config_sha256']==digest(CFG) and
           summary['protocol_sha256']==sha256_file(base/'protocol.json') and
           name==f"{protocol['arm']}-{protocol['seed']}" and
-          protocol['objective']==EXP['objectives'][protocol['arm']] and
+          protocol['objective']==OBJECTIVES[protocol['arm']] and
           len(summary['epochs'])==protocol['epochs']==EXP['epoch'],base)
+    if protocol['arm']==CONTROL:
+        reference=read_json(MODELS/f"E5-{protocol['seed']}"/'protocol.json')
+        check(protocol==dict(reference,arm=CONTROL,scale=1.0,unscaled_kd=True,
+                             calibration_rms=reference['scale']), 'Unmatched unscaled control')
     for i,row in enumerate(summary['epochs'],1):
         folder=base/f'epoch{i}'
         adapter=read_json(folder/'adapter_config.json')
@@ -101,12 +107,12 @@ def verify_fit(name):
               and adapter['protocol_sha256']==summary['protocol_sha256'] and
               row['epoch']==record['epoch']==i and math.isfinite(row['mean_loss'])
               and record['mean_loss']==row['mean_loss'] and record['reports']==protocol['eligible_reports']
-              and record['pairs']==protocol['pair_count'],folder)
+              and record['pairs']==protocol['pair_count'] and record['scale']==protocol['scale'],folder)
     return summary
 
 
 def fit(arm,seed):
-    check(arm in EXP['objectives'] and seed in EXP['seeds'],(arm,seed))
+    check(arm in OBJECTIVES and seed in EXP['seeds'],(arm,seed))
     name=f'{arm}-{seed}'
     folder=MODELS/name
     with lock(folder):
@@ -122,7 +128,7 @@ def fit(arm,seed):
         rows=samples()
         base=load_role(rows,'base')
         counts=base['counts']
-        config=dict(TRAIN,seed=seed,arm=arm,objective=EXP['objectives'][arm],
+        config=dict(TRAIN,seed=seed,arm=arm,objective=OBJECTIVES[arm],
                     expected_reports=counts.get('full',0)+counts.get('partial',0),expected_pairs=counts['pairs'],
                     base_plan_sha256=sha256_file(BASE/'base/complete.json'))
         if arm=='E1':
@@ -140,10 +146,13 @@ def fit(arm,seed):
             config.update(supervision_sha256=sha256_file(BASE/'protocol.json'))
             if arm=='E3':
                 config.update(eta=0.)
+            if arm==CONTROL:
+                config.update(unscaled_kd=True)
         journal=Journal(folder)
         train(rows,CFG['reranking'],config,folder,journal=journal)
+        scale_key='calibration_rms' if arm==CONTROL else 'scale'
         check(len(journal.completed)==3 and (arm=='E1' or
-              abs(journal.protocol['scale']-frozen['scale'])<1e-12),name)
+              abs(journal.protocol[scale_key]-frozen['scale'])<1e-12),name)
         save(folder/'complete.json',receipt(start,name=name,start_code=code,hardware=hw,epochs=journal.completed,
              protocol_sha256=sha256_file(folder/'protocol.json'),resumed_seconds=journal.prior_seconds,
              success=config['expected_reports'],failed=0,**peak()))
