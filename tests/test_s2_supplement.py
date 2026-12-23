@@ -15,11 +15,22 @@ from hyrer.single.public import csv_rows, scores
 from hyrer.single.replay import scored, models
 from hyrer.single.retrieve import identity
 from hyrer.single.s2_prefix import validate
-from hyrer.single.s2_results import extend_family, rankings
+from hyrer.single.s2_results import adjacent, extend_family, rankings
 from hyrer.single.s2_verify import methods, PLAN
 
 
 class SupplementTests(unittest.TestCase):
+    def test_adjacent_rows_compare_to_the_immediately_previous_mode(self):
+        modes = ('S0','S1','S2','S3')
+        summary = [dict(method=name,n=3,**{k:0.5 for k in ('MAP@10','Top1','Top50','Recall@50','Recall@10')})
+                   for mode in modes for name in methods(mode)]
+        stats = [dict(left=a,right=b,delta_pp=i,p_holm=0.8)
+                 for i in range(1,4) for a,b in zip(methods(modes[i]),methods(modes[i-1]),strict=True)]
+        table = list(adjacent(summary,stats))
+        self.assertEqual([r['reference'] for r in table],[None,'S0','S1','S2'])
+        for kind in ('A','Full'):
+            self.assertEqual([r[kind+'_delta_pp'] for r in table],[None,1,2,3])
+
     def test_s2_is_test_only(self):
         self.assertNotIn('S2', EXP['prefix_modes'])
         self.assertEqual(models('S2','test'), (MAIN,))

@@ -10,7 +10,7 @@ from .public import (ROOT, METRICS, MANIFEST, check_metrics, close, csv_rows, fi
 CONFIG = ROOT/'configs/s2-supplement.json'
 PLAN = read(CONFIG)
 OUT = ROOT/'results'/PLAN['name']
-FILES = ('prefix.csv', 'paired.csv', 'first.csv', 'cases.csv', 'file-rankings.csv', 'overlap.csv',
+FILES = ('prefix.csv', 'adjacent.csv', 'paired.csv', 'first.csv', 'cases.csv', 'file-rankings.csv', 'overlap.csv',
          'inputs.csv', 'timings.csv', 'runs.csv', 'cost.csv', 'table.md')
 MODES = ('S0', 'S1', 'S2', 'S3')
 
@@ -91,6 +91,17 @@ def comparisons(groups):
         require(all(before[k]==after[k] for k in before if k not in ('family','tests','p_holm')),
                 ('Original raw test changed',before['test_id']))
     verify_family(tests, {name:[r[0] for r in items.values()] for name,items in groups.items()})
+    by_pair = {(r['left'],r['right']):r for r in tests}
+    for i,(mode,row) in enumerate(zip(MODES,rows('adjacent'),strict=True)):
+        prev = MODES[i-1] if i else ''
+        require(row['mode']==mode and row['reference']==prev and int(row['n'])==1294,mode)
+        for j,kind in enumerate(('A','Full')):
+            name = methods(mode)[j]
+            for metric in (('MAP@10','Top1','Top50','Recall@50') if j==0 else ('MAP@10','Top1','Recall@10')):
+                require(close(row[kind+'_'+metric],fmean(v[METRICS.index(metric)] for v in groups[name].values())),
+                        (mode,kind,metric))
+            test = by_pair[name,methods(prev)[j]] if i else {}
+            require(all(row[kind+'_'+k]==test.get(k,'') for k in ('delta_pp','p_holm')),name)
     for (left,right),r in zip(plan['add'], rows('first'), strict=True):
         delta = [v[2]-groups[right][pos][2] for pos,v in groups[left].items()]
         require((left,right)==(r['left'],r['right']) and int(r['gained'])==delta.count(1)

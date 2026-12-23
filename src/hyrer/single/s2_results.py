@@ -67,6 +67,22 @@ def first(values):
         yield dict(left=left,right=right,gained=delta.count(1),lost=delta.count(-1),net=sum(delta))
 
 
+def adjacent(summary, stats):
+    by_name = {r['method']:r for r in summary}
+    comparisons = {(r['left'],r['right']):r for r in stats}
+    previous = None
+    for mode in MODES:
+        row = dict(mode=mode, reference=previous, n=by_name[methods(mode)[0]]['n'])
+        baselines = methods(previous) if previous else (None,None)
+        for kind,name,before in zip(('A','Full'),methods(mode),baselines,strict=True):
+            metrics = ('MAP@10','Top1','Top50','Recall@50') if kind=='A' else ('MAP@10','Top1','Recall@10')
+            row.update({kind+'_'+k:by_name[name][k] for k in metrics})
+            test = comparisons[name,before] if before else {}
+            row.update({kind+'_'+k:test.get(k) for k in ('delta_pp','p_holm')})
+        yield row
+        previous = mode
+
+
 def rankings(data):
     for ref,r in zip(data.refs,data.records['S2'],strict=True):
         paths = r['cases']['A']['ranking']
@@ -116,6 +132,8 @@ def publish(data, values, stats, profiles, overlaps):
         dict(mode=m, method=name, n=data.n, failed_by_seed=data.failures.get(name,'0'),
              **{k:mean(values[name][k]) for k in METRICS}) for m in MODES for name in methods(m)],
         note='Top-50 表示至少命中一个原标签的报告比例。Recall@50 为逐报告原标签覆盖率的均值。')
+    book.file('adjacent','每档一行的论文表格数据，含相对上一档的差值与 17 项校正值',
+              adjacent(book.tables['prefix'],stats))
     book.stats('paired','RQ3 结构与评分项的扩展检验族',stats,
         note='沿用[原 13 项](../blranker/rq3/paired-components.csv)的原始检验，'
              '将涉及 S2 的 4 项加入同一族后统一校正。旧表保留当时的 13 项校正值。')

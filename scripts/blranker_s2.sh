@@ -6,6 +6,10 @@ if [[ -x .venv/bin/python ]]; then export PATH="$PWD/.venv/bin:$PATH"; fi
 export PYTHONPATH=src HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
 export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONUNBUFFERED=1
 case "${1:-}" in
+    --help|-h)
+        echo 'Usage: bash scripts/blranker_s2.sh [--predict] [--device N]'
+        echo '       bash scripts/blranker_s2.sh --check|--check-index|--analysis|--check-results|--archive|--check-archives'
+        exit 0 ;;
     --check) exec python -m hyrer.single.s2_queue --check ;;
     --check-index) exec python -m hyrer.single.s2_prefix ;;
     --check-results) exec python -m hyrer.single.s2_verify ;;
