@@ -91,6 +91,7 @@ class Training(unittest.TestCase):
                 training.validate_records([legacy, single])
 
     def test_single_a_train_uses_actual_pairs_and_equal_report_weights(self):
+        from copy import deepcopy
         rows = []
         for issue, paths in enumerate((['a', 'b'], ['a', 'b', 'c'], ['a'], ['b'])):
             docs = [dict(file_path=p, chunk_id=p, index_text='idx_' + p, rerank_text=p) for p in paths]
@@ -119,7 +120,7 @@ class Training(unittest.TestCase):
             return reranker.model.q_proj(torch.tensor(ids, dtype=torch.float32)).flatten()
 
         with (TemporaryDirectory() as tmp, patch.object(training.SWEProtocol, '_rows', return_value=split),
-              patch('hyrer.reranking.model.LocalReranker', side_effect=[base, teacher, rr]),
+              patch('hyrer.reranking.model.LocalReranker', side_effect=[base, teacher, rr, deepcopy(rr)]),
               patch.object(mixed, 'score_logits', score)):
             output = Path(tmp) / 'run'
             model_config = dict(model_path='tiny', max_tokens=1536)
@@ -128,6 +129,10 @@ class Training(unittest.TestCase):
             training.train(supervised, model_config, config, output)
             protocol = read_json(output / 'protocol.json')
             epoch = read_json(output / 'epoch1/training.json')
+            control = Path(tmp)/'unscaled'
+            training.train(supervised, model_config, dict(config,unscaled_kd=True), control)
+            unscaled = read_json(control/'protocol.json')
+            unscaled_epoch = read_json(control/'epoch1/training.json')
         self.assertEqual(protocol['retrieval_backend'], 'local_exact_cosine')
         self.assertEqual((protocol['eligible_reports'], protocol['pair_count']), (2, 3))
         self.assertEqual((epoch['reports'], epoch['pairs']), (2, 3))
@@ -137,6 +142,9 @@ class Training(unittest.TestCase):
         self.assertAlmostEqual(epoch['scale'], scale)
         mean_kd = (1 + (1 + 9) / 2) / (2 * scale**2)
         self.assertAlmostEqual(epoch['mean_loss'], math.log(2) + config['eta'] * mean_kd, places=6)
+        self.assertEqual(unscaled,dict(protocol,unscaled_kd=True,scale=1.,calibration_rms=scale))
+        self.assertEqual(unscaled_epoch['scale'],1.)
+        self.assertAlmostEqual(unscaled_epoch['mean_loss'], math.log(2)+config['eta']*3.,places=6)
 
     def test_both_gradients_and_chunk_ties(self):
         for role, pairs in [('label', [(0, 1), (0, 2)]), ('kd', [(0, 1, -3.), (0, 2, 0.)])]:

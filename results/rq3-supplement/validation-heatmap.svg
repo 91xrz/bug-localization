@@ -1,0 +1,447 @@
+<svg width="1250" height="790" viewBox="0 0 1250 790" xmlns="http://www.w3.org/2000/svg">
+<title>开发集融合敏感性，固定 Max 前十，逐格为 400 条报告的 MAP@10</title>
+<defs><linearGradient id="bar" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#232757"/>
+<stop offset="0.2" stop-color="#244c83"/>
+<stop offset="0.4" stop-color="#197887"/>
+<stop offset="0.6" stop-color="#25a48e"/>
+<stop offset="0.8" stop-color="#91cf87"/>
+<stop offset="1" stop-color="#fbe477"/>
+</linearGradient></defs>
+<rect width="1250" height="790" fill="white"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, sans-serif">
+<text x="42" y="47" font-size="28" text-anchor="start" font-weight="700" fill="#10293d" >融合权重对开发集 MAP@10 的影响</text>
+<text x="1208" y="45" font-size="17" text-anchor="end" font-weight="500" fill="#425b6c" >SWE-bench  /  开发集 400 条</text>
+<text x="42" y="82" font-size="17" text-anchor="start" font-weight="400" fill="#425b6c" >固定 E5 的 Max 前十，在入围文件内按 (1 − β) z + βu + λp 排序</text>
+<text x="1169" y="98" font-size="15" text-anchor="middle" font-weight="600" fill="#10293d" >MAP@10 (%)</text>
+<text x="84" y="142.0" font-size="15" text-anchor="end" font-weight="400" fill="#10293d" >8.0</text>
+<rect x="99" y="122" width="48" height="30" fill="#215684" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.00, λ=8.0, MAP@10=71.3027%</title></rect>
+<rect x="147" y="122" width="48" height="30" fill="#225484" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.05, λ=8.0, MAP@10=71.2785%</title></rect>
+<rect x="195" y="122" width="48" height="30" fill="#235183" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.10, λ=8.0, MAP@10=71.2523%</title></rect>
+<rect x="243" y="122" width="48" height="30" fill="#1e8a8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.15, λ=8.0, MAP@10=71.8294%</title></rect>
+<rect x="291" y="122" width="48" height="30" fill="#21968c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.20, λ=8.0, MAP@10=71.9608%</title></rect>
+<rect x="339" y="122" width="48" height="30" fill="#21968c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.25, λ=8.0, MAP@10=71.9587%</title></rect>
+<rect x="387" y="122" width="48" height="30" fill="#21958c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.30, λ=8.0, MAP@10=71.9416%</title></rect>
+<rect x="435" y="122" width="48" height="30" fill="#25a28e" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.35, λ=8.0, MAP@10=72.0827%</title></rect>
+<rect x="483" y="122" width="48" height="30" fill="#239c8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.40, λ=8.0, MAP@10=72.0165%</title></rect>
+<rect x="531" y="122" width="48" height="30" fill="#42af8c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.45, λ=8.0, MAP@10=72.2196%</title></rect>
+<rect x="579" y="122" width="48" height="30" fill="#44b08c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.50, λ=8.0, MAP@10=72.2283%</title></rect>
+<rect x="627" y="122" width="48" height="30" fill="#25a48e" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.55, λ=8.0, MAP@10=72.1017%</title></rect>
+<rect x="675" y="122" width="48" height="30" fill="#5ebb8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.60, λ=8.0, MAP@10=72.3382%</title></rect>
+<rect x="723" y="122" width="48" height="30" fill="#8fce87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.65, λ=8.0, MAP@10=72.5419%</title></rect>
+<rect x="771" y="122" width="48" height="30" fill="#73c389" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.70, λ=8.0, MAP@10=72.4269%</title></rect>
+<rect x="819" y="122" width="48" height="30" fill="#6ec189" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.75, λ=8.0, MAP@10=72.4058%</title></rect>
+<rect x="867" y="122" width="48" height="30" fill="#6ec189" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.80, λ=8.0, MAP@10=72.4049%</title></rect>
+<rect x="915" y="122" width="48" height="30" fill="#78c589" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.85, λ=8.0, MAP@10=72.4445%</title></rect>
+<rect x="963" y="122" width="48" height="30" fill="#92cf87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.90, λ=8.0, MAP@10=72.5536%</title></rect>
+<rect x="1011" y="122" width="48" height="30" fill="#77c589" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.95, λ=8.0, MAP@10=72.4425%</title></rect>
+<rect x="1059" y="122" width="48" height="30" fill="#87cb88" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=1.00, λ=8.0, MAP@10=72.5089%</title></rect>
+<text x="84" y="172.0" font-size="15" text-anchor="end" font-weight="400" fill="#10293d" >7.5</text>
+<rect x="99" y="152" width="48" height="30" fill="#1e6485" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.00, λ=7.5, MAP@10=71.4480%</title></rect>
+<rect x="147" y="152" width="48" height="30" fill="#1c6b86" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.05, λ=7.5, MAP@10=71.5209%</title></rect>
+<rect x="195" y="152" width="48" height="30" fill="#1a7a87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.10, λ=7.5, MAP@10=71.6705%</title></rect>
+<rect x="243" y="152" width="48" height="30" fill="#1d8789" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.15, λ=7.5, MAP@10=71.8017%</title></rect>
+<rect x="291" y="152" width="48" height="30" fill="#1f8f8b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.20, λ=7.5, MAP@10=71.8886%</title></rect>
+<rect x="339" y="152" width="48" height="30" fill="#20918b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.25, λ=7.5, MAP@10=71.9052%</title></rect>
+<rect x="387" y="152" width="48" height="30" fill="#239d8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.30, λ=7.5, MAP@10=72.0311%</title></rect>
+<rect x="435" y="152" width="48" height="30" fill="#3eae8c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.35, λ=7.5, MAP@10=72.2056%</title></rect>
+<rect x="483" y="152" width="48" height="30" fill="#28a58e" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.40, λ=7.5, MAP@10=72.1143%</title></rect>
+<rect x="531" y="152" width="48" height="30" fill="#36ab8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.45, λ=7.5, MAP@10=72.1707%</title></rect>
+<rect x="579" y="152" width="48" height="30" fill="#45b18c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.50, λ=7.5, MAP@10=72.2316%</title></rect>
+<rect x="627" y="152" width="48" height="30" fill="#66be8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.55, λ=7.5, MAP@10=72.3728%</title></rect>
+<rect x="675" y="152" width="48" height="30" fill="#8bcd87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.60, λ=7.5, MAP@10=72.5266%</title></rect>
+<rect x="723" y="152" width="48" height="30" fill="#92cf87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.65, λ=7.5, MAP@10=72.5535%</title></rect>
+<rect x="771" y="152" width="48" height="30" fill="#7cc788" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.70, λ=7.5, MAP@10=72.4644%</title></rect>
+<rect x="819" y="152" width="48" height="30" fill="#68bf8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.75, λ=7.5, MAP@10=72.3790%</title></rect>
+<rect x="867" y="152" width="48" height="30" fill="#7dc788" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.80, λ=7.5, MAP@10=72.4674%</title></rect>
+<rect x="915" y="152" width="48" height="30" fill="#aed583" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.85, λ=7.5, MAP@10=72.6743%</title></rect>
+<rect x="963" y="152" width="48" height="30" fill="#a2d284" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.90, λ=7.5, MAP@10=72.6206%</title></rect>
+<rect x="1011" y="152" width="48" height="30" fill="#9cd185" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.95, λ=7.5, MAP@10=72.5969%</title></rect>
+<rect x="1059" y="152" width="48" height="30" fill="#92cf87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=1.00, λ=7.5, MAP@10=72.5560%</title></rect>
+<text x="84" y="202.0" font-size="15" text-anchor="end" font-weight="400" fill="#10293d" >7.0</text>
+<rect x="99" y="182" width="48" height="30" fill="#1a7286" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.00, λ=7.0, MAP@10=71.5917%</title></rect>
+<rect x="147" y="182" width="48" height="30" fill="#1a7c88" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.05, λ=7.0, MAP@10=71.6884%</title></rect>
+<rect x="195" y="182" width="48" height="30" fill="#197987" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.10, λ=7.0, MAP@10=71.6575%</title></rect>
+<rect x="243" y="182" width="48" height="30" fill="#1e898a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.15, λ=7.0, MAP@10=71.8264%</title></rect>
+<rect x="291" y="182" width="48" height="30" fill="#28a58e" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.20, λ=7.0, MAP@10=72.1108%</title></rect>
+<rect x="339" y="182" width="48" height="30" fill="#25a28e" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.25, λ=7.0, MAP@10=72.0839%</title></rect>
+<rect x="387" y="182" width="48" height="30" fill="#36ab8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.30, λ=7.0, MAP@10=72.1701%</title></rect>
+<rect x="435" y="182" width="48" height="30" fill="#48b28c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.35, λ=7.0, MAP@10=72.2453%</title></rect>
+<rect x="483" y="182" width="48" height="30" fill="#48b28c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.40, λ=7.0, MAP@10=72.2469%</title></rect>
+<rect x="531" y="182" width="48" height="30" fill="#76c489" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.45, λ=7.0, MAP@10=72.4379%</title></rect>
+<rect x="579" y="182" width="48" height="30" fill="#7fc888" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.50, λ=7.0, MAP@10=72.4764%</title></rect>
+<rect x="627" y="182" width="48" height="30" fill="#5dba8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.55, λ=7.0, MAP@10=72.3319%</title></rect>
+<rect x="675" y="182" width="48" height="30" fill="#97d086" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.60, λ=7.0, MAP@10=72.5766%</title></rect>
+<rect x="723" y="182" width="48" height="30" fill="#94d087" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.65, λ=7.0, MAP@10=72.5614%</title></rect>
+<rect x="771" y="182" width="48" height="30" fill="#80c888" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.70, λ=7.0, MAP@10=72.4794%</title></rect>
+<rect x="819" y="182" width="48" height="30" fill="#60bc8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.75, λ=7.0, MAP@10=72.3475%</title></rect>
+<rect x="867" y="182" width="48" height="30" fill="#5ebb8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.80, λ=7.0, MAP@10=72.3377%</title></rect>
+<rect x="915" y="182" width="48" height="30" fill="#95d086" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.85, λ=7.0, MAP@10=72.5652%</title></rect>
+<rect x="963" y="182" width="48" height="30" fill="#81c988" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.90, λ=7.0, MAP@10=72.4832%</title></rect>
+<rect x="1011" y="182" width="48" height="30" fill="#75c489" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.95, λ=7.0, MAP@10=72.4328%</title></rect>
+<rect x="1059" y="182" width="48" height="30" fill="#8dce87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=1.00, λ=7.0, MAP@10=72.5346%</title></rect>
+<text x="84" y="232.0" font-size="15" text-anchor="end" font-weight="400" fill="#10293d" >6.5</text>
+<rect x="99" y="212" width="48" height="30" fill="#20908b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.00, λ=6.5, MAP@10=71.9001%</title></rect>
+<rect x="147" y="212" width="48" height="30" fill="#20918b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.05, λ=6.5, MAP@10=71.9052%</title></rect>
+<rect x="195" y="212" width="48" height="30" fill="#20918b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.10, λ=6.5, MAP@10=71.9078%</title></rect>
+<rect x="243" y="212" width="48" height="30" fill="#25a48e" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.15, λ=6.5, MAP@10=72.0954%</title></rect>
+<rect x="291" y="212" width="48" height="30" fill="#2ba78e" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.20, λ=6.5, MAP@10=72.1267%</title></rect>
+<rect x="339" y="212" width="48" height="30" fill="#74c489" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.25, λ=6.5, MAP@10=72.4303%</title></rect>
+<rect x="387" y="212" width="48" height="30" fill="#63bd8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.30, λ=6.5, MAP@10=72.3565%</title></rect>
+<rect x="435" y="212" width="48" height="30" fill="#61bc8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.35, λ=6.5, MAP@10=72.3519%</title></rect>
+<rect x="483" y="212" width="48" height="30" fill="#47b18c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.40, λ=6.5, MAP@10=72.2412%</title></rect>
+<rect x="531" y="212" width="48" height="30" fill="#5ab98b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.45, λ=6.5, MAP@10=72.3202%</title></rect>
+<rect x="579" y="212" width="48" height="30" fill="#88cc88" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.50, λ=6.5, MAP@10=72.5141%</title></rect>
+<rect x="627" y="212" width="48" height="30" fill="#67be8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.55, λ=6.5, MAP@10=72.3761%</title></rect>
+<rect x="675" y="212" width="48" height="30" fill="#98d086" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.60, λ=6.5, MAP@10=72.5810%</title></rect>
+<rect x="723" y="212" width="48" height="30" fill="#8ece87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.65, λ=6.5, MAP@10=72.5377%</title></rect>
+<rect x="771" y="212" width="48" height="30" fill="#89cc88" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.70, λ=6.5, MAP@10=72.5160%</title></rect>
+<rect x="819" y="212" width="48" height="30" fill="#6fc189" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.75, λ=6.5, MAP@10=72.4083%</title></rect>
+<rect x="867" y="212" width="48" height="30" fill="#7bc688" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.80, λ=6.5, MAP@10=72.4588%</title></rect>
+<rect x="915" y="212" width="48" height="30" fill="#82c988" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.85, λ=6.5, MAP@10=72.4862%</title></rect>
+<rect x="963" y="212" width="48" height="30" fill="#7ec788" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.90, λ=6.5, MAP@10=72.4714%</title></rect>
+<rect x="1011" y="212" width="48" height="30" fill="#74c389" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.95, λ=6.5, MAP@10=72.4289%</title></rect>
+<rect x="1059" y="212" width="48" height="30" fill="#71c289" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=1.00, λ=6.5, MAP@10=72.4182%</title></rect>
+<text x="84" y="262.0" font-size="15" text-anchor="end" font-weight="400" fill="#10293d" >6.0</text>
+<rect x="99" y="242" width="48" height="30" fill="#1d8589" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.00, λ=6.0, MAP@10=71.7846%</title></rect>
+<rect x="147" y="242" width="48" height="30" fill="#1d8689" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.05, λ=6.0, MAP@10=71.7892%</title></rect>
+<rect x="195" y="242" width="48" height="30" fill="#1d8589" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.10, λ=6.0, MAP@10=71.7865%</title></rect>
+<rect x="243" y="242" width="48" height="30" fill="#22998c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.15, λ=6.0, MAP@10=71.9912%</title></rect>
+<rect x="291" y="242" width="48" height="30" fill="#4fb58b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.20, λ=6.0, MAP@10=72.2745%</title></rect>
+<rect x="339" y="242" width="48" height="30" fill="#5bb98b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.25, λ=6.0, MAP@10=72.3249%</title></rect>
+<rect x="387" y="242" width="48" height="30" fill="#99d186" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.30, λ=6.0, MAP@10=72.5844%</title></rect>
+<rect x="435" y="242" width="48" height="30" fill="#8ece87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.35, λ=6.0, MAP@10=72.5357%</title></rect>
+<rect x="483" y="242" width="48" height="30" fill="#69bf8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.40, λ=6.0, MAP@10=72.3818%</title></rect>
+<rect x="531" y="242" width="48" height="30" fill="#82c988" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.45, λ=6.0, MAP@10=72.4857%</title></rect>
+<rect x="579" y="242" width="48" height="30" fill="#8dcd87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.50, λ=6.0, MAP@10=72.5338%</title></rect>
+<rect x="627" y="242" width="48" height="30" fill="#6ec189" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.55, λ=6.0, MAP@10=72.4032%</title></rect>
+<rect x="675" y="242" width="48" height="30" fill="#71c289" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.60, λ=6.0, MAP@10=72.4185%</title></rect>
+<rect x="723" y="242" width="48" height="30" fill="#94d086" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.65, λ=6.0, MAP@10=72.5648%</title></rect>
+<rect x="771" y="242" width="48" height="30" fill="#a4d384" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.70, λ=6.0, MAP@10=72.6319%</title></rect>
+<rect x="819" y="242" width="48" height="30" fill="#bad781" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.75, λ=6.0, MAP@10=72.7220%</title></rect>
+<rect x="867" y="242" width="48" height="30" fill="#a7d384" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.80, λ=6.0, MAP@10=72.6452%</title></rect>
+<rect x="915" y="242" width="48" height="30" fill="#9fd285" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.85, λ=6.0, MAP@10=72.6099%</title></rect>
+<rect x="963" y="242" width="48" height="30" fill="#add583" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.90, λ=6.0, MAP@10=72.6703%</title></rect>
+<rect x="1011" y="242" width="48" height="30" fill="#afd582" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.95, λ=6.0, MAP@10=72.6775%</title></rect>
+<rect x="1059" y="242" width="48" height="30" fill="#a5d384" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=1.00, λ=6.0, MAP@10=72.6332%</title></rect>
+<text x="84" y="292.0" font-size="15" text-anchor="end" font-weight="400" fill="#10293d" >5.5</text>
+<rect x="99" y="272" width="48" height="30" fill="#1c8189" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.00, λ=5.5, MAP@10=71.7466%</title></rect>
+<rect x="147" y="272" width="48" height="30" fill="#1f8e8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.05, λ=5.5, MAP@10=71.8710%</title></rect>
+<rect x="195" y="272" width="48" height="30" fill="#24a28e" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.10, λ=5.5, MAP@10=72.0745%</title></rect>
+<rect x="243" y="272" width="48" height="30" fill="#229b8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.15, λ=5.5, MAP@10=72.0062%</title></rect>
+<rect x="291" y="272" width="48" height="30" fill="#3fae8c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.20, λ=5.5, MAP@10=72.2082%</title></rect>
+<rect x="339" y="272" width="48" height="30" fill="#55b78b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.25, λ=5.5, MAP@10=72.2988%</title></rect>
+<rect x="387" y="272" width="48" height="30" fill="#7fc888" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.30, λ=5.5, MAP@10=72.4735%</title></rect>
+<rect x="435" y="272" width="48" height="30" fill="#64bd8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.35, λ=5.5, MAP@10=72.3631%</title></rect>
+<rect x="483" y="272" width="48" height="30" fill="#6bc089" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.40, λ=5.5, MAP@10=72.3903%</title></rect>
+<rect x="531" y="272" width="48" height="30" fill="#8dcd87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.45, λ=5.5, MAP@10=72.5325%</title></rect>
+<rect x="579" y="272" width="48" height="30" fill="#70c289" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.50, λ=5.5, MAP@10=72.4130%</title></rect>
+<rect x="627" y="272" width="48" height="30" fill="#6ec189" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.55, λ=5.5, MAP@10=72.4029%</title></rect>
+<rect x="675" y="272" width="48" height="30" fill="#78c589" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.60, λ=5.5, MAP@10=72.4471%</title></rect>
+<rect x="723" y="272" width="48" height="30" fill="#6dc189" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.65, λ=5.5, MAP@10=72.3983%</title></rect>
+<rect x="771" y="272" width="48" height="30" fill="#a4d384" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.70, λ=5.5, MAP@10=72.6305%</title></rect>
+<rect x="819" y="272" width="48" height="30" fill="#aed583" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.75, λ=5.5, MAP@10=72.6735%</title></rect>
+<rect x="867" y="272" width="48" height="30" fill="#d2dc7d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.80, λ=5.5, MAP@10=72.8279%</title></rect>
+<rect x="915" y="272" width="48" height="30" fill="#bcd781" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.85, λ=5.5, MAP@10=72.7320%</title></rect>
+<rect x="963" y="272" width="48" height="30" fill="#c9da7f" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.90, λ=5.5, MAP@10=72.7879%</title></rect>
+<rect x="1011" y="272" width="48" height="30" fill="#b1d582" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.95, λ=5.5, MAP@10=72.6852%</title></rect>
+<rect x="1059" y="272" width="48" height="30" fill="#afd583" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=1.00, λ=5.5, MAP@10=72.6756%</title></rect>
+<text x="84" y="322.0" font-size="15" text-anchor="end" font-weight="400" fill="#10293d" >5.0</text>
+<rect x="99" y="302" width="48" height="30" fill="#1f8e8b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.00, λ=5.0, MAP@10=71.8797%</title></rect>
+<rect x="147" y="302" width="48" height="30" fill="#239c8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.05, λ=5.0, MAP@10=72.0167%</title></rect>
+<rect x="195" y="302" width="48" height="30" fill="#239e8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.10, λ=5.0, MAP@10=72.0418%</title></rect>
+<rect x="243" y="302" width="48" height="30" fill="#32a98d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.15, λ=5.0, MAP@10=72.1528%</title></rect>
+<rect x="291" y="302" width="48" height="30" fill="#2da78d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.20, λ=5.0, MAP@10=72.1339%</title></rect>
+<rect x="339" y="302" width="48" height="30" fill="#5bb98b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.25, λ=5.0, MAP@10=72.3237%</title></rect>
+<rect x="387" y="302" width="48" height="30" fill="#69bf8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.30, λ=5.0, MAP@10=72.3824%</title></rect>
+<rect x="435" y="302" width="48" height="30" fill="#5fbb8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.35, λ=5.0, MAP@10=72.3432%</title></rect>
+<rect x="483" y="302" width="48" height="30" fill="#6cc089" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.40, λ=5.0, MAP@10=72.3952%</title></rect>
+<rect x="531" y="302" width="48" height="30" fill="#74c389" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.45, λ=5.0, MAP@10=72.4286%</title></rect>
+<rect x="579" y="302" width="48" height="30" fill="#69bf8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.50, λ=5.0, MAP@10=72.3818%</title></rect>
+<rect x="627" y="302" width="48" height="30" fill="#4cb48b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.55, λ=5.0, MAP@10=72.2627%</title></rect>
+<rect x="675" y="302" width="48" height="30" fill="#55b78b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.60, λ=5.0, MAP@10=72.2980%</title></rect>
+<rect x="723" y="302" width="48" height="30" fill="#75c489" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.65, λ=5.0, MAP@10=72.4319%</title></rect>
+<rect x="771" y="302" width="48" height="30" fill="#b5d682" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.70, λ=5.0, MAP@10=72.7030%</title></rect>
+<rect x="819" y="302" width="48" height="30" fill="#a7d384" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.75, λ=5.0, MAP@10=72.6443%</title></rect>
+<rect x="867" y="302" width="48" height="30" fill="#a5d384" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.80, λ=5.0, MAP@10=72.6367%</title></rect>
+<rect x="915" y="302" width="48" height="30" fill="#aad483" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.85, λ=5.0, MAP@10=72.6574%</title></rect>
+<rect x="963" y="302" width="48" height="30" fill="#aad483" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.90, λ=5.0, MAP@10=72.6574%</title></rect>
+<rect x="1011" y="302" width="48" height="30" fill="#aed583" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.95, λ=5.0, MAP@10=72.6710%</title></rect>
+<rect x="1059" y="302" width="48" height="30" fill="#c5d97f" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=1.00, λ=5.0, MAP@10=72.7712%</title></rect>
+<text x="84" y="352.0" font-size="15" text-anchor="end" font-weight="400" fill="#10293d" >4.5</text>
+<rect x="99" y="332" width="48" height="30" fill="#4eb48b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.00, λ=4.5, MAP@10=72.2719%</title></rect>
+<rect x="147" y="332" width="48" height="30" fill="#3bad8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.05, λ=4.5, MAP@10=72.1917%</title></rect>
+<rect x="195" y="332" width="48" height="30" fill="#48b28c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.10, λ=4.5, MAP@10=72.2454%</title></rect>
+<rect x="243" y="332" width="48" height="30" fill="#49b28c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.15, λ=4.5, MAP@10=72.2501%</title></rect>
+<rect x="291" y="332" width="48" height="30" fill="#38ac8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.20, λ=4.5, MAP@10=72.1812%</title></rect>
+<rect x="339" y="332" width="48" height="30" fill="#43b08c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.25, λ=4.5, MAP@10=72.2232%</title></rect>
+<rect x="387" y="332" width="48" height="30" fill="#77c589" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.30, λ=4.5, MAP@10=72.4402%</title></rect>
+<rect x="435" y="332" width="48" height="30" fill="#52b68b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.35, λ=4.5, MAP@10=72.2881%</title></rect>
+<rect x="483" y="332" width="48" height="30" fill="#67be8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.40, λ=4.5, MAP@10=72.3763%</title></rect>
+<rect x="531" y="332" width="48" height="30" fill="#73c389" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.45, λ=4.5, MAP@10=72.4267%</title></rect>
+<rect x="579" y="332" width="48" height="30" fill="#7bc688" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.50, λ=4.5, MAP@10=72.4595%</title></rect>
+<rect x="627" y="332" width="48" height="30" fill="#6ec189" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.55, λ=4.5, MAP@10=72.4036%</title></rect>
+<rect x="675" y="332" width="48" height="30" fill="#7ec788" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.60, λ=4.5, MAP@10=72.4713%</title></rect>
+<rect x="723" y="332" width="48" height="30" fill="#89cc88" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.65, λ=4.5, MAP@10=72.5162%</title></rect>
+<rect x="771" y="332" width="48" height="30" fill="#b0d582" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.70, λ=4.5, MAP@10=72.6810%</title></rect>
+<rect x="819" y="332" width="48" height="30" fill="#a3d384" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.75, λ=4.5, MAP@10=72.6260%</title></rect>
+<rect x="867" y="332" width="48" height="30" fill="#abd483" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.80, λ=4.5, MAP@10=72.6597%</title></rect>
+<rect x="915" y="332" width="48" height="30" fill="#abd483" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.85, λ=4.5, MAP@10=72.6584%</title></rect>
+<rect x="963" y="332" width="48" height="30" fill="#8fce87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.90, λ=4.5, MAP@10=72.5400%</title></rect>
+<rect x="1011" y="332" width="48" height="30" fill="#b7d681" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.95, λ=4.5, MAP@10=72.7099%</title></rect>
+<rect x="1059" y="332" width="48" height="30" fill="#b6d681" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=1.00, λ=4.5, MAP@10=72.7052%</title></rect>
+<text x="84" y="382.0" font-size="15" text-anchor="end" font-weight="600" fill="#10293d" >4.0</text>
+<rect x="99" y="362" width="48" height="30" fill="#22978c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.00, λ=4.0, MAP@10=71.9718%</title></rect>
+<rect x="147" y="362" width="48" height="30" fill="#4fb58b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.05, λ=4.0, MAP@10=72.2755%</title></rect>
+<rect x="195" y="362" width="48" height="30" fill="#6cc089" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.10, λ=4.0, MAP@10=72.3966%</title></rect>
+<rect x="243" y="362" width="48" height="30" fill="#4cb48b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.15, λ=4.0, MAP@10=72.2645%</title></rect>
+<rect x="291" y="362" width="48" height="30" fill="#39ac8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.20, λ=4.0, MAP@10=72.1822%</title></rect>
+<rect x="339" y="362" width="48" height="30" fill="#45b18c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.25, λ=4.0, MAP@10=72.2334%</title></rect>
+<rect x="340" y="363" width="46" height="28" fill="none" stroke="white" stroke-width="4" />
+<rect x="340" y="363" width="46" height="28" fill="none" stroke="#10293d" stroke-width="2" />
+<text x="363.0" y="381.0" font-size="12" text-anchor="middle" font-weight="700" fill="#10293d" >72.23</text>
+<rect x="387" y="362" width="48" height="30" fill="#78c589" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.30, λ=4.0, MAP@10=72.4459%</title></rect>
+<rect x="435" y="362" width="48" height="30" fill="#64bd8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.35, λ=4.0, MAP@10=72.3620%</title></rect>
+<rect x="483" y="362" width="48" height="30" fill="#71c289" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.40, λ=4.0, MAP@10=72.4171%</title></rect>
+<rect x="531" y="362" width="48" height="30" fill="#88cb88" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.45, λ=4.0, MAP@10=72.5122%</title></rect>
+<rect x="579" y="362" width="48" height="30" fill="#70c289" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.50, λ=4.0, MAP@10=72.4136%</title></rect>
+<rect x="627" y="362" width="48" height="30" fill="#add583" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.55, λ=4.0, MAP@10=72.6689%</title></rect>
+<rect x="675" y="362" width="48" height="30" fill="#99d186" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.60, λ=4.0, MAP@10=72.5837%</title></rect>
+<rect x="723" y="362" width="48" height="30" fill="#93cf87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.65, λ=4.0, MAP@10=72.5580%</title></rect>
+<rect x="771" y="362" width="48" height="30" fill="#add583" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.70, λ=4.0, MAP@10=72.6686%</title></rect>
+<rect x="819" y="362" width="48" height="30" fill="#b6d681" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.75, λ=4.0, MAP@10=72.7076%</title></rect>
+<rect x="867" y="362" width="48" height="30" fill="#aad483" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.80, λ=4.0, MAP@10=72.6543%</title></rect>
+<rect x="915" y="362" width="48" height="30" fill="#a1d285" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.85, λ=4.0, MAP@10=72.6192%</title></rect>
+<rect x="963" y="362" width="48" height="30" fill="#a2d284" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.90, λ=4.0, MAP@10=72.6226%</title></rect>
+<rect x="1011" y="362" width="48" height="30" fill="#a2d284" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.95, λ=4.0, MAP@10=72.6230%</title></rect>
+<rect x="1059" y="362" width="48" height="30" fill="#84ca88" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=1.00, λ=4.0, MAP@10=72.4966%</title></rect>
+<text x="84" y="412.0" font-size="15" text-anchor="end" font-weight="400" fill="#10293d" >3.5</text>
+<rect x="99" y="392" width="48" height="30" fill="#229b8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.00, λ=3.5, MAP@10=72.0060%</title></rect>
+<rect x="147" y="392" width="48" height="30" fill="#37ab8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.05, λ=3.5, MAP@10=72.1733%</title></rect>
+<rect x="195" y="392" width="48" height="30" fill="#77c589" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.10, λ=3.5, MAP@10=72.4418%</title></rect>
+<rect x="243" y="392" width="48" height="30" fill="#6ec189" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.15, λ=3.5, MAP@10=72.4054%</title></rect>
+<rect x="291" y="392" width="48" height="30" fill="#3aac8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.20, λ=3.5, MAP@10=72.1872%</title></rect>
+<rect x="339" y="392" width="48" height="30" fill="#47b28c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.25, λ=3.5, MAP@10=72.2421%</title></rect>
+<rect x="387" y="392" width="48" height="30" fill="#76c489" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.30, λ=3.5, MAP@10=72.4383%</title></rect>
+<rect x="435" y="392" width="48" height="30" fill="#71c289" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.35, λ=3.5, MAP@10=72.4180%</title></rect>
+<rect x="483" y="392" width="48" height="30" fill="#7fc888" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.40, λ=3.5, MAP@10=72.4762%</title></rect>
+<rect x="531" y="392" width="48" height="30" fill="#9cd185" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.45, λ=3.5, MAP@10=72.5985%</title></rect>
+<rect x="579" y="392" width="48" height="30" fill="#a8d484" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.50, λ=3.5, MAP@10=72.6470%</title></rect>
+<rect x="627" y="392" width="48" height="30" fill="#bad781" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.55, λ=3.5, MAP@10=72.7254%</title></rect>
+<rect x="675" y="392" width="48" height="30" fill="#b4d682" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.60, λ=3.5, MAP@10=72.6969%</title></rect>
+<rect x="723" y="392" width="48" height="30" fill="#c0d880" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.65, λ=3.5, MAP@10=72.7476%</title></rect>
+<rect x="771" y="392" width="48" height="30" fill="#d4dc7d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.70, λ=3.5, MAP@10=72.8327%</title></rect>
+<rect x="819" y="392" width="48" height="30" fill="#b7d781" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.75, λ=3.5, MAP@10=72.7123%</title></rect>
+<rect x="867" y="392" width="48" height="30" fill="#b2d582" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.80, λ=3.5, MAP@10=72.6890%</title></rect>
+<rect x="915" y="392" width="48" height="30" fill="#a6d384" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.85, λ=3.5, MAP@10=72.6405%</title></rect>
+<rect x="963" y="392" width="48" height="30" fill="#a2d285" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.90, λ=3.5, MAP@10=72.6202%</title></rect>
+<rect x="1011" y="392" width="48" height="30" fill="#b7d781" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.95, λ=3.5, MAP@10=72.7118%</title></rect>
+<rect x="1059" y="392" width="48" height="30" fill="#85ca88" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=1.00, λ=3.5, MAP@10=72.5001%</title></rect>
+<text x="84" y="442.0" font-size="15" text-anchor="end" font-weight="400" fill="#10293d" >3.0</text>
+<rect x="99" y="422" width="48" height="30" fill="#32a98d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.00, λ=3.0, MAP@10=72.1556%</title></rect>
+<rect x="147" y="422" width="48" height="30" fill="#42b08c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.05, λ=3.0, MAP@10=72.2218%</title></rect>
+<rect x="195" y="422" width="48" height="30" fill="#62bc8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.10, λ=3.0, MAP@10=72.3547%</title></rect>
+<rect x="243" y="422" width="48" height="30" fill="#80c888" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.15, λ=3.0, MAP@10=72.4789%</title></rect>
+<rect x="291" y="422" width="48" height="30" fill="#a9d483" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.20, λ=3.0, MAP@10=72.6500%</title></rect>
+<rect x="339" y="422" width="48" height="30" fill="#78c589" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.25, λ=3.0, MAP@10=72.4465%</title></rect>
+<rect x="387" y="422" width="48" height="30" fill="#7fc888" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.30, λ=3.0, MAP@10=72.4759%</title></rect>
+<rect x="435" y="422" width="48" height="30" fill="#61bc8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.35, λ=3.0, MAP@10=72.3486%</title></rect>
+<rect x="483" y="422" width="48" height="30" fill="#84ca88" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.40, λ=3.0, MAP@10=72.4952%</title></rect>
+<rect x="531" y="422" width="48" height="30" fill="#9bd186" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.45, λ=3.0, MAP@10=72.5907%</title></rect>
+<rect x="579" y="422" width="48" height="30" fill="#aad483" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.50, λ=3.0, MAP@10=72.6563%</title></rect>
+<rect x="627" y="422" width="48" height="30" fill="#add483" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.55, λ=3.0, MAP@10=72.6673%</title></rect>
+<rect x="675" y="422" width="48" height="30" fill="#aed583" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.60, λ=3.0, MAP@10=72.6750%</title></rect>
+<rect x="723" y="422" width="48" height="30" fill="#bcd880" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.65, λ=3.0, MAP@10=72.7343%</title></rect>
+<rect x="771" y="422" width="48" height="30" fill="#a2d284" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.70, λ=3.0, MAP@10=72.6208%</title></rect>
+<rect x="819" y="422" width="48" height="30" fill="#bfd880" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.75, λ=3.0, MAP@10=72.7435%</title></rect>
+<rect x="867" y="422" width="48" height="30" fill="#bbd781" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.80, λ=3.0, MAP@10=72.7270%</title></rect>
+<rect x="915" y="422" width="48" height="30" fill="#9ed285" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.85, λ=3.0, MAP@10=72.6066%</title></rect>
+<rect x="963" y="422" width="48" height="30" fill="#9cd185" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.90, λ=3.0, MAP@10=72.5978%</title></rect>
+<rect x="1011" y="422" width="48" height="30" fill="#9cd185" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.95, λ=3.0, MAP@10=72.5949%</title></rect>
+<rect x="1059" y="422" width="48" height="30" fill="#87cb88" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=1.00, λ=3.0, MAP@10=72.5077%</title></rect>
+<text x="84" y="472.0" font-size="15" text-anchor="end" font-weight="400" fill="#10293d" >2.5</text>
+<rect x="99" y="452" width="48" height="30" fill="#49b28c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.00, λ=2.5, MAP@10=72.2508%</title></rect>
+<rect x="147" y="452" width="48" height="30" fill="#46b18c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.05, λ=2.5, MAP@10=72.2390%</title></rect>
+<rect x="195" y="452" width="48" height="30" fill="#8fce87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.10, λ=2.5, MAP@10=72.5419%</title></rect>
+<rect x="243" y="452" width="48" height="30" fill="#7cc688" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.15, λ=2.5, MAP@10=72.4605%</title></rect>
+<rect x="291" y="452" width="48" height="30" fill="#b2d682" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.20, λ=2.5, MAP@10=72.6920%</title></rect>
+<rect x="339" y="452" width="48" height="30" fill="#99d186" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.25, λ=2.5, MAP@10=72.5857%</title></rect>
+<rect x="387" y="452" width="48" height="30" fill="#80c888" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.30, λ=2.5, MAP@10=72.4790%</title></rect>
+<rect x="435" y="452" width="48" height="30" fill="#6dc189" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.35, λ=2.5, MAP@10=72.3986%</title></rect>
+<rect x="483" y="452" width="48" height="30" fill="#9cd185" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.40, λ=2.5, MAP@10=72.5948%</title></rect>
+<rect x="531" y="452" width="48" height="30" fill="#9cd185" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.45, λ=2.5, MAP@10=72.5958%</title></rect>
+<rect x="579" y="452" width="48" height="30" fill="#9cd185" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.50, λ=2.5, MAP@10=72.5971%</title></rect>
+<rect x="627" y="452" width="48" height="30" fill="#a7d384" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.55, λ=2.5, MAP@10=72.6430%</title></rect>
+<rect x="675" y="452" width="48" height="30" fill="#a0d285" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.60, λ=2.5, MAP@10=72.6121%</title></rect>
+<rect x="723" y="452" width="48" height="30" fill="#afd582" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.65, λ=2.5, MAP@10=72.6776%</title></rect>
+<rect x="771" y="452" width="48" height="30" fill="#acd483" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.70, λ=2.5, MAP@10=72.6630%</title></rect>
+<rect x="819" y="452" width="48" height="30" fill="#bbd781" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.75, λ=2.5, MAP@10=72.7272%</title></rect>
+<rect x="867" y="452" width="48" height="30" fill="#b6d681" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.80, λ=2.5, MAP@10=72.7082%</title></rect>
+<rect x="915" y="452" width="48" height="30" fill="#b6d681" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.85, λ=2.5, MAP@10=72.7066%</title></rect>
+<rect x="963" y="452" width="48" height="30" fill="#a3d384" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.90, λ=2.5, MAP@10=72.6279%</title></rect>
+<rect x="1011" y="452" width="48" height="30" fill="#9ed285" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.95, λ=2.5, MAP@10=72.6054%</title></rect>
+<rect x="1059" y="452" width="48" height="30" fill="#74c489" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=1.00, λ=2.5, MAP@10=72.4310%</title></rect>
+<text x="84" y="502.0" font-size="15" text-anchor="end" font-weight="400" fill="#10293d" >2.0</text>
+<rect x="99" y="482" width="48" height="30" fill="#78c589" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.00, λ=2.0, MAP@10=72.4466%</title></rect>
+<rect x="147" y="482" width="48" height="30" fill="#6cc089" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.05, λ=2.0, MAP@10=72.3969%</title></rect>
+<rect x="195" y="482" width="48" height="30" fill="#5ebb8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.10, λ=2.0, MAP@10=72.3365%</title></rect>
+<rect x="243" y="482" width="48" height="30" fill="#9cd185" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.15, λ=2.0, MAP@10=72.5976%</title></rect>
+<rect x="291" y="482" width="48" height="30" fill="#dfdf7b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.20, λ=2.0, MAP@10=72.8825%</title></rect>
+<rect x="339" y="482" width="48" height="30" fill="#d8dd7c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.25, λ=2.0, MAP@10=72.8531%</title></rect>
+<rect x="387" y="482" width="48" height="30" fill="#bcd881" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.30, λ=2.0, MAP@10=72.7323%</title></rect>
+<rect x="435" y="482" width="48" height="30" fill="#98d086" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.35, λ=2.0, MAP@10=72.5804%</title></rect>
+<rect x="483" y="482" width="48" height="30" fill="#86cb88" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.40, λ=2.0, MAP@10=72.5045%</title></rect>
+<rect x="531" y="482" width="48" height="30" fill="#7ac688" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.45, λ=2.0, MAP@10=72.4544%</title></rect>
+<rect x="579" y="482" width="48" height="30" fill="#77c589" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.50, λ=2.0, MAP@10=72.4417%</title></rect>
+<rect x="627" y="482" width="48" height="30" fill="#88cb88" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.55, λ=2.0, MAP@10=72.5131%</title></rect>
+<rect x="675" y="482" width="48" height="30" fill="#9ed285" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.60, λ=2.0, MAP@10=72.6038%</title></rect>
+<rect x="723" y="482" width="48" height="30" fill="#b5d682" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.65, λ=2.0, MAP@10=72.7017%</title></rect>
+<rect x="771" y="482" width="48" height="30" fill="#a7d384" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.70, λ=2.0, MAP@10=72.6416%</title></rect>
+<rect x="819" y="482" width="48" height="30" fill="#bcd881" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.75, λ=2.0, MAP@10=72.7322%</title></rect>
+<rect x="867" y="482" width="48" height="30" fill="#a7d384" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.80, λ=2.0, MAP@10=72.6420%</title></rect>
+<rect x="915" y="482" width="48" height="30" fill="#acd483" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.85, λ=2.0, MAP@10=72.6644%</title></rect>
+<rect x="963" y="482" width="48" height="30" fill="#a0d285" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.90, λ=2.0, MAP@10=72.6154%</title></rect>
+<rect x="1011" y="482" width="48" height="30" fill="#4fb58b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.95, λ=2.0, MAP@10=72.2748%</title></rect>
+<rect x="1059" y="482" width="48" height="30" fill="#37ab8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=1.00, λ=2.0, MAP@10=72.1747%</title></rect>
+<text x="84" y="532.0" font-size="15" text-anchor="end" font-weight="400" fill="#10293d" >1.5</text>
+<rect x="99" y="512" width="48" height="30" fill="#79c589" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.00, λ=1.5, MAP@10=72.4488%</title></rect>
+<rect x="147" y="512" width="48" height="30" fill="#92cf87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.05, λ=1.5, MAP@10=72.5521%</title></rect>
+<rect x="195" y="512" width="48" height="30" fill="#a7d384" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.10, λ=1.5, MAP@10=72.6419%</title></rect>
+<rect x="243" y="512" width="48" height="30" fill="#65be8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.15, λ=1.5, MAP@10=72.3682%</title></rect>
+<rect x="291" y="512" width="48" height="30" fill="#b6d681" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.20, λ=1.5, MAP@10=72.7052%</title></rect>
+<rect x="339" y="512" width="48" height="30" fill="#c2d980" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.25, λ=1.5, MAP@10=72.7577%</title></rect>
+<rect x="387" y="512" width="48" height="30" fill="#fae477" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.30, λ=1.5, MAP@10=72.9968%</title></rect>
+<text x="411.0" y="531.0" font-size="12" text-anchor="middle" font-weight="700" fill="#10293d" >73.00</text>
+<rect x="435" y="512" width="48" height="30" fill="#81c888" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.35, λ=1.5, MAP@10=72.4818%</title></rect>
+<rect x="483" y="512" width="48" height="30" fill="#6bc089" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.40, λ=1.5, MAP@10=72.3898%</title></rect>
+<rect x="531" y="512" width="48" height="30" fill="#58b88b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.45, λ=1.5, MAP@10=72.3144%</title></rect>
+<rect x="579" y="512" width="48" height="30" fill="#68bf8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.50, λ=1.5, MAP@10=72.3783%</title></rect>
+<rect x="627" y="512" width="48" height="30" fill="#78c589" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.55, λ=1.5, MAP@10=72.4464%</title></rect>
+<rect x="675" y="512" width="48" height="30" fill="#67be8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.60, λ=1.5, MAP@10=72.3748%</title></rect>
+<rect x="723" y="512" width="48" height="30" fill="#9bd186" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.65, λ=1.5, MAP@10=72.5910%</title></rect>
+<rect x="771" y="512" width="48" height="30" fill="#8dce87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.70, λ=1.5, MAP@10=72.5347%</title></rect>
+<rect x="819" y="512" width="48" height="30" fill="#81c888" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.75, λ=1.5, MAP@10=72.4814%</title></rect>
+<rect x="867" y="512" width="48" height="30" fill="#38ac8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.80, λ=1.5, MAP@10=72.1794%</title></rect>
+<rect x="915" y="512" width="48" height="30" fill="#43b08c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.85, λ=1.5, MAP@10=72.2249%</title></rect>
+<rect x="963" y="512" width="48" height="30" fill="#46b18c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.90, λ=1.5, MAP@10=72.2370%</title></rect>
+<rect x="1011" y="512" width="48" height="30" fill="#65be8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.95, λ=1.5, MAP@10=72.3681%</title></rect>
+<rect x="1059" y="512" width="48" height="30" fill="#41af8c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=1.00, λ=1.5, MAP@10=72.2159%</title></rect>
+<text x="84" y="562.0" font-size="15" text-anchor="end" font-weight="400" fill="#10293d" >1.0</text>
+<rect x="99" y="542" width="48" height="30" fill="#71c289" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.00, λ=1.0, MAP@10=72.4178%</title></rect>
+<rect x="147" y="542" width="48" height="30" fill="#7fc888" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.05, λ=1.0, MAP@10=72.4759%</title></rect>
+<rect x="195" y="542" width="48" height="30" fill="#59b98b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.10, λ=1.0, MAP@10=72.3148%</title></rect>
+<rect x="243" y="542" width="48" height="30" fill="#94d087" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.15, λ=1.0, MAP@10=72.5625%</title></rect>
+<rect x="291" y="542" width="48" height="30" fill="#cada7e" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.20, λ=1.0, MAP@10=72.7937%</title></rect>
+<rect x="339" y="542" width="48" height="30" fill="#d2dc7d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.25, λ=1.0, MAP@10=72.8263%</title></rect>
+<rect x="387" y="542" width="48" height="30" fill="#f5e378" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.30, λ=1.0, MAP@10=72.9754%</title></rect>
+<rect x="435" y="542" width="48" height="30" fill="#b9d781" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.35, λ=1.0, MAP@10=72.7219%</title></rect>
+<rect x="483" y="542" width="48" height="30" fill="#70c289" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.40, λ=1.0, MAP@10=72.4146%</title></rect>
+<rect x="531" y="542" width="48" height="30" fill="#70c289" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.45, λ=1.0, MAP@10=72.4131%</title></rect>
+<rect x="579" y="542" width="48" height="30" fill="#3fae8c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.50, λ=1.0, MAP@10=72.2097%</title></rect>
+<rect x="627" y="542" width="48" height="30" fill="#63bd8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.55, λ=1.0, MAP@10=72.3578%</title></rect>
+<rect x="675" y="542" width="48" height="30" fill="#61bc8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.60, λ=1.0, MAP@10=72.3499%</title></rect>
+<rect x="723" y="542" width="48" height="30" fill="#78c589" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.65, λ=1.0, MAP@10=72.4450%</title></rect>
+<rect x="771" y="542" width="48" height="30" fill="#53b68b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.70, λ=1.0, MAP@10=72.2900%</title></rect>
+<rect x="819" y="542" width="48" height="30" fill="#a6d384" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.75, λ=1.0, MAP@10=72.6392%</title></rect>
+<rect x="867" y="542" width="48" height="30" fill="#8fce87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.80, λ=1.0, MAP@10=72.5418%</title></rect>
+<rect x="915" y="542" width="48" height="30" fill="#74c389" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.85, λ=1.0, MAP@10=72.4293%</title></rect>
+<rect x="963" y="542" width="48" height="30" fill="#5fbb8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.90, λ=1.0, MAP@10=72.3437%</title></rect>
+<rect x="1011" y="542" width="48" height="30" fill="#5cba8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.95, λ=1.0, MAP@10=72.3290%</title></rect>
+<rect x="1059" y="542" width="48" height="30" fill="#249f8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=1.00, λ=1.0, MAP@10=72.0496%</title></rect>
+<text x="84" y="592.0" font-size="15" text-anchor="end" font-weight="400" fill="#10293d" >0.5</text>
+<rect x="99" y="572" width="48" height="30" fill="#34aa8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.00, λ=0.5, MAP@10=72.1612%</title></rect>
+<rect x="147" y="572" width="48" height="30" fill="#28a58e" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.05, λ=0.5, MAP@10=72.1138%</title></rect>
+<rect x="195" y="572" width="48" height="30" fill="#36ab8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.10, λ=0.5, MAP@10=72.1726%</title></rect>
+<rect x="243" y="572" width="48" height="30" fill="#52b68b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.15, λ=0.5, MAP@10=72.2867%</title></rect>
+<rect x="291" y="572" width="48" height="30" fill="#8bcc87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.20, λ=0.5, MAP@10=72.5234%</title></rect>
+<rect x="339" y="572" width="48" height="30" fill="#c5d97f" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.25, λ=0.5, MAP@10=72.7723%</title></rect>
+<rect x="387" y="572" width="48" height="30" fill="#b9d781" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.30, λ=0.5, MAP@10=72.7208%</title></rect>
+<rect x="435" y="572" width="48" height="30" fill="#abd483" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.35, λ=0.5, MAP@10=72.6583%</title></rect>
+<rect x="483" y="572" width="48" height="30" fill="#c1d880" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.40, λ=0.5, MAP@10=72.7531%</title></rect>
+<rect x="531" y="572" width="48" height="30" fill="#9fd285" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.45, λ=0.5, MAP@10=72.6088%</title></rect>
+<rect x="579" y="572" width="48" height="30" fill="#92cf87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.50, λ=0.5, MAP@10=72.5534%</title></rect>
+<rect x="627" y="572" width="48" height="30" fill="#77c589" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.55, λ=0.5, MAP@10=72.4434%</title></rect>
+<rect x="675" y="572" width="48" height="30" fill="#74c389" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.60, λ=0.5, MAP@10=72.4293%</title></rect>
+<rect x="723" y="572" width="48" height="30" fill="#69bf8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.65, λ=0.5, MAP@10=72.3830%</title></rect>
+<rect x="771" y="572" width="48" height="30" fill="#77c589" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.70, λ=0.5, MAP@10=72.4429%</title></rect>
+<rect x="819" y="572" width="48" height="30" fill="#3cad8c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.75, λ=0.5, MAP@10=72.1970%</title></rect>
+<rect x="867" y="572" width="48" height="30" fill="#36ab8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.80, λ=0.5, MAP@10=72.1716%</title></rect>
+<rect x="915" y="572" width="48" height="30" fill="#30a88d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.85, λ=0.5, MAP@10=72.1467%</title></rect>
+<rect x="963" y="572" width="48" height="30" fill="#28a58e" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.90, λ=0.5, MAP@10=72.1130%</title></rect>
+<rect x="1011" y="572" width="48" height="30" fill="#1b8188" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.95, λ=0.5, MAP@10=71.7371%</title></rect>
+<rect x="1059" y="572" width="48" height="30" fill="#1e6485" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=1.00, λ=0.5, MAP@10=71.4446%</title></rect>
+<text x="84" y="622.0" font-size="15" text-anchor="end" font-weight="400" fill="#10293d" >0.0</text>
+<rect x="99" y="602" width="48" height="30" fill="#1d888a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.00, λ=0.0, MAP@10=71.8137%</title></rect>
+<rect x="147" y="602" width="48" height="30" fill="#1a7a87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.05, λ=0.0, MAP@10=71.6706%</title></rect>
+<rect x="195" y="602" width="48" height="30" fill="#1e898a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.10, λ=0.0, MAP@10=71.8193%</title></rect>
+<rect x="243" y="602" width="48" height="30" fill="#32a98d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.15, λ=0.0, MAP@10=72.1557%</title></rect>
+<rect x="291" y="602" width="48" height="30" fill="#34aa8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.20, λ=0.0, MAP@10=72.1627%</title></rect>
+<rect x="339" y="602" width="48" height="30" fill="#28a58e" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.25, λ=0.0, MAP@10=72.1133%</title></rect>
+<rect x="387" y="602" width="48" height="30" fill="#69bf8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.30, λ=0.0, MAP@10=72.3827%</title></rect>
+<rect x="435" y="602" width="48" height="30" fill="#6ec189" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.35, λ=0.0, MAP@10=72.4035%</title></rect>
+<rect x="483" y="602" width="48" height="30" fill="#74c489" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.40, λ=0.0, MAP@10=72.4302%</title></rect>
+<rect x="531" y="602" width="48" height="30" fill="#95d086" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.45, λ=0.0, MAP@10=72.5687%</title></rect>
+<rect x="579" y="602" width="48" height="30" fill="#94d087" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.50, λ=0.0, MAP@10=72.5632%</title></rect>
+<rect x="627" y="602" width="48" height="30" fill="#239e8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.55, λ=0.0, MAP@10=72.0434%</title></rect>
+<rect x="675" y="602" width="48" height="30" fill="#239e8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.60, λ=0.0, MAP@10=72.0422%</title></rect>
+<rect x="723" y="602" width="48" height="30" fill="#22978c" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.65, λ=0.0, MAP@10=71.9710%</title></rect>
+<rect x="771" y="602" width="48" height="30" fill="#239d8d" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.70, λ=0.0, MAP@10=72.0321%</title></rect>
+<rect x="819" y="602" width="48" height="30" fill="#20918b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.75, λ=0.0, MAP@10=71.9079%</title></rect>
+<rect x="867" y="602" width="48" height="30" fill="#1e8b8a" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.80, λ=0.0, MAP@10=71.8399%</title></rect>
+<rect x="915" y="602" width="48" height="30" fill="#1a7b87" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.85, λ=0.0, MAP@10=71.6762%</title></rect>
+<rect x="963" y="602" width="48" height="30" fill="#205d85" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.90, λ=0.0, MAP@10=71.3697%</title></rect>
+<rect x="1011" y="602" width="48" height="30" fill="#215a84" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=0.95, λ=0.0, MAP@10=71.3423%</title></rect>
+<rect x="1059" y="602" width="48" height="30" fill="#23386b" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"><title>β=1.00, λ=0.0, MAP@10=70.9533%</title></rect>
+<text x="123.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.00</text>
+<text x="171.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.05</text>
+<text x="219.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.10</text>
+<text x="267.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.15</text>
+<text x="315.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.20</text>
+<text x="363.0" y="657" font-size="14" text-anchor="middle" font-weight="700" fill="#10293d" >0.25</text>
+<text x="411.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.30</text>
+<text x="459.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.35</text>
+<text x="507.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.40</text>
+<text x="555.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.45</text>
+<text x="603.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.50</text>
+<text x="651.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.55</text>
+<text x="699.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.60</text>
+<text x="747.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.65</text>
+<text x="795.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.70</text>
+<text x="843.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.75</text>
+<text x="891.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.80</text>
+<text x="939.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.85</text>
+<text x="987.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.90</text>
+<text x="1035.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >0.95</text>
+<text x="1083.0" y="657" font-size="14" text-anchor="middle" font-weight="400" fill="#10293d" >1.00</text>
+<text x="603.0" y="693" font-size="18" text-anchor="middle" font-weight="600" fill="#10293d" >Joint 权重 β</text>
+<text x="0" y="0" font-size="18" text-anchor="middle" font-weight="600" fill="#10293d" transform="translate(31,377.0) rotate(-90)">检索先验权重 λ</text>
+<rect x="243" y="302" width="240" height="150" fill="none" stroke="white" stroke-width="3.5" />
+<rect x="243" y="302" width="240" height="150" fill="none" stroke="#10293d" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="1140" y="122" width="19" height="510" fill="url(#bar)"/>
+<path d="M1160 122.0h6" stroke="#425b6c"/>
+<text x="1171" y="127.0" font-size="14" text-anchor="start" font-weight="400" fill="#10293d" >73.00</text>
+<path d="M1160 178.66666666666666h6" stroke="#425b6c"/>
+<text x="1171" y="183.66666666666666" font-size="14" text-anchor="start" font-weight="400" fill="#10293d" >72.75</text>
+<path d="M1160 235.33333333333331h6" stroke="#425b6c"/>
+<text x="1171" y="240.33333333333331" font-size="14" text-anchor="start" font-weight="400" fill="#10293d" >72.50</text>
+<path d="M1160 292.0h6" stroke="#425b6c"/>
+<text x="1171" y="297.0" font-size="14" text-anchor="start" font-weight="400" fill="#10293d" >72.25</text>
+<path d="M1160 348.66666666666663h6" stroke="#425b6c"/>
+<text x="1171" y="353.66666666666663" font-size="14" text-anchor="start" font-weight="400" fill="#10293d" >72.00</text>
+<path d="M1160 405.33333333333337h6" stroke="#425b6c"/>
+<text x="1171" y="410.33333333333337" font-size="14" text-anchor="start" font-weight="400" fill="#10293d" >71.75</text>
+<path d="M1160 462.0h6" stroke="#425b6c"/>
+<text x="1171" y="467.0" font-size="14" text-anchor="start" font-weight="400" fill="#10293d" >71.50</text>
+<path d="M1160 518.6666666666667h6" stroke="#425b6c"/>
+<text x="1171" y="523.6666666666667" font-size="14" text-anchor="start" font-weight="400" fill="#10293d" >71.25</text>
+<path d="M1160 575.3333333333333h6" stroke="#425b6c"/>
+<text x="1171" y="580.3333333333333" font-size="14" text-anchor="start" font-weight="400" fill="#10293d" >71.00</text>
+<path d="M1160 632.0h6" stroke="#425b6c"/>
+<text x="1171" y="637.0" font-size="14" text-anchor="start" font-weight="400" fill="#10293d" >70.75</text>
+<path d="M42 717h1166" stroke="#ccdae1"/>
+<rect x="45" y="744" width="26" height="18" fill="none" stroke="#10293d" stroke-width="2" />
+<text x="84" y="759" font-size="16" text-anchor="start" font-weight="400" fill="#10293d" >冻结点  β = 0.25，λ = 4.0，MAP@10 = 72.23%</text>
+<rect x="597" y="744" width="26" height="18" fill="none" stroke="#10293d" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="636" y="759" font-size="16" text-anchor="start" font-weight="400" fill="#10293d" >局部邻域  25 组，MAP@10 范围 72.13%–72.65%</text>
+<text x="1208" y="759" font-size="16" text-anchor="end" font-weight="500" fill="#425b6c" >网格最高 73.00%</text>
+</g></svg>

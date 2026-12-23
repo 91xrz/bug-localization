@@ -108,6 +108,10 @@ def read_proofs(mode, split, rows, stage=None):
         from .ghrb_queue import EXTRA
         check((mode, split) == ('S3', 'ghrb'), 'GHRB supplement needs frozen Java candidates')
         names = (MAIN, *EXTRA)
+    elif stage in ('rq3-cached','rq3-controls'):
+        from .infer import CONTROLS
+        check((mode,split)==('S3','test'), 'Supplementary ablations use frozen S3 test inputs')
+        names = ('0.6B', *ARMS) if stage=='rq3-cached' else CONTROLS
     elif stage:
         check((mode,split) == ('S3','test') and stage in ('rq1','rq3'), 'Invalid intermediate replay')
         names = ('A', MAIN) if stage == 'rq1' else ('A','0.6B',*ARMS)

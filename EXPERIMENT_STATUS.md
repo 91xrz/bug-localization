@@ -34,7 +34,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-23T12:58:36+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-23T13:12:15+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -97,12 +97,12 @@
 |S2 逐块复核|已完成|1294 / 1294|`audit-S2-test.log`|`artifacts/work/audit/`|
 |S2-test-E5-20261203|已完成|1294 / 1294|`eval-S2-test-E5-20261203.log`|`artifacts/single/predictions/S2/test/E5-20261203/`|
 |S2 结构对照补充|已完成|1 / 1|`s2-analysis.log`|`results/s2-supplement/`|
-|Joint 入围宽度|待执行|0 / 1294|`rq3-width.log`|`artifacts/single/rq3-supplement/joint/`|
-|训练 NoScale-20261203|待执行|0 / 3|`fit-NoScale-20261203.log`|`artifacts/single/models/NoScale-20261203/`|
+|Joint 入围宽度|运行中|750 / 1294|`rq3-width.log`|`artifacts/single/rq3-supplement/joint/`|
+|训练 NoScale-20261203|运行中（第 1 轮，最近保存 360 条）|0 / 3|`fit-NoScale-20261203.log`|`artifacts/single/models/NoScale-20261203/`|
 |S3-test-NoScale-20261203|待执行|0 / 1294|`eval-S3-test-NoScale-20261203.log`|`artifacts/single/predictions/S3/test/NoScale-20261203/`|
 |训练 NoScale-20261204|待执行|0 / 3|`fit-NoScale-20261204.log`|`artifacts/single/models/NoScale-20261204/`|
 |S3-test-NoScale-20261204|待执行|0 / 1294|`eval-S3-test-NoScale-20261204.log`|`artifacts/single/predictions/S3/test/NoScale-20261204/`|
-|七项组合、纯 Max 与开发集热力图|待执行|0 / 1|`rq3-cached.log`|`results/rq3-supplement/`|
+|七项组合、纯 Max 与开发集热力图|已完成|1 / 1|`rq3-cached.log`|`results/rq3-supplement/`|
 |入围宽度与耗时|待执行|0 / 1|`rq3-width-results.log`|`results/rq3-supplement/`|
 |训练对照与统计复核|待执行|0 / 1|`rq3-analysis.log`|`results/rq3-supplement/`|
 
@@ -392,3 +392,10 @@
 - 选一组无 σ 的联合损失对照 NoScale，用原两种子各训练 3 轮并以第三轮评测。只将 KD 的除数改为 1，保留实测 RMS 校验、η=0.125 和 7,092 对带符号教师分差。首队列 `python -m hyrer.single.rq3_queue --lane 0 --device 1` 跑 20261203，第二队列 `--lane 1 --device 0` 先补入围宽度再跑 20261204。队列日志 `artifacts/logs/rq3-lane{0,1}.log`。
 - H=5 和 H=10 的准确率均复用原前十，H=5 单独计时。第 11–20、21–50 名各计一次新增 Joint。按实际可用文件数截断，前缀以外保留 Max 顺序。预设同宽去 Joint 对照。原组件 17 项增加 8 项，训练目标 9 项增加 15 项，分别重新计算族内 Holm 值。
 - 仅在 400 条开发报告对 β=0…1、λ=0…8 做描述性网格回放。固定原主模型和系数，保留所有网格点。离线输出独立写入 `results/rq3-supplement/`。
+
+## 2026-12-23 13:08 +08　原始分数回放与开发集敏感性
+
+- 0 号卡上的 Joint 扩展及 1 号卡上的 NoScale-20261203 训练正常运行。前五个文件只为测时而独立打分，H=5 指标仍从冻结的前十重放。原主实验与本轮 Joint 使用同一物理卡和相同批次设置。
+- `python -m hyrer.single.rq3_records` 核对 400 条开发报告及 1,294 条测试报告上原始 0.6B 和六个适配器的逐块 Max、文件顺序、原 Full、耗时与指纹，日志 `artifacts/logs/rq3-replay.log`。已用 `python -m hyrer.single.rq3_cached` 生成[七种组合及纯 Max 对照](results/rq3-supplement/cached.md)，日志 `artifacts/logs/rq3-cached.log`。
+- 新增 Joint-only MAP@10 73.9433%，NoMax 74.6439%，原有五行及各模型 Full 均与封存结果一致。E1、E3、E5 纯 Max 的双种子均值分别为 72.9735%、73.3942%、74.1945%。
+- [开发集网格](results/rq3-supplement/validation-grid.csv)全 357 项完成。原点 72.2334%，局部 25 项为 72.1339% 至 72.6500%。全网格最高 72.9968%，不据此改动主配置。[矢量热力图](results/rq3-supplement/validation-heatmap.pdf)已回读检查。
