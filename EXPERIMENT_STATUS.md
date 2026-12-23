@@ -30,7 +30,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-22T21:20:00+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-23T10:59:38+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -79,6 +79,11 @@
 |S1 检索|已完成|1294 / 1294|`index-S1.log`|`artifacts/work/retrieval/S1/test/`|
 |S1-test-E5-20261203|已完成|1294 / 1294|`eval-S1-test-E5-20261203.log`|`artifacts/single/predictions/S1/test/E5-20261203/`|
 |S1 逐块复核|已完成|1294 / 1294|`audit-S1-test.log`|`artifacts/work/audit/`|
+|S2 向量分片|待执行（已写 0 个分片）|0 / 1|`index-S2.log`|`artifacts/work/vectors/S2/test/`|
+|S2 检索|待执行|0 / 1294|`index-S2.log`|`artifacts/work/retrieval/S2/test/`|
+|S2-test-E5-20261203|待执行|0 / 1294|`eval-S2-test-E5-20261203.log`|`artifacts/single/predictions/S2/test/E5-20261203/`|
+|S2 逐块复核|待执行|0 / 1294|`audit-S2-test.log`|`artifacts/work/audit/`|
+|S2 结构对照补充|待执行|0 / 1|`s2-analysis.log`|`results/s2-supplement/`|
 |S3-ghrb-E5-20261203|已完成|134 / 134|`eval-S3-ghrb-E5-20261203.log`|`artifacts/single/predictions/S3/ghrb/E5-20261203/`|
 |RQ1 表格与统计|已完成|1 / 1|`analysis.log`|`results/blranker/rq1/`|
 |RQ2 表格与统计|已完成|1 / 1|`analysis.log`|`results/blranker/rq2/`|
@@ -335,3 +340,10 @@
 - `bash scripts/blranker_ghrb.sh --analysis` 已完成，见 `artifacts/logs/ghrb-analysis.log` 和 `artifacts/work/ghrb-supplement/complete.json`。独立复查 670 份排名、536 份计时与原始标签，见 `artifacts/logs/ghrb-audit-all.log`。先前的 4 项原始统计与出表值一致。五项校正中 E5 对通用 0.6B 的增益显著，差 4.291 个百分点，pH 为 0.01325。E5 对 E1 差 +1.825，对 4B 差 −0.060 个百分点，均未达显著。
 - `bash scripts/blranker_ghrb.sh --archive` 封存 859 个成员，160,348,160 字节，见 `artifacts/logs/ghrb-archive.log`、`artifacts/single/cache/blranker-ghrb-supplement.tar` 和 `artifacts/single/manifests/ghrb-supplement.json.gz`。[整包 SHA-256](docs/ghrb-supplement.sha256) 通过核对。未改写原核心实验四组归档。
 - `bash scripts/blranker_ghrb.sh --check-archives` 从 `58f15c1` 提交导出代码，禁用 GPU，从空目录重建 8 份 CSV 和 1 份 Markdown 表格，结果逐字节一致。见 `artifacts/logs/ghrb-reproduce.log`。补充与原实验各自的 `--check-results` 均通过。新增工作按阶段本地提交，未推送。
+
+## 2026-12-23 10:59 +08　S2 补充对照
+
+- 已复核原计划 §5.1、S3 切块指纹、1,294 条 SWE 测试输入、原报告向量、基础模型、开发集冻结记录与 E5-20261203 第三轮适配器。30 项冒烟测试和 `bash scripts/blranker_s2.sh --check` 通过。
+- 本次新增 S2 索引和 E5 重排。索引按 S0 正文、S1 加路径、S2 再加类名、S3 再加签名递进，统一保留原 S3 正文及物理边界，重排统一使用 S3 文本。仅 S2 重新编码、计算候选与先验。保留其他档位及全部外部基线结果。
+- 在查看 S2 结果前固定 `configs/s2-supplement.json`。S2 对 S1、S3 对 S2 各检验 A 和 Full 的逐报告 AP@10。将四项与原 RQ3 结构及评分项的 13 项原始检验合并后统一做 17 项 Holm 校正。原 13 项表格及原校正值保持不变。
+- 运行与续跑用 `bash scripts/blranker_s2.sh --predict --device 1`，队列日志 `artifacts/logs/s2-queue.log`，各阶段输出见进度表。待预测与 CPU 核验后单独发布至 `results/s2-supplement/`。

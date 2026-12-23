@@ -8,7 +8,7 @@ from hyrer.config import ROOT, read_json
 from hyrer.data.snapshot import sha256_file
 from hyrer.retrieval.ast_chunking import ASTChunker
 from hyrer.retrieval.candidates import test_role
-from hyrer.retrieval.chunking import format_chunk_text, format_prefix, span_id
+from hyrer.retrieval.chunking import PREFIX_MODES, format_chunk_text, format_prefix, span_id
 from hyrer.retrieval.embeddings import digest
 from hyrer.retrieval.languages import grammar_versions
 from .common import CFG, WORK, SPLITS, check, save, receipt, sha
@@ -33,7 +33,7 @@ def load_chunks(key):
 
 
 def render(chunk, mode):
-    check(mode in CFG['experiment']['prefix_modes'], mode)
+    check(mode in PREFIX_MODES, mode)
     fields = chunk['structure']['clipped_fields']
     index = format_chunk_text(format_prefix(fields,mode),chunk['code'])
     rerank = format_chunk_text(format_prefix(fields,'S3'),chunk['code'])

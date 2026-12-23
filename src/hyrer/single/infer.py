@@ -5,6 +5,7 @@ from time import perf_counter,time
 import torch
 
 from hyrer.config import ROOT, read_json
+from hyrer.retrieval.chunking import PREFIX_MODES
 from hyrer.data.snapshot import sha256_file
 from hyrer.evaluation.protocol import SWEProtocol
 from hyrer.pipeline import prepare_single_a
@@ -35,7 +36,7 @@ def allowed(mode,split,model):
     if split!='test':
         return False
     return ((mode=='S3' and model in (*CAPACITY,*ARMS)) or
-            (mode in ('S0','S1') and model==MAIN))
+            (mode in ('S0','S1','S2') and model==MAIN))
 
 
 def settings(mode,split,model):
@@ -230,7 +231,7 @@ def freeze():
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('mode',choices=('freeze','S3','S0','S1'))
+    p.add_argument('mode',choices=('freeze',*PREFIX_MODES))
     p.add_argument('split',nargs='?')
     p.add_argument('model',nargs='?')
     args=p.parse_args()

@@ -141,7 +141,7 @@ class Cohort:
         for i, ref in enumerate(self.refs):
             for name, series in self.cases.items():
                 r = series[i]
-                mode = name[:2] if name.startswith(('S0-', 'S1-')) else 'S3'
+                mode = name[:2] if name.startswith(('S0-', 'S1-', 'S2-')) else 'S3'
                 yield dict(position=ref['position'], dataset_row=ref['dataset_row'], method=name,
                            status=r['status'], input_sha256=self.records[mode][i]['input_sha256'],
                            first_rank=r['first_rank'] or None, first_path=r['first_path'],

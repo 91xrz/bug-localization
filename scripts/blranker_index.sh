@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONPATH=src HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
 export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONUNBUFFERED=1
-mode=${1:?S3, S0 or S1}
+mode=${1:?S3, S0, S1 or S2}
 shift
 for split in "$@"; do
   while [[ ! -s artifacts/work/chunks/$split.json ]]; do

@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 
 from hyrer.config import read_json
+from hyrer.retrieval.chunking import PREFIX_MODES
 from hyrer.data.snapshot import sha256_file
 from hyrer.reranking.evidence import file_packets
 from .common import EXP, SPLITS, check, reports, save
@@ -52,7 +53,7 @@ if __name__=='__main__':
     p.add_argument('split', choices=SPLITS)
     p.add_argument('dataset_row', type=int, help='Original zero-based dataset row')
     p.add_argument('output', type=Path, help='New directory, never overwrites an existing export')
-    p.add_argument('--mode', choices=EXP['prefix_modes'], default='S3')
+    p.add_argument('--mode', choices=PREFIX_MODES, default='S3')
     p.add_argument('--model', choices=(*ARMS,*EXP['capacity']))
     args = p.parse_args()
     export(args.mode,args.split,args.dataset_row,args.output,args.model)

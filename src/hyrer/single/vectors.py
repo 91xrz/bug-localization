@@ -7,10 +7,11 @@ from time import time, perf_counter
 import numpy as np
 
 from hyrer.config import ROOT, read_json
+from hyrer.retrieval.chunking import PREFIX_MODES
 from hyrer.data.snapshot import sha256_file
 from hyrer.retrieval.embeddings import LocalEmbedder, digest
 from .chunks import fingerprint, load_chunks, render, STORE
-from .common import CFG, WORK, SPLITS, EXP, check, save, sha, reports, receipt, atomic
+from .common import CFG, WORK, SPLITS, check, save, sha, reports, receipt, atomic
 from .legacy import sources, readonly, checked
 
 BASE=WORK/'vectors'
@@ -59,7 +60,7 @@ def read_shards(mode, split, *, include=True, arrays=True):
 
 
 def collect(mode, split):
-    # S0 and S1 only index files actually present on the fixed SWE test snapshots.
+    # S0 through S2 only index files present on the fixed SWE test snapshots.
     if mode=='S3':
         files=read_json(WORK/'inventory'/f'files-{split}.json.gz')
     else:
@@ -177,7 +178,7 @@ def build(mode, split):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('mode',choices=EXP['prefix_modes'])
+    p.add_argument('mode',choices=PREFIX_MODES)
     p.add_argument('split',choices=SPLITS)
     options=p.parse_args()
     build(options.mode,options.split)

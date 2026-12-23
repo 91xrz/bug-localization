@@ -1,0 +1,26 @@
+{
+  "name": "s2-supplement",
+  "split": "test",
+  "reports": 1294,
+  "mode": "S2",
+  "rerank_mode": "S3",
+  "main": "E5-20261203",
+  "epoch": 3,
+  "analysis": {
+    "extend": "rq3_components",
+    "family": "rq3_components_with_s2",
+    "add": [["S2-A", "S1-A"], ["A", "S2-A"], ["S2-Full", "S1-Full"], ["Full", "S2-Full"]]
+  },
+  "input_sha256": {
+    "results/blranker/manifest.json": "58201a947678007c5f4d69c6a4218702c37a3202090940143e3d0c3afb940f5d",
+    "data/splits/swe_full.json": "06d1e75dbc1e43b41ccdd4d7718e5e3658960a67f1575ceaf4e5d744b9f30f5b",
+    "artifacts/work/inventory/test.json.gz": "9e7fb555634bde12df5c881e00472b7aa5d7b121d732bb8a26f1afb328410396",
+    "artifacts/single/selection/frozen.json": "9cda4b744e82b39c28b3edfa1e32789024f683fe98350ed180cf8bd9608b5d64",
+    "artifacts/single/models/E5-20261203/epoch3/adapter.safetensors": "22ecbbff55d60d7a9f101baf863a8bdbd395b19f7a8a7cddb2550102cd834052"
+  },
+  "index_sha256": {
+    "artifacts/work/chunks/test.json": "6b20450d66c50d2d7dde38d9e04f67dc35d27ad3a5706af98458a0bbbeb01ed0",
+    "artifacts/work/vectors/S3/test/queries.json.gz": "fb5d76bd26a8a4f16686267d80a4ced0f9799deb4ea1716aded8433ef6894686",
+    "artifacts/work/vectors/S3/test/queries.npy": "a91b47fcd478e44a060fcd13e47c5b9834a15ca7268683753e41ce76ac9e1d70"
+  }
+}

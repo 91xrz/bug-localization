@@ -88,7 +88,8 @@ def refresh():
     add('开发集融合冻结',RUN/'selection','freeze',1,RUN/'selection/frozen.json',n=0)
     for name in ('A',*EXP['capacity'],*(f'{a}-{s}' for a in EXP['objectives'] for s in EXP['seeds'])):
         inference('S3','test',name)
-    for mode in ('S0','S1'):
+    s2=(WORK/'s2-supplement').is_dir()
+    for mode in (('S0','S1','S2') if s2 else ('S0','S1')):
         target=WORK/'vectors'/mode/'test'
         add(mode+' 向量分片',target,'index-'+mode,1,n=int((target/'complete.json').exists()),
             detail=f'（已写 {count(target)} 个分片）')
@@ -96,6 +97,9 @@ def refresh():
         add(mode+' 检索',root,'index-'+mode,1294,n=count(root/'inputs'))
         inference(mode,'test',EXP['main'])
         add(mode+' 逐块复核',WORK/'audit','audit-'+mode+'-test',1294,WORK/'audit'/f'{mode}-test.json',n=0)
+    if s2:
+        add('S2 结构对照补充',ROOT/'results/s2-supplement','s2-analysis',1,
+            WORK/'s2-supplement/complete.json',n=0)
     inference('S3','ghrb',EXP['main'])
     for rq in range(1,5):
         folder=ROOT/'results/blranker'/f'rq{rq}'

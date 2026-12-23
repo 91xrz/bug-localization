@@ -6,6 +6,7 @@ import multiprocessing
 from time import time
 
 from hyrer.config import read_json
+from hyrer.retrieval.chunking import PREFIX_MODES
 from hyrer.data.snapshot import sha256_file
 from hyrer.evaluation.protocol import score_ranking, SWEProtocol, FIELDS
 from hyrer.retrieval.embeddings import digest
@@ -24,7 +25,7 @@ STAGES = ('query', 'retrieval', 'max', 'joint', 'fusion', 'total')
 def models(mode, split):
     if mode == 'S3' and split == 'test':
         return (*CAPACITY, *(m for m in ARMS if m != MAIN))
-    check((mode, split) in [('S0', 'test'), ('S1', 'test'), ('S3', 'ghrb'),
+    check((mode, split) in [('S0', 'test'), ('S1', 'test'), ('S2', 'test'), ('S3', 'ghrb'),
                            ('S3', 'validation')], (mode, split))
     return (MAIN,)
 
@@ -229,7 +230,7 @@ def build(mode, split, workers=4, *, stage=None):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=EXP['prefix_modes'])
+    parser.add_argument('mode', choices=PREFIX_MODES)
     parser.add_argument('split', choices=('test', 'validation', 'ghrb'))
     args = parser.parse_args()
     build(args.mode, args.split)

@@ -9,6 +9,7 @@ from time import time
 import numpy as np
 
 from hyrer.config import read_json
+from hyrer.retrieval.chunking import PREFIX_MODES
 from hyrer.data.snapshot import sha256_file
 from hyrer.pipeline import validate_c
 from hyrer.retrieval import EXACT_BACKEND
@@ -16,7 +17,7 @@ from hyrer.retrieval.candidates import test_role
 from hyrer.retrieval.chunking import span_id
 from hyrer.retrieval.embeddings import digest
 from .chunks import fingerprint, load_chunks, render
-from .common import CFG, EXP, SPLITS, WORK, check, receipt, reports, save, sha
+from .common import CFG, SPLITS, WORK, check, receipt, reports, save, sha
 from .retrieve import DEST, identity, paths
 from .vectors import folder, previous, queries, read_shards
 
@@ -223,7 +224,7 @@ def supervision():
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('stage', choices=(*EXP['prefix_modes'], 'supervision'))
+    p.add_argument('stage', choices=(*PREFIX_MODES, 'supervision'))
     p.add_argument('splits', nargs='*')
     p.add_argument('--workers', type=int, default=5)
     args = p.parse_args()

@@ -5,6 +5,7 @@ import multiprocessing
 from time import time, perf_counter
 
 from hyrer.config import read_json
+from hyrer.retrieval.chunking import PREFIX_MODES
 from hyrer.data.snapshot import sha256_file
 from hyrer.pipeline import prepare_single_a, validate_c
 from hyrer.retrieval import EXACT_BACKEND
@@ -13,7 +14,7 @@ from hyrer.retrieval.candidates import test_role
 from hyrer.retrieval.embeddings import digest
 from hyrer.retrieval.vector import retrieve_exact
 from .chunks import load_chunks, render, fingerprint
-from .common import CFG, WORK, SPLITS, EXP, check, save, sha, reports, receipt
+from .common import CFG, WORK, SPLITS, check, save, sha, reports, receipt
 from .vectors import folder, previous, queries, read_shards
 
 DEST = WORK/'retrieval'
@@ -146,7 +147,7 @@ def build(mode,split,workers):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('mode',choices=EXP['prefix_modes'])
+    p.add_argument('mode',choices=PREFIX_MODES)
     p.add_argument('split',choices=SPLITS)
     p.add_argument('--workers',type=int,default=6)
     opt=p.parse_args()

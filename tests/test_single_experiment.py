@@ -33,14 +33,17 @@ class ExperimentTests(unittest.TestCase):
         cat={k:[(raw[k][0]['chunk_id'],1,1,i)] for i,k in enumerate(raw)}
         with patch('hyrer.single.retrieve.documents',side_effect=lambda k,m:[render(raw[k][0],m)]):
             inputs=[]
-            for mode in ('S0','S1','S3'):
+            for mode in ('S0','S1','S2','S3'):
                 scores,inp=assemble(sample,mode,cat,np.eye(2),query,np.array([1.,0.]))
                 inputs.append(inp['input'])
                 self.assertEqual(inp['input']['prior'],{'a.py':1.,'b.py':0.})
                 self.assertEqual(scores['rankings']['top3_mean'],[['a.py',1.],['b.py',0.]])
             for field in ('chunk_id','rerank_text','code'):
                 self.assertEqual(len({inp['documents'][0][field] for inp in inputs}),1)
-            self.assertEqual(len({inp['documents'][0]['index_text'] for inp in inputs}),3)
+            self.assertEqual(len({inp['documents'][0]['index_text'] for inp in inputs}),4)
+            s2=inputs[2]['documents'][0]
+            self.assertEqual(s2['index_text'],'Path: a.py\nClass: Foo\n\nx')
+            self.assertEqual(s2['rerank_text'],'Path: a.py\nClass: Foo\nSignature: bar()\n\nx')
             empty=assemble(dict(sample,files={}), 'S3',{},None,query,None)[1]['input']
             self.assertTrue(empty['empty_reason'])
 
