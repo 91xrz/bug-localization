@@ -1,8 +1,10 @@
 # BLRanker 单路检索实验进度
 
+**2026 年 12 月 23 日追加 S2 结构对照，正在执行。** 索引使用路径、类名及正文，重排文本保持完整 S3。只补 SWE 测试集。见[新增配置](configs/s2-supplement.json)和下表最后 5 项。
+
 **2026 年 12 月 22 日追加的 GHRB 同候选比较已完成并通过独立复现。** 通用 0.6B、E1-20261203 第 3 轮和通用 4B 各完成 134 条，合计 402 份新增预测，零失败。原 A 和 E5 的成绩冻结复用。[补充报告](results/ghrb-supplement/README.md) · [准确率与检验](results/ghrb-supplement/table.md) · [运行与日志](results/ghrb-supplement/runs.csv)
 
-**原核心实验已完成并核验，2026 年 12 月 22 日。** 下表前 50 项为原核心实验，最后 4 项为后续 GHRB 补充。原有 6 次训练共保存 18 份权重，14 组正式评测共 16,062 份预测，零失败。已通过 150 项回归测试、全量余弦与排名重放，以及不使用原统计缓存的独立 CPU 复现。过去已完成的外部论文实验直接复用。
+**原核心实验已完成并核验，2026 年 12 月 22 日。** 下表前 50 项为原核心实验，随后 4 项为 GHRB 补充。原有 6 次训练共保存 18 份权重，14 组正式评测共 16,062 份预测，零失败。已通过 150 项回归测试、全量余弦与排名重放，以及不使用原统计缓存的独立 CPU 复现。过去已完成的外部论文实验直接复用。
 
 [中文报告](results/blranker/EXPERIMENT_REPORT.md) · [40 项作业记录](results/blranker/audit/jobs.csv) · [六次训练](results/blranker/rq4/training.csv) · [检查点](results/blranker/rq4/checkpoints.csv) · [开发冻结](results/blranker/validation/lock.csv) · [复现说明](docs/blranker-reproduction.md) · [归档 SHA-256](docs/blranker-archives.sha256)
 
@@ -30,7 +32,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-23T10:59:38+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-23T11:13:01+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -73,17 +75,12 @@
 |S3-test-E5-20261204|已完成|1294 / 1294|`eval-S3-test-E5-20261204.log`|`artifacts/single/predictions/S3/test/E5-20261204/`|
 |S0 向量分片|已完成（已写 127 个分片）|1 / 1|`index-S0.log`|`artifacts/work/vectors/S0/test/`|
 |S0 检索|已完成|1294 / 1294|`index-S0.log`|`artifacts/work/retrieval/S0/test/`|
-|S0-test-E5-20261203|已完成|1294 / 1294|`eval-S0-test-E5-20261203.log`|`artifacts/single/predictions/S0/test/E5-20261203/`|
 |S0 逐块复核|已完成|1294 / 1294|`audit-S0-test.log`|`artifacts/work/audit/`|
+|S0-test-E5-20261203|已完成|1294 / 1294|`eval-S0-test-E5-20261203.log`|`artifacts/single/predictions/S0/test/E5-20261203/`|
 |S1 向量分片|已完成（已写 136 个分片）|1 / 1|`index-S1.log`|`artifacts/work/vectors/S1/test/`|
 |S1 检索|已完成|1294 / 1294|`index-S1.log`|`artifacts/work/retrieval/S1/test/`|
-|S1-test-E5-20261203|已完成|1294 / 1294|`eval-S1-test-E5-20261203.log`|`artifacts/single/predictions/S1/test/E5-20261203/`|
 |S1 逐块复核|已完成|1294 / 1294|`audit-S1-test.log`|`artifacts/work/audit/`|
-|S2 向量分片|待执行（已写 0 个分片）|0 / 1|`index-S2.log`|`artifacts/work/vectors/S2/test/`|
-|S2 检索|待执行|0 / 1294|`index-S2.log`|`artifacts/work/retrieval/S2/test/`|
-|S2-test-E5-20261203|待执行|0 / 1294|`eval-S2-test-E5-20261203.log`|`artifacts/single/predictions/S2/test/E5-20261203/`|
-|S2 逐块复核|待执行|0 / 1294|`audit-S2-test.log`|`artifacts/work/audit/`|
-|S2 结构对照补充|待执行|0 / 1|`s2-analysis.log`|`results/s2-supplement/`|
+|S1-test-E5-20261203|已完成|1294 / 1294|`eval-S1-test-E5-20261203.log`|`artifacts/single/predictions/S1/test/E5-20261203/`|
 |S3-ghrb-E5-20261203|已完成|134 / 134|`eval-S3-ghrb-E5-20261203.log`|`artifacts/single/predictions/S3/ghrb/E5-20261203/`|
 |RQ1 表格与统计|已完成|1 / 1|`analysis.log`|`results/blranker/rq1/`|
 |RQ2 表格与统计|已完成|1 / 1|`analysis.log`|`results/blranker/rq2/`|
@@ -93,6 +90,11 @@
 |S3-ghrb-E1-20261203|已完成|134 / 134|`eval-S3-ghrb-E1-20261203.log`|`artifacts/single/predictions/S3/ghrb/E1-20261203/`|
 |S3-ghrb-4B|已完成|134 / 134|`eval-S3-ghrb-4B.log`|`artifacts/single/predictions/S3/ghrb/4B/`|
 |GHRB 补充比较|已完成|1 / 1|`ghrb-analysis.log`|`results/ghrb-supplement/`|
+|S2 向量分片|运行中（已写 103 个分片）|0 / 1|`index-S2.log`|`artifacts/work/vectors/S2/test/`|
+|S2 检索|待执行|0 / 1294|`index-S2.log`|`artifacts/work/retrieval/S2/test/`|
+|S2 逐块复核|待执行|0 / 1294|`audit-S2-test.log`|`artifacts/work/audit/`|
+|S2-test-E5-20261203|待执行|0 / 1294|`eval-S2-test-E5-20261203.log`|`artifacts/single/predictions/S2/test/E5-20261203/`|
+|S2 结构对照补充|待执行|0 / 1|`s2-analysis.log`|`results/s2-supplement/`|
 
 同一条目有部分写入但无完成凭据时，应先看对应日志和进程。训练保存最近一次优化器状态，每轮保存独立的适配器。
 
@@ -347,3 +349,9 @@
 - 本次新增 S2 索引和 E5 重排。索引按 S0 正文、S1 加路径、S2 再加类名、S3 再加签名递进，统一保留原 S3 正文及物理边界，重排统一使用 S3 文本。仅 S2 重新编码、计算候选与先验。保留其他档位及全部外部基线结果。
 - 在查看 S2 结果前固定 `configs/s2-supplement.json`。S2 对 S1、S3 对 S2 各检验 A 和 Full 的逐报告 AP@10。将四项与原 RQ3 结构及评分项的 13 项原始检验合并后统一做 17 项 Holm 校正。原 13 项表格及原校正值保持不变。
 - 运行与续跑用 `bash scripts/blranker_s2.sh --predict --device 1`，队列日志 `artifacts/logs/s2-queue.log`，各阶段输出见进度表。待预测与 CPU 核验后单独发布至 `results/s2-supplement/`。
+
+## 2026-12-23 11:13 +08　核对既有索引和回放规则
+
+- 已逐块核实原 S0、S1、S3 的 44,595 个文件版本、1,608,492 个物理代码块。检索文本去重后各为 260,019、277,787、291,887 条，全部匹配对应向量键。已对照每一条原候选输入及原发布的输入指纹，三档合计 532,366 个入选片段的检索文本及完整 S3 重排文本一致。
+- 运行 `bash scripts/blranker.sh --check-results` 和 `bash scripts/blranker_ghrb.sh --check-results`，原表均通过只读核验。159 项离线回归测试通过，日志见 `artifacts/logs/s2-cpu-tests.log`。
+- S2 在 1 号卡编码 280,078 个唯一文本，按完成分片断点续跑。索引完成后将用 `bash scripts/blranker_s2.sh --check-index` 独立核验各档文本键。

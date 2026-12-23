@@ -95,6 +95,16 @@ def check_inputs():
     return gold, rms
 
 
+def scores(order, paths, gold):
+    require(sorted(order) == list(range(1, len(paths)+1)), 'Not a permutation of A')
+    hits = [i for i, j in enumerate(order, 1) if paths[j-1] in gold]
+    top = [h for h in hits if h <= 10]
+    values = (math.fsum(j/rank for j, rank in enumerate(top, 1))/len(gold),
+              1/top[0] if top else 0, int(1 in top), int(any(h <= 5 for h in top)),
+              int(bool(top)), len(top)/len(gold), int(bool(hits)), len(hits)/len(gold))
+    return hits, dict(zip(METRICS, values, strict=True))
+
+
 def check_metrics(split, gold):
     groups = defaultdict(dict)
     sources_for_row = {}

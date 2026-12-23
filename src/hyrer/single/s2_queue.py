@@ -22,7 +22,8 @@ def preflight(*, index=True):
         check(sha256_file(ROOT/rel) == expected, rel)
     manifest = read_json(ROOT/'results/blranker/manifest.json')['sha256']
     for path in ('configs/blranker.yaml', 'configs/blranker-analysis.yaml',
-                 'results/blranker/audit/model-files.csv', 'results/blranker/cases/test-metrics.csv',
+                 'results/blranker/audit/model-files.csv', 'results/blranker/audit/retrieval.csv',
+                 'results/blranker/audit/identities.csv', 'results/blranker/cases/test-metrics.csv',
                  'results/blranker/rq3/prefix.csv', 'results/blranker/rq3/paired-components.csv'):
         check(sha256_file(ROOT/path) == manifest[path], path)
     _, adapter = settings('S2', 'test', MAIN)

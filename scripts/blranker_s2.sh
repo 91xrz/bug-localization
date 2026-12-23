@@ -7,6 +7,7 @@ export PYTHONPATH=src HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TOKENIZERS_PARALLEL
 export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONUNBUFFERED=1
 case "${1:-}" in
     --check) exec python -m hyrer.single.s2_queue --check ;;
+    --check-index) exec python -m hyrer.single.s2_prefix ;;
     --check-results) exec python -m hyrer.single.s2_verify ;;
     --check-archives) exec python -c 'from hyrer.single.reproduce import check_s2; check_s2()' ;;
 esac

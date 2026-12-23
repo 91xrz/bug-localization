@@ -13,7 +13,7 @@ from hyrer.retrieval.embeddings import digest
 from .common import RUN, WORK, SPLITS, CFG, check, receipt, save
 from .supervision import lock
 
-GROUPS = ('inputs','structural','inference','analysis','ghrb-supplement')
+GROUPS = ('inputs','structural','inference','analysis','ghrb-supplement','s2-supplement')
 
 
 def source_paths(group):
@@ -30,6 +30,28 @@ def source_paths(group):
     elif group == 'structural':
         paths = [WORK/base/m for m in ('S0','S1') for base in ('vectors','retrieval')]
         paths += [WORK/'audit'/f'{m}-test.json' for m in ('S0','S1')]
+    elif group == 's2-supplement':
+        from .s2_queue import COHORT, MAIN, SCORES, preflight
+        from .s2_verify import OUT, verify
+        verify()
+        preflight()
+        seal = read_json(WORK/group/'complete.json')
+        check(seal['manifest']==sha256_file(OUT/'manifest.json') and
+              seal['scores']==sha256_file(SCORES) and seal['cohort']==sha256_file(COHORT),
+              'S2 inputs or tables changed')
+        paths = [WORK/'inventory/test.json.gz', WORK/'vectors/S2/test', COHORT.parent,
+                 WORK/'audit/S2-test.json', SCORES.parent, RUN/'selection/frozen.json',
+                 RUN/'predictions/S3/validation'/MAIN/'complete.json']
+        paths += [RUN/'models'/MAIN/k for k in
+                  ('protocol.json','complete.json','model.json','epoch1','epoch2','epoch3')]
+        # Only the original selected documents and receipts are needed to compare
+        # all four inputs. No copies of old vector matrices or statistical caches.
+        for mode in ('S0','S1','S3'):
+            base = WORK/'retrieval'/mode/'test'
+            paths += [base/'inputs', base/'complete.json', WORK/'audit'/f'{mode}-test.json']
+        for label in ('index-S2','audit-S2-test','eval-S2-test-'+MAIN):
+            paths += [WORK/'runs'/f'{label}.json', ROOT/'artifacts/logs'/f'{label}.log',
+                      ROOT/'artifacts/logs'/f'{label}.exit']
     elif group == 'ghrb-supplement':
         from .ghrb_queue import JAVA, EXTRA, PLAN, preflight
         from .ghrb_verify import OUT, verify

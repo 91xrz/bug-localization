@@ -190,3 +190,37 @@ env GENLOC_AUTHOR_CHECKOUT="$runtime/external-baselines/genloc-code" \
 按服务器实际情况选空闲设备。本次用原 GHRB 评测的 1 号卡。加载前检查主机可用内存和 GPU 使用情况，按报告保存预测。中断后用同一设备重复该命令。原始记录在 `artifacts/single/predictions/S3/ghrb/<模型>/`，分析在 `artifacts/work/ghrb-supplement/`，表格在 `results/ghrb-supplement/`。每个文件的独立评分、合并阅读输入和完整预测也可按第 4 节的方法导出，例如 `PYTHONPATH=src .venv/bin/python -m hyrer.single.export ghrb 0 artifacts/ghrb-0-base --model 0.6B`。
 
 在新工作树中追加推理时，先按第 5 节校验并解包原 inputs 和 inference 两组，接入原基础模型。单独核验补充归档时，只需将 `blranker-ghrb-supplement.tar` 和 `ghrb-supplement.json.gz` 分别放入 `artifacts/single/cache/`、`artifacts/single/manifests/`，保留同版本代码、依赖、已提交的结果与本地模型链接。补充包内保存 Java 全部检索记录、原始模型预测、E1 和 E5 检查点以及开发确认凭据。复现时禁用 GPU，排除补充表格与统计缓存，重新计算配对区间与检验。
+
+## 9　追加 S2 结构对照
+
+按方案 §5.1 在原 SWE 测试集上补齐 S2。单独的[补充配置](../configs/s2-supplement.json)锁定输入、模型和比较顺序。原始配置中仍只列首批完成的 S0、S1、S3。原版 RQ3 与补充表分别保存。
+
+|模式|索引中位于正文之前的字段|重排输入|
+|---|---|---|
+|S0|无，空白正文用 `<empty>`|S3|
+|S1|Path|S3|
+|S2|Path、Class|S3|
+|S3|Path、Class、Signature|S3|
+
+共用 S3 的 512 词元预算、裁剪后的字段、物理区间、块 ID 和原始报告向量。去掉某个前缀字段时保留原正文。代码本身仍可能包含类名或函数定义。没有对应声明时，前缀以 `<module>` 和 `<none>` 表示缺少类名和函数签名。四档的候选、入选块、归一化先验独立计算，统一由冻结的 E5-20261203 第三轮重排。
+
+|目的|命令|
+|---|---|
+|核对原样本、基础模型、适配器、查询指纹和真实分块样本| `bash scripts/blranker_s2.sh --check` |
+|只运行 S2 编码、检索、逐块复核、预测，再续跑可跳过已有凭据的阶段| `bash scripts/blranker_s2.sh --predict --device 1` |
+|在全量分片与原分块上独立核对四档索引文本键| `bash scripts/blranker_s2.sh --check-index` |
+|从已保存预测重建所有补充表，复核四档入选片段的实际文本| `bash scripts/blranker_s2.sh --analysis` |
+|顺序完成预测与出表，已有成果可断点续跑| `bash scripts/blranker_s2.sh --device 1` |
+|只用 Git 文件和 Python 标准库核对标签、排名、指标、检验族和计时| `bash scripts/blranker_s2.sh --check-results` |
+|独立封存，已存在的归档仅回读| `bash scripts/blranker_s2.sh --archive` |
+|在空目录排除补充表和统计缓存，用 CPU 从补充归档重建并比对结果| `bash scripts/blranker_s2.sh --check-archives` |
+
+在全新工作树补跑预测时，先按第 5 节恢复原 inputs、structural、inference 三组资产和本地模型。脚本仅补 S2，不训练、不触发外部基线。索引、逐块原始分数及入选输入分别在 `artifacts/work/vectors/S2/test/`、`artifacts/work/retrieval/S2/test/raw/`、`artifacts/work/retrieval/S2/test/inputs/`。预测保存在 `artifacts/single/predictions/S2/test/E5-20261203/`。进度和日志路径可用 `bash scripts/blranker.sh --status` 查看。
+
+以下示例以原数据行 1 为例导出完整证据。目标目录须尚不存在。
+
+```bash
+PYTHONPATH=src .venv/bin/python -m hyrer.single.export test 1 artifacts/s2-report-1 --mode S2 --model E5-20261203
+```
+
+单独复现补充表需要对应版本的代码和原始 Git 结果、本地模型与原环境、`artifacts/single/cache/blranker-s2-supplement.tar` 及 `artifacts/single/manifests/s2-supplement.json.gz`。补充包内含四档实际入选文本、S2 向量及逐块分数、预测、运行记录、开发冻结及 E5 三轮检查点。复现时重新按 1,294 条报告身份对齐，以原标签重算 S2 的两个完整排名和逐报告指标。S2 对 S1、S3 对 S2 在 A 和 Full 上新增四项检验。与原 13 项的原始 p 值一起做 17 项 Holm 校正，原比较的区间、胜平负及原始 p 值保持原样。已发布的原表仍为 13 项校正。

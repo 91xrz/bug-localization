@@ -36,20 +36,30 @@ def source_tree(root, commit, exclude='results/blranker'):
 
 def check_ghrb():
     from .ghrb_queue import GROUP
-    from .ghrb_verify import OUT, verify as verify_ghrb
-    verify_ghrb()
+    from .ghrb_verify import verify as verify_ghrb
+    check_supplement(GROUP, 'ghrb', verify_ghrb)
+
+
+def check_s2():
+    from .s2_queue import GROUP
+    from .s2_verify import verify as verify_s2
+    check_supplement(GROUP, 's2', verify_s2)
+
+
+def check_supplement(group, name, validate):
+    validate()
     commit = revision()
-    print('Reproducing GHRB from Git', commit, flush=True)
-    with TemporaryDirectory(dir=ROOT/'artifacts', prefix='ghrb-restore-') as folder:
+    print('Reproducing', group, 'from Git', commit, flush=True)
+    with TemporaryDirectory(dir=ROOT/'artifacts', prefix=name+'-restore-') as folder:
         root = Path(folder)
-        source_tree(root, commit, 'results/'+GROUP)
-        unpack(root, GROUP)
-        check(not (root/'artifacts/work'/GROUP).exists(), 'Unexpected supplementary cache')
+        source_tree(root, commit, 'results/'+group)
+        unpack(root, group)
+        check(not (root/'artifacts/work'/group).exists(), 'Unexpected supplementary cache')
         env = dict(os.environ, CUDA_VISIBLE_DEVICES='', PYTHONDONTWRITEBYTECODE='1')
-        subprocess.run(['bash','scripts/blranker_ghrb.sh','--analysis'], cwd=root, env=env, check=True)
-        manifest = OUT/'manifest.json'
-        check(sha256_file(root/manifest.relative_to(ROOT))==sha256_file(manifest), 'GHRB output changed')
-        print('Reproduced all GHRB tables from the supplementary archive.', flush=True)
+        subprocess.run(['bash',f'scripts/blranker_{name}.sh','--analysis'], cwd=root, env=env, check=True)
+        manifest = ROOT/'results'/group/'manifest.json'
+        check(sha256_file(root/manifest.relative_to(ROOT))==sha256_file(manifest), group+' output changed')
+        print('Reproduced all', group, 'tables from the supplementary archive.', flush=True)
 
 
 def run():

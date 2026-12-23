@@ -22,7 +22,7 @@ def refresh():
            '最近核对时间 '+datetime.now().astimezone().isoformat(timespec='seconds')+'。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。','',
            '|任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|',
            '|---|---|---:|---|---|']
-    def add(name,folder,log,total,done=None,n=None,detail=''):
+    def add(name,folder,log,total,done=None,n=None,detail='',waiting=False):
         complete=done or folder/'complete.json'
         if n is None:
             n=count(folder)
@@ -30,6 +30,8 @@ def refresh():
         if complete.exists():
             status='已完成'
             n=total
+        elif waiting:
+            status='待执行'
         elif flag.is_file() and flag.read_text().strip() not in ('','0'):
             status='中断，见日志'
         elif (WORK/'runs'/f'{log}.json').exists() and read_json(WORK/'runs'/f'{log}.json')['status']=='running':
@@ -88,18 +90,17 @@ def refresh():
     add('开发集融合冻结',RUN/'selection','freeze',1,RUN/'selection/frozen.json',n=0)
     for name in ('A',*EXP['capacity'],*(f'{a}-{s}' for a in EXP['objectives'] for s in EXP['seeds'])):
         inference('S3','test',name)
-    s2=(WORK/'s2-supplement').is_dir()
-    for mode in (('S0','S1','S2') if s2 else ('S0','S1')):
+    def index_progress(mode):
         target=WORK/'vectors'/mode/'test'
         add(mode+' 向量分片',target,'index-'+mode,1,n=int((target/'complete.json').exists()),
             detail=f'（已写 {count(target)} 个分片）')
         root=WORK/'retrieval'/mode/'test'
-        add(mode+' 检索',root,'index-'+mode,1294,n=count(root/'inputs'))
-        inference(mode,'test',EXP['main'])
+        add(mode+' 检索',root,'index-'+mode,1294,n=count(root/'inputs'),
+            waiting=not (target/'complete.json').exists())
         add(mode+' 逐块复核',WORK/'audit','audit-'+mode+'-test',1294,WORK/'audit'/f'{mode}-test.json',n=0)
-    if s2:
-        add('S2 结构对照补充',ROOT/'results/s2-supplement','s2-analysis',1,
-            WORK/'s2-supplement/complete.json',n=0)
+        inference(mode,'test',EXP['main'])
+    for mode in ('S0','S1'):
+        index_progress(mode)
     inference('S3','ghrb',EXP['main'])
     for rq in range(1,5):
         folder=ROOT/'results/blranker'/f'rq{rq}'
@@ -109,6 +110,10 @@ def refresh():
         for name in EXTRA:
             inference('S3','ghrb',name)
         add('GHRB 补充比较',ROOT/'results'/GROUP,'ghrb-analysis',1,WORK/GROUP/'complete.json',n=0)
+    if (WORK/'s2-supplement').is_dir():
+        index_progress('S2')
+        add('S2 结构对照补充',ROOT/'results/s2-supplement','s2-analysis',1,
+            WORK/'s2-supplement/complete.json',n=0)
     lines.extend(['', '同一条目有部分写入但无完成凭据时，应先看对应日志和进程。训练保存最近一次优化器状态，每轮保存独立的适配器。','',END])
     status=ROOT/'EXPERIMENT_STATUS.md'
     old=status.read_text()
