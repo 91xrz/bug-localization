@@ -15,7 +15,7 @@ from hyrer.single.public import csv_rows, scores
 from hyrer.single.replay import scored, models
 from hyrer.single.retrieve import identity
 from hyrer.single.s2_prefix import validate
-from hyrer.single.s2_results import adjacent, extend_family, rankings
+from hyrer.single.s2_results import adjacent, extend_family, paired_cases, rankings
 from hyrer.single.s2_verify import methods, PLAN
 
 
@@ -70,6 +70,14 @@ class SupplementTests(unittest.TestCase):
         self.assertEqual([r['method'] for r in data.rows()], list(methods('S2')))
         item, = rankings(data)
         self.assertEqual(item['Full'],[2,1])
+        past = [dict(position=8,method=name,first_rank='',**{'MAP@10':'0.0'})
+                for mode in ('S0','S1','S3') for name in methods(mode)]
+        with patch('hyrer.single.s2_results.csv_rows',return_value=past):
+            comparison, = paired_cases(data)
+            self.assertEqual(comparison['S2_A_rank'],2)
+            self.assertEqual(comparison['S2_Full_rank'],1)
+            self.assertEqual(comparison['S3_A_rank'],'')
+            self.assertEqual(comparison['S2_A_AP@10'],.25)
         self.assertEqual(scores(item['Full'],item['A'],set(labels))[1]['MAP@10'],.5)
         self.assertEqual(data.summary('S2-A')['MAP@10'],.25)
         with self.assertRaises(ValueError):

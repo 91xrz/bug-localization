@@ -91,6 +91,25 @@ def rankings(data):
                    Full=[order[p] for p in r['cases']['Full']['ranking']])
 
 
+def paired_cases(data):
+    """One row per original report, with zero AP and a blank rank for absent labels."""
+    old = {(int(r['position']),r['method']):r for r in csv_rows('cases/test-metrics.csv')}
+    for ref,record in zip(data.refs,data.records['S2'],strict=True):
+        result = dict(position=ref['position'], dataset_row=ref['dataset_row'],
+                      repository=ref['repository'], issue_id=ref['issue_id'])
+        for mode in MODES:
+            for stage,method in zip(('A','Full'),methods(mode),strict=True):
+                if mode=='S2':
+                    case = record['cases'][stage]
+                    rank, ap = case['first_rank'] or None, case['metrics']['MAP@10']
+                else:
+                    row = old[ref['position'],method]
+                    rank, ap = row['first_rank'], row['MAP@10']
+                result[f'{mode}_{stage}_rank'] = rank
+                result[f'{mode}_{stage}_AP@10'] = ap
+        yield result
+
+
 def runs():
     proof = read_json(AUDIT)
     protocol = read_json(SCORES.parent/'protocol.json')
@@ -155,6 +174,7 @@ def publish(data, values, stats, profiles, overlaps):
              reserved_GiB=proof['peak_reserved']/GIB)],
         note='重排耗时包含 Max、Joint 和融合，未计查询与检索。索引与逐块复核分别记录在运行表中。')
     book.file('cases','S2 逐报告命中位置和指标',data.rows())
+    book.file('paired-cases','四档逐报告首个命中名次与 AP@10 并排对照。名次为空表示前 50 未命中',paired_cases(data))
     book.file('file-rankings','S2 完整排名。A 列列出文件路径，Full 按重排顺序列出从 1 开始的 A 序号',rankings(data))
     book.file('timings','逐报告重排耗时（秒）和峰值显存（字节）',timings)
     book.file('runs','运行、版本、失败数、命令、日志与校验值',runs())

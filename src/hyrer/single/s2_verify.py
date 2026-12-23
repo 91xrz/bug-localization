@@ -11,7 +11,7 @@ CONFIG = ROOT/'configs/s2-supplement.json'
 PLAN = read(CONFIG)
 OUT = ROOT/'results'/PLAN['name']
 FILES = ('prefix.csv', 'adjacent.csv', 'paired.csv', 'first.csv', 'cases.csv', 'file-rankings.csv', 'overlap.csv',
-         'inputs.csv', 'timings.csv', 'runs.csv', 'cost.csv', 'table.md')
+         'inputs.csv', 'timings.csv', 'runs.csv', 'cost.csv', 'paired-cases.csv', 'table.md')
 MODES = ('S0', 'S1', 'S2', 'S3')
 
 
@@ -78,6 +78,15 @@ def accuracy(identities, gold, groups):
                 and int(row['failed_by_seed'])==0 and all(
                     close(row[k],fmean(v[i] for v in groups[name].values()))
                     for i,k in enumerate(METRICS)), name)
+    published = {(int(r['position']),r['method']):r for r in csv_rows('cases/test-metrics.csv')}
+    for ref,row in zip(identities,rows('paired-cases'),strict=True):
+        pos = int(ref['position'])
+        require(all(row[k]==ref[k] for k in ('position','dataset_row','repository','issue_id')),pos)
+        for mode,name in pairs:
+            source = lookup if mode=='S2' else published
+            prefix = mode+'_'+name.split('-')[-1]
+            require(row[prefix+'_rank']==source[pos,name]['first_rank'] and
+                    close(row[prefix+'_AP@10'],groups[name][pos][0]),(pos,name))
 
 
 def comparisons(groups):

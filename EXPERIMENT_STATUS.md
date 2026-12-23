@@ -32,7 +32,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-23T11:13:01+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-23T12:03:24+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -90,10 +90,10 @@
 |S3-ghrb-E1-20261203|已完成|134 / 134|`eval-S3-ghrb-E1-20261203.log`|`artifacts/single/predictions/S3/ghrb/E1-20261203/`|
 |S3-ghrb-4B|已完成|134 / 134|`eval-S3-ghrb-4B.log`|`artifacts/single/predictions/S3/ghrb/4B/`|
 |GHRB 补充比较|已完成|1 / 1|`ghrb-analysis.log`|`results/ghrb-supplement/`|
-|S2 向量分片|运行中（已写 103 个分片）|0 / 1|`index-S2.log`|`artifacts/work/vectors/S2/test/`|
-|S2 检索|待执行|0 / 1294|`index-S2.log`|`artifacts/work/retrieval/S2/test/`|
-|S2 逐块复核|待执行|0 / 1294|`audit-S2-test.log`|`artifacts/work/audit/`|
-|S2-test-E5-20261203|待执行|0 / 1294|`eval-S2-test-E5-20261203.log`|`artifacts/single/predictions/S2/test/E5-20261203/`|
+|S2 向量分片|已完成（已写 137 个分片）|1 / 1|`index-S2.log`|`artifacts/work/vectors/S2/test/`|
+|S2 检索|已完成|1294 / 1294|`index-S2.log`|`artifacts/work/retrieval/S2/test/`|
+|S2 逐块复核|已完成|1294 / 1294|`audit-S2-test.log`|`artifacts/work/audit/`|
+|S2-test-E5-20261203|已完成|1294 / 1294|`eval-S2-test-E5-20261203.log`|`artifacts/single/predictions/S2/test/E5-20261203/`|
 |S2 结构对照补充|待执行|0 / 1|`s2-analysis.log`|`results/s2-supplement/`|
 
 同一条目有部分写入但无完成凭据时，应先看对应日志和进程。训练保存最近一次优化器状态，每轮保存独立的适配器。
@@ -355,3 +355,15 @@
 - 已逐块核实原 S0、S1、S3 的 44,595 个文件版本、1,608,492 个物理代码块。检索文本去重后各为 260,019、277,787、291,887 条，全部匹配对应向量键。已对照每一条原候选输入及原发布的输入指纹，三档合计 532,366 个入选片段的检索文本及完整 S3 重排文本一致。
 - 运行 `bash scripts/blranker.sh --check-results` 和 `bash scripts/blranker_ghrb.sh --check-results`，原表均通过只读核验。159 项离线回归测试通过，日志见 `artifacts/logs/s2-cpu-tests.log`。
 - S2 在 1 号卡编码 280,078 个唯一文本，按完成分片断点续跑。索引完成后将用 `bash scripts/blranker_s2.sh --check-index` 独立核验各档文本键。
+
+## 2026-12-23 11:26 +08　S2 纯检索完成，冻结 E5 评分中
+
+- `bash scripts/blranker_s2.sh --check-index` 已验证全部四档索引文本键。S2 共 280,078 个唯一文本，137 个分片，复用原报告向量。索引日志见 `artifacts/logs/index-S2.log`，四档文本核对见 `artifacts/logs/s2-index-keys.log`。
+- 1,294 条报告全量通过，复核 794,212 个文件和 14,530,107 个逐块余弦分数，最大绝对误差 3.11×10⁻¹⁵。入选 64,501 个文件、177,743 个块，9 份报告不足 50 个文件，0 份为空。原标签均保留。独立校验值见 `artifacts/work/audit/S2-test.json`。
+- 纯检索 MAP@10 为 66.2021%，Top-1 为 786/1,294，Top-50 为 1,263/1,294，Recall@50 为 94.7631%。已与 SWE 划分协议和按原标签直接计算的指标核对，临时汇总见 `artifacts/work/s2-supplement/verified-retrieval.json`。
+- E5-20261203 第三轮在 1 号卡预热通过，按原顺序逐例评分，日志见 `artifacts/logs/eval-S2-test-E5-20261203.log`。160 项回归测试通过，日志 `artifacts/logs/s2-tests-e0101d8.log`。
+
+## 2026-12-23 12:03 +08　S2 评分完成
+
+- `bash scripts/blranker_s2.sh --predict --device 1` 的索引、逐块复核和重排三阶段均以 0 退出。1,294 份预测的报告身份、候选指纹、独立片段分数、文件级 Max 及 Joint 记录数量已核对。四档 E5 协议中的权重、融合、预热顺序、配置与基础模型身份一致。
+- 下一步运行 `bash scripts/blranker_s2.sh --analysis`。将按完整原始标签计算每个报告的两组排名并合并四档名次，随后再从归档独立复现。
