@@ -34,7 +34,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-23T13:12:15+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-23T13:26:20+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -97,13 +97,13 @@
 |S2 逐块复核|已完成|1294 / 1294|`audit-S2-test.log`|`artifacts/work/audit/`|
 |S2-test-E5-20261203|已完成|1294 / 1294|`eval-S2-test-E5-20261203.log`|`artifacts/single/predictions/S2/test/E5-20261203/`|
 |S2 结构对照补充|已完成|1 / 1|`s2-analysis.log`|`results/s2-supplement/`|
-|Joint 入围宽度|运行中|750 / 1294|`rq3-width.log`|`artifacts/single/rq3-supplement/joint/`|
-|训练 NoScale-20261203|运行中（第 1 轮，最近保存 360 条）|0 / 3|`fit-NoScale-20261203.log`|`artifacts/single/models/NoScale-20261203/`|
+|Joint 入围宽度|已完成|1294 / 1294|`rq3-width.log`|`artifacts/single/rq3-supplement/joint/`|
+|训练 NoScale-20261203|运行中（第 2 轮，最近保存 200 条）|1 / 3|`fit-NoScale-20261203.log`|`artifacts/single/models/NoScale-20261203/`|
 |S3-test-NoScale-20261203|待执行|0 / 1294|`eval-S3-test-NoScale-20261203.log`|`artifacts/single/predictions/S3/test/NoScale-20261203/`|
-|训练 NoScale-20261204|待执行|0 / 3|`fit-NoScale-20261204.log`|`artifacts/single/models/NoScale-20261204/`|
+|训练 NoScale-20261204|运行中（第 1 轮，最近保存 80 条）|0 / 3|`fit-NoScale-20261204.log`|`artifacts/single/models/NoScale-20261204/`|
 |S3-test-NoScale-20261204|待执行|0 / 1294|`eval-S3-test-NoScale-20261204.log`|`artifacts/single/predictions/S3/test/NoScale-20261204/`|
 |七项组合、纯 Max 与开发集热力图|已完成|1 / 1|`rq3-cached.log`|`results/rq3-supplement/`|
-|入围宽度与耗时|待执行|0 / 1|`rq3-width-results.log`|`results/rq3-supplement/`|
+|入围宽度与耗时|已完成|1 / 1|`rq3-width-results.log`|`results/rq3-supplement/`|
 |训练对照与统计复核|待执行|0 / 1|`rq3-analysis.log`|`results/rq3-supplement/`|
 
 同一条目有部分写入但无完成凭据时，应先看对应日志和进程。训练保存最近一次优化器状态，每轮保存独立的适配器。
@@ -399,3 +399,10 @@
 - `python -m hyrer.single.rq3_records` 核对 400 条开发报告及 1,294 条测试报告上原始 0.6B 和六个适配器的逐块 Max、文件顺序、原 Full、耗时与指纹，日志 `artifacts/logs/rq3-replay.log`。已用 `python -m hyrer.single.rq3_cached` 生成[七种组合及纯 Max 对照](results/rq3-supplement/cached.md)，日志 `artifacts/logs/rq3-cached.log`。
 - 新增 Joint-only MAP@10 73.9433%，NoMax 74.6439%，原有五行及各模型 Full 均与封存结果一致。E1、E3、E5 纯 Max 的双种子均值分别为 72.9735%、73.3942%、74.1945%。
 - [开发集网格](results/rq3-supplement/validation-grid.csv)全 357 项完成。原点 72.2334%，局部 25 项为 72.1339% 至 72.6500%。全网格最高 72.9968%，不据此改动主配置。[矢量热力图](results/rq3-supplement/validation-heatmap.pdf)已回读检查。
+
+## 2026-12-23 13:26 +08　宽度扩展与独立复查完成
+
+- `rq3-width` 已完成全部 1,294 条，失败 0。墙钟 1,259.78 秒，峰值分配 1,484,478,976 字节。64,501 个候选全部具备 Joint 分，沿用原 12,940 个前十分数，新增 51,561 个，原始证据与计时存放于 `artifacts/single/rq3-supplement/joint/`。日志 `artifacts/logs/rq3-width.log`。
+- 运行 `bash scripts/blranker_rq3.sh --width-results`，日志 `artifacts/logs/rq3-width-results.log`。[H=5、10、20、50 的 MAP@10](results/rq3-supplement/width-results.md) 分别为 75.37%、75.47%、75.63%、75.63%，Joint 平均秒数为 0.123、0.230、0.448、1.051，后两项由分段实测相加。H=10 相对同宽去 Joint 提升 0.515 pp，25 项 Holm 校正后 p=0.01425。与另三个宽度的差异均未达显著。
+- 对 6,470 个 H=5 计时副本用原分词器复原批次。批量和补齐后长度都相同时 1,247 个文件的分数全部一致，各种差异都发生在形状改变时。独立 H=5 改变 36 条报告的前五顺序及 6 条的首位，副本 MAP@10 为 75.4803%。按预先约定仍从原始前十重放正式 H=5，保留[逐文件分数](results/rq3-supplement/joint-scores.csv)、[批次复查](results/rq3-supplement/batch-check.csv)与[计时副本](results/rq3-supplement/timing-probe.csv)。
+- 原有 17 项检验保留原始统计量，追加 8 项后重新对 25 项校正。已独立重建七种组合和全部宽度排序，核验原始修复标签、逐报告 AP、胜平负、时间、Holm 校正。两份无缩放对照正分别在 GPU 1、0 运行，20261203 已完成首轮，已比对首轮 E5 与 NoScale 的报告次序完全一致。

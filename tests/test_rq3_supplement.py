@@ -8,6 +8,9 @@ from hyrer.single.rq3_records import combinations, reweight, add_means
 from hyrer.single.rq3_grid import validation_grid
 from hyrer.single.rq3_figure import shade
 from hyrer.single.rq3_width import validate
+from hyrer.single.rq3_width_results import variants
+from hyrer.single.rq3_stats import extra_pairs
+from hyrer.single.rq3_padding import batches, diagnostics
 
 
 class SupplementTests(unittest.TestCase):
@@ -67,3 +70,37 @@ class SupplementTests(unittest.TestCase):
         item['u'][0]=2.
         with self.assertRaises(ValueError):
             validate(item,ref,'verified','old',pred)
+
+    def test_only_admitted_files_can_move_for_each_width(self):
+        model = dict(order=list(range(25)),z=[0.]*25)
+        prior = [0.]*25
+        prior[11] = 1
+        u = [0.]*25
+        u[6],u[17],u[23]=10.,30.,50.
+        ranks = dict(variants(model,prior,u,[5,10,20,50]))
+        self.assertEqual([ranks[k][0] for k in ('H5','Full','H20','H50')],[0,6,17,23])
+        self.assertEqual([ranks[k][0] for k in ('H5-NoJoint','NoJoint','H20-NoJoint','H50-NoJoint')],
+                         [0,0,11,11])
+        self.assertEqual(ranks['H20'][20:],model['order'][20:])
+        self.assertEqual(ranks['H5'],model['order'])
+
+    def test_no_repeated_h10_or_mismatched_seed_contrasts(self):
+        components = extra_pairs('components')
+        objectives = extra_pairs('objectives')
+        self.assertEqual(len(set(components)),8)
+        self.assertEqual(len(set(objectives)),15)
+        self.assertNotIn(('Full','NoJoint'),components)
+        self.assertIn(('Max-E1-mean','Max-0.6B'),objectives)
+        self.assertIn(('Max-E5-20261203','Max-NoScale-20261203'),objectives)
+        self.assertIn(('E5-mean','NoScale-mean'),objectives)
+
+    def test_timing_probe_reconstructs_original_and_short_batches(self):
+        chars = [2,3,4,1,6,5,8,7,10,9]
+        tokens = [50,60,50,60,70,50,80,40,90,50]
+        self.assertEqual(batches(chars,tokens,5)[4],([4],1,70))
+        self.assertEqual(batches(chars,tokens,10)[4],([5,4,7,6],4,80))
+        details,stats = diagnostics([dict(position=1,characters=chars,tokens=tokens)],
+                                    [dict(position=1,u=[0.]*10,probe_5=[0.,0.,0.,0.,.125])])
+        self.assertEqual(details[0]['group'],['same_batch']*4+['different_shape'])
+        self.assertEqual(sum(r['changed_files'] for r in stats),1)
+        self.assertEqual(max(r['max_abs'] for r in stats),.125)

@@ -1,0 +1,4 @@
+batch_group,files,changed_files,mean_abs,max_abs
+different_shape,5223,3947,0.08981514305715106,0.875
+same_batch,176,0,0.0,0.0
+same_shape,1071,0,0.0,0.0

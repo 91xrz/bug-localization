@@ -13,7 +13,7 @@ from .replay import METRICS
 
 OUTPUT = ROOT/'results/blranker'
 PERCENT = {*METRICS, 'completion', 'A', 'Full', 'BLAgent', 'LocAgent_post', 'fraction',
-           'head_overlap', 'pool_overlap', 'evidence_overlap', 'same_top1'}
+           'head_overlap', 'pool_overlap', 'evidence_overlap', 'same_top1', 'NoJoint_MAP@10'}
 STAT_COLUMNS = ['scope','left','right','n','delta_pp','low_pp','high_pp','wins','ties','losses',
                 'p_raw','p_holm','tests']
 COLUMNS = {
@@ -33,6 +33,10 @@ COLUMNS = {
     'score_mean':'评分均值（秒）', 'transfer':'来源',
     'mean_s':'均值 s', 'median_s':'中位数 s', 'p95_s':'P95 s', 'allocated_GiB':'峰值 GiB',
     'reserved_GiB':'预留峰值 GiB', 'Top1':'Top-1', 'Top5':'Top-5', 'Top10':'Top-10',
+    'short_H':'不足 H', 'NoJoint_MAP@10':'同宽去 Joint MAP@10', 'Joint_pp':'Joint 增量 pp',
+    'vs_Max_pp':'相对 Max pp', 'divisor':'蒸馏除数', 'kd_weight':'原始 MSE 权重',
+    'cumulative_seconds':'累计秒数', 'peak_allocated':'显存峰值（字节）',
+    'batch_group':'分组', 'changed_files':'分数变动文件数', 'mean_abs':'平均绝对差', 'max_abs':'最大绝对差',
     'Top50':'Top-50', 'low_s':'95% 下界 s', 'high_s':'95% 上界 s',
 }
 
