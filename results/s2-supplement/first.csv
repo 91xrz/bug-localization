@@ -1,0 +1,5 @@
+left,right,gained,lost,net
+S2-A,S1-A,61,31,30
+A,S2-A,69,42,27
+S2-Full,S1-Full,31,21,10
+Full,S2-Full,28,31,-3

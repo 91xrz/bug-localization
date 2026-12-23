@@ -1,6 +1,6 @@
 # BLRanker 单路检索实验进度
 
-**2026 年 12 月 23 日追加 S2 结构对照，正在执行。** 索引使用路径、类名及正文，重排文本保持完整 S3。只补 SWE 测试集。见[新增配置](configs/s2-supplement.json)和下表最后 5 项。
+**2026 年 12 月 23 日追加的 S2 结构对照已完成并通过隔离复现。** SWE 的 1,294 条报告全部成功。S2 纯检索 MAP@10 为 66.20%，Full 为 75.09%。S0 至 S3 仅改变索引前缀，共用相同物理分块与完整 S3 重排文本。见下表最后 5 项及[补充报告](results/s2-supplement/README.md) · [逐档表](results/s2-supplement/adjacent.csv) · [运行记录](results/s2-supplement/runs.csv) · [复现配置](configs/s2-supplement.json)。
 
 **2026 年 12 月 22 日追加的 GHRB 同候选比较已完成并通过独立复现。** 通用 0.6B、E1-20261203 第 3 轮和通用 4B 各完成 134 条，合计 402 份新增预测，零失败。原 A 和 E5 的成绩冻结复用。[补充报告](results/ghrb-supplement/README.md) · [准确率与检验](results/ghrb-supplement/table.md) · [运行与日志](results/ghrb-supplement/runs.csv)
 
@@ -32,7 +32,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-23T12:03:24+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-23T12:08:04+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -94,7 +94,7 @@
 |S2 检索|已完成|1294 / 1294|`index-S2.log`|`artifacts/work/retrieval/S2/test/`|
 |S2 逐块复核|已完成|1294 / 1294|`audit-S2-test.log`|`artifacts/work/audit/`|
 |S2-test-E5-20261203|已完成|1294 / 1294|`eval-S2-test-E5-20261203.log`|`artifacts/single/predictions/S2/test/E5-20261203/`|
-|S2 结构对照补充|待执行|0 / 1|`s2-analysis.log`|`results/s2-supplement/`|
+|S2 结构对照补充|已完成|1 / 1|`s2-analysis.log`|`results/s2-supplement/`|
 
 同一条目有部分写入但无完成凭据时，应先看对应日志和进程。训练保存最近一次优化器状态，每轮保存独立的适配器。
 
@@ -367,3 +367,11 @@
 
 - `bash scripts/blranker_s2.sh --predict --device 1` 的索引、逐块复核和重排三阶段均以 0 退出。1,294 份预测的报告身份、候选指纹、独立片段分数、文件级 Max 及 Joint 记录数量已核对。四档 E5 协议中的权重、融合、预热顺序、配置与基础模型身份一致。
 - 下一步运行 `bash scripts/blranker_s2.sh --analysis`。将按完整原始标签计算每个报告的两组排名并合并四档名次，随后再从归档独立复现。
+
+## 2026-12-23 12:08 +08　S2 全部完成，归档独立复现通过
+
+- `bash scripts/blranker_s2.sh --analysis` 和 `bash scripts/blranker_s2.sh --check-results` 均通过。核对 1,294 个原始报告身份、2,588 个 S2 排名、四档 710,109 个入选块的实际文本、全部时间记录和 17 项检验。终版纯检索与前期独立汇总一致。日志 `artifacts/logs/s2-analysis.log`。
+- S2 纯检索 MAP@10 66.20%，Top-1 60.74%，Top-50 97.60%，Recall@50 94.76%。Full MAP@10 75.09%，Top-1 73.34%，Recall@10 88.70%。S2 比 S1 的纯检索差值 +1.176 pp，Full 差值 +0.208 pp。S3 比 S2 分别 +1.523 pp、+0.378 pp。统一校正后两次纯检索差异显著，Full 均未达显著。保留 S3 原主配置。
+- `bash scripts/blranker_s2.sh --archive` 封存 8,076 个文件，共 2,378,536,960 字节。数据盘位置 `artifacts/single/cache/blranker-s2-supplement.tar`，清单 `artifacts/single/manifests/s2-supplement.json.gz`，[归档摘要](docs/s2-supplement.sha256)。日志 `artifacts/logs/s2-archive.log`。
+- `bash scripts/blranker_s2.sh --check-archives` 从 `e50b562` 独立导出，移除补充表与统计缓存的依赖，禁用 GPU，重建 12 个 CSV 和 1 份 Markdown 表格，全部逐字节一致。日志 `artifacts/logs/s2-restore.log`。160 项回归测试和主实验、GHRB 只读核验均通过，见 `artifacts/logs/s2-tests-e50b562.log`。用 `hyrer.single.export test 9` 导出的真实样例位于 `artifacts/work/s2-supplement/example-9/`。
+- [中文结果与案例](results/s2-supplement/README.md) · [分档指标](results/s2-supplement/adjacent.csv) · [17 项差异、区间、胜平负及校正](results/s2-supplement/paired.csv) · [逐报告并排核对](results/s2-supplement/paired-cases.csv)。已结束本批全部任务，原主表、外部对照、历史分支与原始标签未修改。

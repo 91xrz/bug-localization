@@ -6,6 +6,8 @@
 
 ## 从结果开始
 
+[S0 至 S3 结构对照](results/s2-supplement/README.md)已补齐全部 1,294 条 SWE 测试报告的 S2。加入类名后，纯检索 MAP@10 为 66.20%，Full 为 75.09%，Full 首位命中 949 条。再加入函数签名，S3 的 Full MAP@10 为 75.47%，首位命中 946 条。两次相邻改动的纯检索 MAP@10 增益均显著，端到端增益均未达显著。见[四档汇总](results/s2-supplement/adjacent.csv)与[统一校正的 17 项检验](results/s2-supplement/paired.csv)。
+
 [GHRB 补充实验](results/ghrb-supplement/README.md)新增通用 0.6B、E1 和通用 4B 的 402 份预测。固定相同候选后，E5 相对通用 0.6B 的 MAP@10 提高 4.291 个百分点，五项 Holm 校正后 p 为 0.01325。E5 相对 E1 和 4B 的差异均未达显著。详见[补充表格与逐报告数据](results/ghrb-supplement/table.md)。
 
 SWE 测试集的 MAP@10 从单路检索的 67.73% 提高至 75.47%，首位命中由 813 条增至 946 条。Java 同候选重排的 MAP@10 从 54.15% 提高至 64.42%。与旧 HyRER 双路 AB+C 相比，单路系统在 SWE 上低 0.947 个百分点。E5 相对 E1 的双种子平均增益为 0.557 个百分点，Holm 校正后未达显著。各组负结果、失败和分母均保留。
@@ -25,6 +27,7 @@ SWE 测试集的 MAP@10 从单路检索的 67.73% 提高至 75.47%，首位命�
 |RQ1 端到端比较|[原预算、历史追加预算、路径范围和配对检验](results/blranker/rq1/table.md) · [逐报告外部对照](results/blranker/rq1/external-cases.csv)|
 |RQ2 同候选重排|[准确率、收益拆分、名次转移和旧路线](results/blranker/rq2/table.md) · [逐报告命中与 AP 分解](results/blranker/rq2/positions.csv)|
 |RQ3 组件与目标|[结构前缀、文件聚合、监督、证据及固定前十](results/blranker/rq3/table.md) · [双种子逐例成绩](results/blranker/rq3/objective-cases.csv)|
+|RQ3 补充 S2|[四档检索和重排表格](results/s2-supplement/table.md) · [逐报告并排结果](results/s2-supplement/paired-cases.csv) · [S2 完整排名](results/s2-supplement/file-rankings.csv)|
 |RQ4 迁移与开销|[项目、GHRB、在线及离线成本](results/blranker/rq4/table.md) · [同卡对比](results/blranker/rq4/capacity.csv) · [逐报告时间和显存](results/blranker/rq4/timings.csv)|
 |审计和案例|[数据、监督和运行清单](results/blranker/audit/table.md) · [完整案例数据](results/blranker/cases/table.md) · [SWE](results/blranker/cases/test-analysis.md) · [Java](results/blranker/cases/ghrb-analysis.md)|
 
@@ -43,6 +46,8 @@ SWE 测试集的 MAP@10 从单路检索的 67.73% 提高至 75.47%，首位命�
 
 ```bash
 bash scripts/blranker.sh --check-results
+bash scripts/blranker_ghrb.sh --check-results
+bash scripts/blranker_s2.sh --check-results
 ```
 
 有本批归档和本地模型时，`bash scripts/blranker.sh --check-archives` 会在独立临时目录禁用 GPU，重建结果并比对指纹。本次复现已确认 75 份 CSV 和 7 份 Markdown 表格逐字节一致。已有输入与评分时，`bash scripts/blranker.sh --analysis` 用 CPU 重放。详见[复现说明](docs/blranker-reproduction.md)与[四份归档的 SHA-256](docs/blranker-archives.sha256)。从头执行完整实验或恢复中断任务使用以下命令。
