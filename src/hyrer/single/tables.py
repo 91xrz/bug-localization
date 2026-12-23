@@ -37,6 +37,8 @@ COLUMNS = {
     'vs_Max_pp':'相对 Max pp', 'divisor':'蒸馏除数', 'kd_weight':'原始 MSE 权重',
     'cumulative_seconds':'累计秒数', 'peak_allocated':'显存峰值（字节）',
     'batch_group':'分组', 'changed_files':'分数变动文件数', 'mean_abs':'平均绝对差', 'max_abs':'最大绝对差',
+    'first_changed':'首位变化', 'set_changed':'前十集合变化', 'Top1_gained':'首位新增',
+    'Top1_lost':'首位丢失', 'Top10_gained':'前十新增', 'Top10_lost':'前十丢失',
     'Top50':'Top-50', 'low_s':'95% 下界 s', 'high_s':'95% 上界 s',
 }
 

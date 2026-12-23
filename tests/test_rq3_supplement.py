@@ -8,9 +8,10 @@ from hyrer.single.rq3_records import combinations, reweight, add_means
 from hyrer.single.rq3_grid import validation_grid
 from hyrer.single.rq3_figure import shade
 from hyrer.single.rq3_width import validate
-from hyrer.single.rq3_width_results import variants
+from hyrer.single.rq3_width_results import variants, gold_ranks
 from hyrer.single.rq3_stats import extra_pairs
 from hyrer.single.rq3_padding import batches, diagnostics
+from hyrer.single.rq3_verify import rank, train_order
 
 
 class SupplementTests(unittest.TestCase):
@@ -104,3 +105,27 @@ class SupplementTests(unittest.TestCase):
         self.assertEqual(details[0]['group'],['same_batch']*4+['different_shape'])
         self.assertEqual(sum(r['changed_files'] for r in stats),1)
         self.assertEqual(max(r['max_abs'] for r in stats),.125)
+
+    def test_rank_maps_priors_to_each_models_max_order(self):
+        z,u,p = [10,8,6],[1,2,7],[1.,.2,.8]
+        order = [1,2,0]
+        public = rank([j+1 for j in order],z,u,[p[j] for j in order],(.75,.25,4.),2)
+        expected = reweight(order,z,u,p,wz=.75,wu=.25,wp=4,h=2)
+        self.assertEqual(public,[3,2,1])
+        self.assertEqual(public,[j+1 for j in expected])
+
+    def test_missing_gold_remains_in_inspection_table(self):
+        r = dict(position=10,dataset_row=9,repository='a',issue_id=3,
+                 pool=['a.py','b.py'],gold=['b.py','tests/test_a.py'])
+        item, = gold_ranks([r],dict(Max=[[0,1]],Full=[[1,0]]))
+        self.assertEqual(item['Max'],[2,None])
+        self.assertEqual(item['Full'],[1,None])
+        self.assertEqual(item['gold'],r['gold'])
+
+    def test_training_order_digest_is_repeatable_and_seed_specific(self):
+        keys = [str(j) for j in range(20)]
+        digest = train_order(keys,20261203,1)
+        self.assertEqual(digest,train_order(keys,20261203,1))
+        self.assertNotEqual(digest,train_order(keys,20261203,2))
+        self.assertNotEqual(digest,train_order(keys,20261204,1))
+        self.assertEqual(keys,[str(j) for j in range(20)])

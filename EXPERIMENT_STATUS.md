@@ -34,7 +34,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-23T13:26:20+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-23T13:35:03+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -98,9 +98,9 @@
 |S2-test-E5-20261203|已完成|1294 / 1294|`eval-S2-test-E5-20261203.log`|`artifacts/single/predictions/S2/test/E5-20261203/`|
 |S2 结构对照补充|已完成|1 / 1|`s2-analysis.log`|`results/s2-supplement/`|
 |Joint 入围宽度|已完成|1294 / 1294|`rq3-width.log`|`artifacts/single/rq3-supplement/joint/`|
-|训练 NoScale-20261203|运行中（第 2 轮，最近保存 200 条）|1 / 3|`fit-NoScale-20261203.log`|`artifacts/single/models/NoScale-20261203/`|
+|训练 NoScale-20261203|运行中（第 2 轮，最近保存 440 条）|1 / 3|`fit-NoScale-20261203.log`|`artifacts/single/models/NoScale-20261203/`|
 |S3-test-NoScale-20261203|待执行|0 / 1294|`eval-S3-test-NoScale-20261203.log`|`artifacts/single/predictions/S3/test/NoScale-20261203/`|
-|训练 NoScale-20261204|运行中（第 1 轮，最近保存 80 条）|0 / 3|`fit-NoScale-20261204.log`|`artifacts/single/models/NoScale-20261204/`|
+|训练 NoScale-20261204|运行中（第 1 轮，最近保存 320 条）|0 / 3|`fit-NoScale-20261204.log`|`artifacts/single/models/NoScale-20261204/`|
 |S3-test-NoScale-20261204|待执行|0 / 1294|`eval-S3-test-NoScale-20261204.log`|`artifacts/single/predictions/S3/test/NoScale-20261204/`|
 |七项组合、纯 Max 与开发集热力图|已完成|1 / 1|`rq3-cached.log`|`results/rq3-supplement/`|
 |入围宽度与耗时|已完成|1 / 1|`rq3-width-results.log`|`results/rq3-supplement/`|
@@ -406,3 +406,9 @@
 - 运行 `bash scripts/blranker_rq3.sh --width-results`，日志 `artifacts/logs/rq3-width-results.log`。[H=5、10、20、50 的 MAP@10](results/rq3-supplement/width-results.md) 分别为 75.37%、75.47%、75.63%、75.63%，Joint 平均秒数为 0.123、0.230、0.448、1.051，后两项由分段实测相加。H=10 相对同宽去 Joint 提升 0.515 pp，25 项 Holm 校正后 p=0.01425。与另三个宽度的差异均未达显著。
 - 对 6,470 个 H=5 计时副本用原分词器复原批次。批量和补齐后长度都相同时 1,247 个文件的分数全部一致，各种差异都发生在形状改变时。独立 H=5 改变 36 条报告的前五顺序及 6 条的首位，副本 MAP@10 为 75.4803%。按预先约定仍从原始前十重放正式 H=5，保留[逐文件分数](results/rq3-supplement/joint-scores.csv)、[批次复查](results/rq3-supplement/batch-check.csv)与[计时副本](results/rq3-supplement/timing-probe.csv)。
 - 原有 17 项检验保留原始统计量，追加 8 项后重新对 25 项校正。已独立重建七种组合和全部宽度排序，核验原始修复标签、逐报告 AP、胜平负、时间、Holm 校正。两份无缩放对照正分别在 GPU 1、0 运行，20261203 已完成首轮，已比对首轮 E5 与 NoScale 的报告次序完全一致。
+
+## 2026-12-23 13:35 +08　逐报告核验与复现入口
+
+- 已补充[前十命中变化](results/rq3-supplement/transitions.csv)和[完整修复标签的逐方案名次](results/rq3-supplement/gold-ranks.csv)。H=10 扩展至 H=20 仅 1 条报告改变首位，前十分别新增和丢失 9 条、7 条。H=20 至 50 的首位命中不变。固定前十后 Full 相对去 Joint 新增 16 条首位命中、丢失 5 条。
+- [一键入口](scripts/blranker_rq3.sh)及[复现说明第 10 节](docs/blranker-reproduction.md)已加入。已用原发布文件对直接复算 591 条报告、7,092 个文件对、RMS=4.993699015553988 和 E5 两种子的 6 轮排序指纹，结果一致。原主实验、GHRB 补充和 S2 补充三组 `--check-results` 检查通过。172 项单元测试全部通过，日志 `artifacts/logs/rq3-tests.log`。
+- 两种子无缩放训练仍在运行。两次完整测试、最终 24 项训练目标校正与补充归档重放均待执行。

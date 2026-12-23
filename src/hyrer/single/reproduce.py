@@ -46,6 +46,12 @@ def check_s2():
     check_supplement(GROUP, 's2', verify_s2)
 
 
+def check_rq3():
+    from .rq3_queue import GROUP
+    from .rq3_verify import verify as verify_rq3
+    check_supplement(GROUP, 'rq3', verify_rq3)
+
+
 def check_supplement(group, name, validate):
     validate()
     commit = revision()

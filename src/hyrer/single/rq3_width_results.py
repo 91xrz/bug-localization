@@ -107,6 +107,31 @@ def width_rows(metrics,timings):
                    timing={5:'probe',10:'archived',20:'10+11:20',50:'10+11:20+21:50'}[h])
 
 
+def gold_ranks(records,orders):
+    """Positions of all original labels. A rank of null denotes absence from the file pool."""
+    for i,r in enumerate(records):
+        row = dict(position=r['position'],dataset_row=r['dataset_row'],repository=r['repository'],
+                   issue_id=r['issue_id'],gold=r['gold'])
+        for name,ranks in orders.items():
+            index = {r['pool'][j]:rank for rank,j in enumerate(ranks[i],1)}
+            row[name] = [index.get(p) for p in r['gold']]
+        yield row
+
+
+def transitions(orders,metrics):
+    for left,right in [('Full','Joint'),('Full','NoMax'),('Full','NoJoint'),('Full','H5'),
+                       ('H20','Full'),('H50','Full'),('H50','H20')]:
+        pairs = list(zip(orders[left],orders[right],strict=True))
+        row = dict(left=left,right=right,n=len(pairs),
+                   first_changed=sum(a[0]!=b[0] for a,b in pairs),
+                   set_changed=sum(set(a[:10])!=set(b[:10]) for a,b in pairs))
+        for k in ('Top1','Top10'):
+            delta = [a-b for a,b in zip(metrics[left][k],metrics[right][k],strict=True)]
+            row[k+'_gained'] = delta.count(1)
+            row[k+'_lost'] = delta.count(-1)
+        yield row
+
+
 def publish_width():
     started = time()
     preflight()
@@ -151,6 +176,11 @@ def publish_width():
     book.file('joint-scores','主模型全部 z、u、p 和前五测时副本，数组按 Max 对齐，A_indices 从 1 开始',logits)
     book.file('width-orders','完整文件顺序，按 cached-orders.csv 的 A 名次索引',order_rows(records,orders))
     book.file('width-ap','各宽度及同宽去 Joint 的逐报告 AP@10',ap_rows(records,tested))
+    ranks = {k:cached[k] for k in PLAN['terms']}
+    ranks.update(orders)
+    book.add('transitions','由右项切换到左项时的命中变化',transitions(ranks,metrics),
+        note='首位变化与前十集合变化均按报告计。新增和丢失按有无命中分别统计。仅作描述，不增设检验。')
+    book.file('gold-ranks','每条报告的完整标签和各标签的实际名次，未召回记为 null',gold_ranks(records,ranks))
     book.stats('paired-components','组件消融与宽度检验',stats,
                note='保留 S2 扩展族 17 项原始统计，加入 2 项前十消融、3 项宽度比较和 3 项同宽去 Joint。'
                     'H=10 的去 Joint 检验已含在原表中。')

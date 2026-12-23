@@ -1,0 +1,8 @@
+left,right,n,first_changed,set_changed,Top1_gained,Top1_lost,Top10_gained,Top10_lost
+Full,Joint,1294,200,0,69,50,0,0
+Full,NoMax,1294,182,0,63,46,0,0
+Full,NoJoint,1294,44,0,16,5,0,0
+Full,H5,1294,5,0,1,0,0,0
+H20,Full,1294,1,1106,1,0,9,7
+H50,Full,1294,1,1110,1,0,9,7
+H50,H20,1294,0,129,0,0,0,0

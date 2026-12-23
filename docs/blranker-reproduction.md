@@ -224,3 +224,48 @@ PYTHONPATH=src .venv/bin/python -m hyrer.single.export test 1 artifacts/s2-repor
 ```
 
 单独复现补充表需要对应版本的代码和原始 Git 结果、本地模型与原环境、`artifacts/single/cache/blranker-s2-supplement.tar` 及 `artifacts/single/manifests/s2-supplement.json.gz`。补充包内含四档实际入选文本、S2 向量及逐块分数、预测、运行记录、开发冻结及 E5 三轮检查点。复现时重新按 1,294 条报告身份对齐，以原标签重算 S2 的两个完整排名和逐报告指标。S2 对 S1、S3 对 S2 在 A 和 Full 上新增四项检验。与原 13 项的原始 p 值一起做 17 项 Holm 校正，原比较的区间、胜平负及原始 p 值保持原样。已发布的原表仍为 13 项校正。
+
+
+## 10　追加前十消融、入围宽度与训练目标对照
+
+本次追加内容使用 [RQ3 固定配置](../configs/rq3-supplement.json)。它记录原始 S3 队列、训练监督、开发集确认、预测和 E5 检查点的指纹，以及检验族和完整开发集网格。原始论文对照沿用已发表格中的记录。补充任务不运行其他方法，也不进行模型选择。
+
+|目的|命令|
+|---|---|
+|核查封存输入、训练配置、E5 两种子三轮权重与基础模型|`bash scripts/blranker_rq3.sh --check`|
+|从原逐块分数重建七项组合、原训练目标 Max 与 Full、开发集热力图|`bash scripts/blranker_rq3.sh --cached`|
+|补齐 H 的 Joint 分数、跑两次无缩放训练及相应 S3 测试，再统一出表|`bash scripts/blranker_rq3.sh --devices 0 1`|
+|按相同顺序在原始计时卡串行执行|`bash scripts/blranker_rq3.sh --devices 0`|
+|已完成宽度扩展和原分数回放，重建宽度表与 25 项检验|`bash scripts/blranker_rq3.sh --width-results`|
+|从已存全部逐块预测重新生成所有补充表和图，仅使用 CPU|`bash scripts/blranker_rq3.sh --analysis`|
+|用 Git 中的原表与补充结果、Python 3.12 标准库独立逐条复核|`bash scripts/blranker_rq3.sh --check-results`|
+|将独立重建统计所需的原始输入、各轮检查点和追加预测封存到数据盘|`bash scripts/blranker_rq3.sh --archive`|
+|用不含本轮结果表的干净代码和补充归档重建全部输出，逐文件比对|`bash scripts/blranker_rq3.sh --check-archives`|
+
+### 输入和恢复
+
+在新工作树中重新执行 GPU 部分时，先按第 5 节恢复原 inputs 和 inference 两个包及模型，保留 Git 中的原版和 S2 结果。存量实验的 GPU 输出应放在相互独立的目录。第一张卡承担 H=5 测时、11–20、21–50 增量和 NoScale-20261204，第二张承担 NoScale-20261203。严格合并 H=10 的原始时间与新增时间时核对同一卡、驱动、CUDA 和 PyTorch。本轮使用原始 E5 计时的 GPU 0。补算宽度前，GPU 进程按主实验的前三条报告预热。更换物理机器时可用下述独立 CPU 重放复核已记录的时间。
+
+命令记录在 `artifacts/work/runs/`，运行日志及退出码在 `artifacts/logs/`。可在 tmux 中执行上表命令，重复同一命令时跳过已有完成凭据的作业。训练状态按每 40 条报告和每轮结束时保存，推理按报告独立落盘，恢复时先验证已有数据。`bash scripts/blranker.sh --status` 从完成凭据和已写文件数刷新 [进度](../EXPERIMENT_STATUS.md)。仅在需要分卡恢复时使用以下命令。
+
+```bash
+PYTHONPATH=src .venv/bin/python -m hyrer.single.rq3_queue --lane 0 --device 1
+PYTHONPATH=src .venv/bin/python -m hyrer.single.rq3_queue --lane 1 --device 0
+bash scripts/blranker_rq3.sh --analysis
+```
+
+两条队列分别保留自己的运行锁。每个 NoScale 模型固定三轮，训练顺序与对应种子的 E5 逐轮一致。保留 σ 的训练集校验，仅把蒸馏分母改为 1，η 仍为 0.125。每个种子的第 3 轮权重参与测试，未按开发或测试成绩更换检查点。
+
+### 不依赖 GPU 的重算
+
+- 补充结果目录为 `results/rq3-supplement/`。用 `position` 连接表，`dataset_row` 从 0 开始。`cached-orders.csv` 的 A 列为原文件路径。所有排序数组中的序号均指向 A 的 **1 起始名次**，先从序号还原路径再对照 [未经筛选的标签](../results/blranker/audit/identities.csv)。同一输入还可用 `input_sha256` 校对。
+- `joint-scores.csv` 的 `A_indices`、`z`、`u`、`p` 全部按主模型的 Max 顺序对齐。第 1–10 名的 u 取自原始预测，其余来自 `artifacts/single/rq3-supplement/joint/cases/`。`probe_5` 是 H=5 实测副本，仅检查重复评分。`width-timings.csv` 提供三个新增时间段和原 H=10 秒数。H=20 与 H=50 用逐报告求和后再统计分位数。`batch-lengths.csv` 记录按字符长度分批后核查形状所需的长度。`gold-ranks.csv` 保留各标签在每个方案中的名次，缺失为 `null`。
+- `objective-scores.csv` 中各模型的 z 对齐于**自身**的 Max 排名，u 仅覆盖其前十。按 `cached-orders.csv` 和 `control-orders.csv` 的 `Max-模型名` 列把 z、u 映射回 A，再与按 A 对齐的先验配合。原始逐块 logits、片段 ID、位置及输入保留在 `artifacts/single/predictions/S3/test/<模型>/cases/` 和 `artifacts/work/retrieval/S3/test/inputs/`。在保留原逐块余弦和索引证据的工作树中可按下例导出一条完整报告，目标目录须尚不存在。
+- `validation-head.csv` 仅含 400 条开发报告的 Max 前十。每格按 `(1−β)z + βu + λp` 重新排序。同分保留 Max 次序。β 从 0 至 1 步长 0.05，λ 从 0 至 8 步长 0.5。网格只作事后描述。绘图使用系统的 librsvg、Cairo、DejaVu Sans 和 Noto Sans CJK SC，重新生成 PDF 与 PNG 时需保留相同版本和字体。
+- `--check-results` 独立重建全网格和所有测试排序的指标，核查入围集合、未命中标签、时间与分位数、监督对的符号和 RMS、种子对应的训练次序、胜平负与 Holm 校正。新增比较只有 8 项组件和 15 项训练检验，原有 17 项和 9 项保留原始 p、区间及检验指纹。若要重算新增检验的抽样过程，使用 `--check-archives`，其中不含原统计缓存。
+
+```bash
+PYTHONPATH=src .venv/bin/python -m hyrer.single.export test 1 artifacts/rq3-report-1 --mode S3 --model NoScale-20261203
+```
+
+独立 CPU 复现只需相应 Git 版本、上述环境、0.6B 本地模型与分词器、`artifacts/single/cache/blranker-rq3-supplement.tar` 及 `artifacts/single/manifests/rq3-supplement.json.gz`。恢复时先逐文件校验，重新生成 [结果清单](../results/rq3-supplement/manifest.json)，最后与已发布的清单逐字节比对。该补充包用于复核统计与中间分数，重训时的完整监督仍由原 inputs 包提供。

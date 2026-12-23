@@ -13,7 +13,7 @@ from hyrer.retrieval.embeddings import digest
 from .common import RUN, WORK, SPLITS, CFG, check, receipt, save
 from .supervision import lock
 
-GROUPS = ('inputs','structural','inference','analysis','ghrb-supplement','s2-supplement')
+GROUPS = ('inputs','structural','inference','analysis','ghrb-supplement','s2-supplement','rq3-supplement')
 
 
 def source_paths(group):
@@ -30,6 +30,34 @@ def source_paths(group):
     elif group == 'structural':
         paths = [WORK/base/m for m in ('S0','S1') for base in ('vectors','retrieval')]
         paths += [WORK/'audit'/f'{m}-test.json' for m in ('S0','S1')]
+    elif group == 'rq3-supplement':
+        from .infer import ARMS, CONTROLS, MAIN, PRED
+        from .rq3_queue import CACHE, PLAN, WIDTH, preflight
+        from .rq3_results import jobs
+        from .rq3_verify import OUT, verify
+        verify()
+        preflight()
+        seal = read_json(CACHE/'analysis.json')
+        check(seal['manifest']==sha256_file(OUT/'manifest.json') and
+              seal['inputs']=={job:sha256_file(path) for job,path in jobs()},'Changed RQ3 runs')
+        # Reconstruct tables from original per-chunk scores, selected documents
+        # and raw Joint extension. No precomputed AP, tests, timings tables or plots.
+        paths = [WIDTH, RUN/'selection/frozen.json', RUN/'supervision/protocol.json',
+                 WORK/'retrieval/S3/train/complete.json',PRED/'S3/validation'/MAIN]
+        for split in ('validation','test'):
+            base = WORK/'retrieval/S3'/split
+            paths += [WORK/'inventory'/f'{split}.json.gz', WORK/'audit'/f'S3-{split}.json',
+                      base/'inputs',base/'complete.json']
+        paths += [PRED/'S3/test'/name for name in ('0.6B',*ARMS,*CONTROLS)]
+        for name in (*ARMS,*CONTROLS):
+            paths += [RUN/'models'/name/key for key in
+                      ('protocol.json','complete.json','model.json','epoch1','epoch2','epoch3')]
+        for label,_ in jobs():
+            paths += [WORK/'runs'/f'{label}.json', ROOT/'artifacts/logs'/f'{label}.log',
+                      ROOT/'artifacts/logs'/f'{label}.exit']
+        sources = {ROOT/p for p in PLAN['input_sha256'] if p.startswith('artifacts/')}
+        check(all(any(source.is_relative_to(path) for path in paths) for source in sources),
+              'RQ3 archive missing a frozen input')
     elif group == 's2-supplement':
         from .s2_queue import COHORT, MAIN, SCORES, preflight
         from .s2_verify import OUT, verify
