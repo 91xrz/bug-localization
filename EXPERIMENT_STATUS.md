@@ -1,6 +1,8 @@
 # BLRanker 单路检索实验进度
 
-**2026 年 12 月 23 日追加 3.4 与 3.5 的 RQ3 对照，进行中。** 四个入围宽度、七种前十评分组合、各训练目标纯 Max 和 Full、开发集参数敏感性、双种子无 σ 对照。见[执行配置](configs/rq3-supplement.json)及表末 8 项。
+**2026 年 12 月 23 日，RQ3 追加的 8 项任务全部完成并通过独立复现。** 两次无缩放训练保存 6 份新权重。共新增 2,588 份完整测试预测，另对主模型 1,294 条报告补齐 51,561 个 Joint 分。所有新增 GPU 作业零失败。开发集 357 点、7 种评分组合、4 个入围宽度和双种子 Max 与 Full 结果均已核验。全表累计 67 项已完成。
+
+[补充中文报告](results/rq3-supplement/README.md) · [执行配置](configs/rq3-supplement.json) · [GPU 作业](results/rq3-supplement/runs.csv) · [逐轮权重](results/rq3-supplement/training.csv) · [全指标表](results/rq3-supplement/max-full.csv) · [32 份文件清单](results/rq3-supplement/manifest.json) · [归档指纹](docs/rq3-supplement.sha256)
 
 **2026 年 12 月 23 日追加的 S2 结构对照已完成并通过隔离复现。** SWE 的 1,294 条报告全部成功。S2 纯检索 MAP@10 为 66.20%，Full 为 75.09%。S0 至 S3 仅改变索引前缀，共用相同物理分块与完整 S3 重排文本。见[补充报告](results/s2-supplement/README.md) · [逐档表](results/s2-supplement/adjacent.csv) · [运行记录](results/s2-supplement/runs.csv) · [复现配置](configs/s2-supplement.json)。
 
@@ -34,7 +36,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-23T15:06:24+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-23T15:09:28+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -431,3 +433,9 @@
 - `bash scripts/blranker_rq3.sh --analysis` 已从原始分数生成并核验全部结果。日志 `artifacts/logs/rq3-full-replay.log`、`rq3-analysis.log`。E5−NoScale 双种子均值在 Max 为 +0.349 pp，在 Full 为 +0.241 pp，24 项 Holm 校正后均未达显著。两种子差值方向相反。[全部训练对照](results/rq3-supplement/analysis.md)与[逐例 AP](results/rq3-supplement/objective-ap.csv)已保留。
 - `bash scripts/blranker_rq3.sh --check-results` 和三个旧结果核验命令均通过，见 `artifacts/logs/rq3-check-results.log`。导出 NoScale-20261203 原始数据行 1，已从 50 个文件、142 个片段和 10 个 Joint 文档核验原排序。原版 SWE、Java、S2 和划分均无改动。
 - `bash scripts/blranker_rq3.sh --archive` 已封存并逐项回读 15,200 个文件，414,771,200 字节。[归档指纹](docs/rq3-supplement.sha256)，日志 `artifacts/logs/rq3-archive.log`。下一步独立空目录回放。
+
+## 2026-12-23 15:09 +08　追加实验全部完成并通过隔离复现
+
+- `bash scripts/blranker_rq3.sh --check-archives` 已从 `6eb5d15` 导出不含 RQ3 补充表的干净代码，逐文件恢复 15,200 个归档成员。禁用 GPU，不带补充统计缓存，重建 26 份 CSV、3 份 Markdown 表和 SVG、PDF、PNG 三份热力图。32 个文件指纹全部一致，清单 SHA-256 为 `8904ad242cbce92c4fd680fc5861792855905747a4ecb620e2b00df280456298`。日志 `artifacts/logs/rq3-restore.log`，退出码 0。
+- [中文总结](results/rq3-supplement/README.md)已覆盖 3.4.2、3.4.3、3.5 及缩放对照。表格、案例、差值、区间、校正 p 与文件链接均逐项核验。训练目标的 E5−E1 双种子平均增量从纯 Max 的 +1.221 pp 变为 Full 的 +0.557 pp，校正 p 分别为 0.00120、0.21149。原主模型 E5-20261203 第三轮保留。
+- 主实验、GHRB、S2 及 RQ3 追加实验共 67 项均有完成凭据。8 个追加条目全部结束，未重跑本地适配论文，未更新主分支或远程。

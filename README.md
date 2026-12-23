@@ -6,6 +6,10 @@
 
 ## 从结果开始
 
+[RQ3 补充实验](results/rq3-supplement/README.md)覆盖四种入围宽度、固定前十的七种评分组合、开发集敏感性和双种子无缩放训练。E5 相对 E1 的双种子平均 MAP@10 增量在纯 Max 阶段为 1.221 个百分点，完整融合后为 0.557 个百分点。前者在 24 项校正后显著，后者未达显著。E5 相对 NoScale 的差异随种子改变方向。所有新增测试零失败，32 份输出均已从独立归档重建并比对通过。
+
+[H 与延迟](results/rq3-supplement/width-results.md) · [七种组合](results/rq3-supplement/cached.md) · [开发集热力图 PDF](results/rq3-supplement/validation-heatmap.pdf) · [各目标 Max 和 Full](results/rq3-supplement/analysis.md) · [归档指纹](docs/rq3-supplement.sha256)
+
 [S0 至 S3 结构对照](results/s2-supplement/README.md)已补齐全部 1,294 条 SWE 测试报告的 S2。加入类名后，纯检索 MAP@10 为 66.20%，Full 为 75.09%，Full 首位命中 949 条。再加入函数签名，S3 的 Full MAP@10 为 75.47%，首位命中 946 条。两次相邻改动的纯检索 MAP@10 增益均显著，端到端增益均未达显著。见[四档汇总](results/s2-supplement/adjacent.csv)与[统一校正的 17 项检验](results/s2-supplement/paired.csv)。
 
 [GHRB 补充实验](results/ghrb-supplement/README.md)新增通用 0.6B、E1 和通用 4B 的 402 份预测。固定相同候选后，E5 相对通用 0.6B 的 MAP@10 提高 4.291 个百分点，五项 Holm 校正后 p 为 0.01325。E5 相对 E1 和 4B 的差异均未达显著。详见[补充表格与逐报告数据](results/ghrb-supplement/table.md)。
@@ -48,6 +52,7 @@ SWE 测试集的 MAP@10 从单路检索的 67.73% 提高至 75.47%，首位命�
 bash scripts/blranker.sh --check-results
 bash scripts/blranker_ghrb.sh --check-results
 bash scripts/blranker_s2.sh --check-results
+bash scripts/blranker_rq3.sh --check-results
 ```
 
 有本批归档和本地模型时，`bash scripts/blranker.sh --check-archives` 会在独立临时目录禁用 GPU，重建结果并比对指纹。本次复现已确认 75 份 CSV 和 7 份 Markdown 表格逐字节一致。已有输入与评分时，`bash scripts/blranker.sh --analysis` 用 CPU 重放。详见[复现说明](docs/blranker-reproduction.md)与[四份归档的 SHA-256](docs/blranker-archives.sha256)。从头执行完整实验或恢复中断任务使用以下命令。
@@ -63,6 +68,7 @@ bash scripts/blranker.sh --devices 0 1
 |方法、训练、外部结果和统计配置|[blranker.yaml](configs/blranker.yaml)、[training-single-a.yaml](configs/training-single-a.yaml)、[blranker-external.json](configs/blranker-external.json)、[blranker-analysis.yaml](configs/blranker-analysis.yaml)|
 |分块、共享监督、运行、回放和核验|[src/hyrer/single](src/hyrer/single) 与原有 retrieval、reranking、training、evaluation 模块|
 |研究结果与逐报告数据|[results/blranker](results/blranker)，准确率在 CSV 中为原始比例，Markdown 中为百分数|
+|RQ3 追加对照|[配置](configs/rq3-supplement.json)、[一键入口](scripts/blranker_rq3.sh)、[逐轮记录](results/rq3-supplement/training.csv)、[五项 GPU 作业](results/rq3-supplement/runs.csv)、[输出清单](results/rq3-supplement/manifest.json)|
 |全量向量、源码片段、逐块余弦与候选|`artifacts/work/`，备份在 `artifacts/single/cache/`|
 |LoRA 权重、分差及逐报告 Max、Joint 和计时|`artifacts/single/{models,supervision,predictions}/`|
 
