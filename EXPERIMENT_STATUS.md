@@ -34,7 +34,7 @@
 <!-- run-table -->
 ## 执行进度
 
-最近核对时间 2026-12-23T14:05:19+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
+最近核对时间 2026-12-23T15:06:24+08:00。表中完成状态以写入完成凭据为准。下方历史记录反映各阶段当时的状态。
 
 |任务|状态|已写入 / 计划|日志（artifacts/logs/）|产物目录|
 |---|---|---:|---|---|
@@ -99,12 +99,12 @@
 |S2 结构对照补充|已完成|1 / 1|`s2-analysis.log`|`results/s2-supplement/`|
 |Joint 入围宽度|已完成|1294 / 1294|`rq3-width.log`|`artifacts/single/rq3-supplement/joint/`|
 |训练 NoScale-20261203|已完成|3 / 3|`fit-NoScale-20261203.log`|`artifacts/single/models/NoScale-20261203/`|
-|S3-test-NoScale-20261203|运行中|140 / 1294|`eval-S3-test-NoScale-20261203.log`|`artifacts/single/predictions/S3/test/NoScale-20261203/`|
-|训练 NoScale-20261204|运行中（第 3 轮，最近保存 0 条）|2 / 3|`fit-NoScale-20261204.log`|`artifacts/single/models/NoScale-20261204/`|
-|S3-test-NoScale-20261204|待执行|0 / 1294|`eval-S3-test-NoScale-20261204.log`|`artifacts/single/predictions/S3/test/NoScale-20261204/`|
+|S3-test-NoScale-20261203|已完成|1294 / 1294|`eval-S3-test-NoScale-20261203.log`|`artifacts/single/predictions/S3/test/NoScale-20261203/`|
+|训练 NoScale-20261204|已完成|3 / 3|`fit-NoScale-20261204.log`|`artifacts/single/models/NoScale-20261204/`|
+|S3-test-NoScale-20261204|已完成|1294 / 1294|`eval-S3-test-NoScale-20261204.log`|`artifacts/single/predictions/S3/test/NoScale-20261204/`|
 |七项组合、纯 Max 与开发集热力图|已完成|1 / 1|`rq3-cached.log`|`results/rq3-supplement/`|
 |入围宽度与耗时|已完成|1 / 1|`rq3-width-results.log`|`results/rq3-supplement/`|
-|训练对照与统计复核|待执行|0 / 1|`rq3-analysis.log`|`results/rq3-supplement/`|
+|训练对照与统计复核|已完成|1 / 1|`rq3-analysis.log`|`results/rq3-supplement/`|
 
 同一条目有部分写入但无完成凭据时，应先看对应日志和进程。训练保存最近一次优化器状态，每轮保存独立的适配器。
 
@@ -418,3 +418,16 @@
 - `NoScale-20261203` 已完成 3 轮训练，591/591 有效报告，失败 0，墙钟 3,672.15 秒，峰值分配 2,361,679,360 字节。使用 `artifacts/single/models/NoScale-20261203/epoch3/adapter.safetensors`，指纹前缀 `5b78c72b2bfb`。已进入 `python -m hyrer.single.infer S3 test NoScale-20261203`，前 128 份输出通过 S3 输入身份、权重与逐块有限值检查，尚未汇总结果。
 - `NoScale-20261204` 已完成 2 轮，第三轮运行中。两组累计已保存 5 份适配器，训练协议与报告顺序已核验。阶段日志、命令和结果见上表、`artifacts/work/runs/` 及 `artifacts/logs/rq3-lane{0,1}.log`。
 - [3.4.2 和 3.4.3 数值及案例](results/rq3-supplement/README.md)已与 CSV 核对。无缩放对照与完整 3.5 检验待两组评测后统一汇总。
+
+## 2026-12-23 14:26 +08　两种子训练完毕，均在测试中
+
+- `NoScale-20261204` 已完成全部三轮，每轮 591 条报告、7,092 对样本，失败 0，墙钟 3,726.48 秒，峰值分配 2,361,679,360 字节。第三轮权重位于 `artifacts/single/models/NoScale-20261204/epoch3/adapter.safetensors`，指纹前缀 `701ebd376757`。
+- [E5 与 NoScale 逐轮记录](results/rq3-supplement/training.csv)已核对 12 份适配器、损失及逐轮顺序指纹。按同一种子和轮次匹配时，仅蒸馏分母相关设置改变，原始监督指纹不变。
+- 两种子均已按相同 S3 队列启动 `python -m hyrer.single.infer S3 test NoScale-<种子>`。已核验两份第三轮权重和首批逐报告输出。全部测试完成后再计算两种子汇总、扩展训练检验族并归档。
+
+## 2026-12-23 15:06 +08　正式预测与统计已核验，补充归档已封存
+
+- 两种子 NoScale 均完成 1,294/1,294 条测试，合计 2,588 份预测、355,898 个片段分，失败 0。测试墙钟分别为 2,304.05 和 2,340.01 秒。新增五个 GPU 作业的耗时、显存、开始与结束版本、输入协议、日志均见[运行记录](results/rq3-supplement/runs.csv)。
+- `bash scripts/blranker_rq3.sh --analysis` 已从原始分数生成并核验全部结果。日志 `artifacts/logs/rq3-full-replay.log`、`rq3-analysis.log`。E5−NoScale 双种子均值在 Max 为 +0.349 pp，在 Full 为 +0.241 pp，24 项 Holm 校正后均未达显著。两种子差值方向相反。[全部训练对照](results/rq3-supplement/analysis.md)与[逐例 AP](results/rq3-supplement/objective-ap.csv)已保留。
+- `bash scripts/blranker_rq3.sh --check-results` 和三个旧结果核验命令均通过，见 `artifacts/logs/rq3-check-results.log`。导出 NoScale-20261203 原始数据行 1，已从 50 个文件、142 个片段和 10 个 Joint 文档核验原排序。原版 SWE、Java、S2 和划分均无改动。
+- `bash scripts/blranker_rq3.sh --archive` 已封存并逐项回读 15,200 个文件，414,771,200 字节。[归档指纹](docs/rq3-supplement.sha256)，日志 `artifacts/logs/rq3-archive.log`。下一步独立空目录回放。
