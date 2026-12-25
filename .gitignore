@@ -1,18 +1,23 @@
-# Downloaded assets and new experiment output (paper results are versioned).
-/artifacts/
-/datasets/
-/models/
-/cache/
-/repos/
-/repositories/
+# Local mounted assets, caches, and generated runtime outputs (symlink or directory)
+/artifacts
+/cache
+/datasets
+/models
+/repos
+/repositories
 /data/raw/
 /data/source/
 /.runtime/
 /.local/
 /.cache/
 
-# Keep results/rq1-rq5 public; other run folders remain local.
+# Versioned paper results; ignore any other ad-hoc run folders under results/
 /results/*
+!/results/blranker/
+!/results/s2-supplement/
+!/results/ghrb-supplement/
+!/results/rq3-supplement/
+!/results/blranker-sensitivity/
 !/results/rq1/
 !/results/rq2/
 !/results/rq3/
@@ -20,8 +25,9 @@
 !/results/rq5/
 !/results/provenance.json
 
-.venv/
-venv/
+# Python environments and build artifacts
+.venv
+venv
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -30,6 +36,8 @@ __pycache__/
 *.egg-info/
 /build/
 /dist/
+
+# Editor, OS, and agent metadata
 .idea/
 .vscode/
 .agents/
@@ -40,6 +48,8 @@ __pycache__/
 *.log
 .DS_Store
 Thumbs.db
+
+# Large binary weights, datasets, and archives
 *.safetensors
 *.pt
 *.pth
@@ -49,16 +59,3 @@ Thumbs.db
 *.parquet
 *.zip
 *.tar.gz
-
-# Local read-only mounted input links and generated single-route artifacts
-/models
-/venv
-/.venv
-/datasets
-/repos
-/cache
-!/results/blranker/
-!/results/ghrb-supplement/
-!/results/s2-supplement/
-!/results/rq3-supplement/
-!/results/blranker-sensitivity/

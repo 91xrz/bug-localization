@@ -48,7 +48,7 @@ def sources():
     for name in ('audit','validation','cases','rq1','rq2','rq3','rq4'):
         paths.extend((OUT/name).glob('*.csv'))
         paths.append(OUT/name/'table.md')
-    return {str(p.relative_to(ROOT)):file_hash(p) for p in sorted(paths)}
+    return {p.relative_to(ROOT).as_posix():file_hash(p) for p in sorted(paths, key=lambda p: p.relative_to(ROOT).as_posix())}
 
 
 def check_inputs():
