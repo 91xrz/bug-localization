@@ -269,3 +269,19 @@ PYTHONPATH=src .venv/bin/python -m hyrer.single.export test 1 artifacts/rq3-repo
 ```
 
 独立 CPU 复现只需相应 Git 版本、上述环境、0.6B 本地模型与分词器、`artifacts/single/cache/blranker-rq3-supplement.tar` 及 `artifacts/single/manifests/rq3-supplement.json.gz`。恢复时先逐文件校验，重新生成 [结果清单](../results/rq3-supplement/manifest.json)，最后与已发布的清单逐字节比对。该补充包用于复核统计与中间分数，重训时的完整监督仍由原 inputs 包提供。
+
+### 表 7 的 4B 教师
+
+[表 7](../results/rq3-supplement/table7.csv)和[教师逐报告分数](../results/rq3-supplement/teacher-cases.csv)单独补算，保留原 RQ3 归档和检验族。只用仓库中的数据和 Python 标准库即可复核。
+
+```bash
+PYTHONPATH=src python3 -BS -m hyrer.single.rq3_teacher --check
+```
+
+按 `cached-orders.csv` 的 A 列对齐每个文件的最高片段分 `z_in_A_order`，降序排列，同分保留 A 的顺序。完整融合仅在教师自己的前十内使用 `0.75z + 0.25u + 4p`。其中 `u_in_Max_order` 按教师的 Max 前十排列，先验从 `joint-scores.csv` 的 `A_indices` 和 `p` 按文件对应。两阶段都以每份报告的全部修复文件为 AP@10 的分母。学生行取自 [max-full.csv](../results/rq3-supplement/max-full.csv)。
+
+若需从原始片段分数重新生成两份 CSV，在已有 RQ3 补充包输入的环境中，另备原 inference 包中的 `artifacts/single/predictions/S3/test/4B/`，运行以下命令。程序核对原测试任务及每条预测的 SHA-256，并用冻结的 SWE 评测程序重新评分。
+
+```bash
+PYTHONPATH=src .venv/bin/python -B -m hyrer.single.rq3_teacher
+```

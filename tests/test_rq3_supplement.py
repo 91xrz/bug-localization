@@ -10,11 +10,29 @@ from hyrer.single.rq3_figure import shade
 from hyrer.single.rq3_width import validate
 from hyrer.single.rq3_width_results import variants, gold_ranks
 from hyrer.single.rq3_stats import extra_pairs
+from hyrer.single.rq3_teacher import teacher_scores
 from hyrer.single.rq3_padding import batches, diagnostics
 from hyrer.single.rq3_verify import rank, train_order
 
 
 class SupplementTests(unittest.TestCase):
+    def test_teacher_ties_use_retrieval_order_and_full_uses_its_own_head(self):
+        ref = dict(position='2', dataset_row='1', input_sha256='same')
+        files = {
+            'cached-orders': [dict(ref, A='["a","b","c"]')],
+            'joint-scores': [dict(ref, A_indices='[2,3,1]', p='[0.5,0,1]')],
+            'teacher-cases': [dict(ref, z_in_A_order='[0,1,1]', u_in_Max_order='[0,0,0]',
+                                   Max_AP='0.5', Full_AP='0.25')],
+        }
+        # Max is b,c,a. The prior moves a to first. The missing repair stays in the denominator.
+        gold = {2: {'b', 'missing'}}
+        published = {2: [.25, .5, 0, 1, 1, .5, 1, .5]}
+        with patch('hyrer.single.rq3_teacher.rows', side_effect=files.__getitem__):
+            self.assertEqual(list(teacher_scores([ref], gold, published)), [(.5, .25)])
+            files['teacher-cases'][0]['Max_AP'] = '0.25'
+            with self.assertRaises(ValueError):
+                list(teacher_scores([ref], gold, published))
+
     def test_unscaled_does_not_expand_original_grid(self):
         self.assertEqual(len(ARMS),6)
         self.assertEqual(len(CONTROLS),2)

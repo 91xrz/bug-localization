@@ -43,7 +43,7 @@ def one(task):
 
 
 def load(part, *, rebuild=False):
-    check(part in ('validation','cached','controls'),part)
+    check(part in ('validation','cached','controls','teacher'),part)
     split = 'validation' if part=='validation' else 'test'
     refs = reports(split)
     proofs,runs = read_proofs('S3',split,refs,stage=None if part=='validation' else 'rq3-'+part)

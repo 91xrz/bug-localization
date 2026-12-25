@@ -1,10 +1,12 @@
 """Render the numerical SVG to vector PDF and high-resolution PNG using Linux librsvg and Cairo."""
 from ctypes import CDLL, POINTER, c_double, c_char_p, c_int, c_void_p
 import os
+import sys
 from pathlib import Path
 from xml.etree import ElementTree
 
-path = Path(__file__).resolve().parents[1]/'results/rq3-supplement/validation-heatmap.svg'
+path = (Path(sys.argv[1]) if len(sys.argv) == 2 else
+        Path(__file__).resolve().parents[1]/'results/rq3-supplement/validation-heatmap.svg')
 svg = ElementTree.parse(path).getroot()
 width,height = int(svg.attrib['width']),int(svg.attrib['height'])
 lib = CDLL('librsvg-2.so.2')
