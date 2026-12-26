@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="564" viewBox="0 0 1460 564">
+<title>单路 BLRanker 在 SWE-bench 测试集上的训练目标对照</title>
+<rect width="1460" height="564" fill="white"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, sans-serif">
+<text x="35" y="45" fill="#112f43" text-anchor="start" font-size="28" font-weight="700">单路 BLRanker 训练目标对照</text>
+<text x="36" y="79" fill="#486378" text-anchor="start" font-size="17" font-weight="400">SWE-bench 测试集 1,294 条   /   第 3 轮   /   β = 0.30   λ = 1.5</text>
+<path d="M858 45 m-5 4 5 -9 5 9 z" fill="white" stroke="#345da8" stroke-width="2"/>
+<text x="873" y="51" fill="#112f43" text-anchor="start" font-size="16" font-weight="400">20261203</text>
+<path d="M1008 45 m-4 -4 h8 v8 h-8 z" fill="white" stroke="#bb6216" stroke-width="2"/>
+<text x="1023" y="51" fill="#112f43" text-anchor="start" font-size="16" font-weight="400">20261204</text>
+<path d="M1158 45 m-5 0 5 -5 5 5 -5 5 z" fill="white" stroke="#87569e" stroke-width="2"/>
+<text x="1173" y="51" fill="#112f43" text-anchor="start" font-size="16" font-weight="400">20261205</text>
+<circle cx="1308" cy="45" r="6.5" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="1323" y="51" fill="#112f43" text-anchor="start" font-size="16" font-weight="400">均值</text>
+<path d="M35 104 L1425 104" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<path d="M683 122 L683 484" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<text x="36" y="145" fill="#112f43" text-anchor="start" font-size="21" font-weight="700">完整融合 MAP@10（%）</text>
+<text x="716" y="145" fill="#112f43" text-anchor="start" font-size="21" font-weight="700">三种子均值差（百分点）</text>
+<text x="1270" y="145" fill="#486378" text-anchor="end" font-size="16" font-weight="400">差值</text>
+<text x="1410" y="145" fill="#486378" text-anchor="end" font-size="16" font-weight="400">Holm p</text>
+<path d="M193.0 174 L193.0 449" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<text x="193.0" y="478" fill="#486378" text-anchor="middle" font-size="15" font-weight="400">71</text>
+<path d="M241.85714285714286 174 L241.85714285714286 449" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<text x="241.85714285714286" y="478" fill="#486378" text-anchor="middle" font-size="15" font-weight="400">72</text>
+<path d="M290.7142857142857 174 L290.7142857142857 449" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<text x="290.7142857142857" y="478" fill="#486378" text-anchor="middle" font-size="15" font-weight="400">73</text>
+<path d="M339.57142857142856 174 L339.57142857142856 449" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<text x="339.57142857142856" y="478" fill="#486378" text-anchor="middle" font-size="15" font-weight="400">74</text>
+<path d="M388.42857142857144 174 L388.42857142857144 449" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<text x="388.42857142857144" y="478" fill="#486378" text-anchor="middle" font-size="15" font-weight="400">75</text>
+<path d="M437.2857142857143 174 L437.2857142857143 449" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<text x="437.2857142857143" y="478" fill="#486378" text-anchor="middle" font-size="15" font-weight="400">76</text>
+<path d="M486.1428571428571 174 L486.1428571428571 449" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<text x="486.1428571428571" y="478" fill="#486378" text-anchor="middle" font-size="15" font-weight="400">77</text>
+<path d="M535.0 174 L535.0 449" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<text x="535.0" y="478" fill="#486378" text-anchor="middle" font-size="15" font-weight="400">78</text>
+<text x="36" y="199" fill="#112f43" text-anchor="start" font-size="17" font-weight="400">通用 0.6B</text>
+<path d="M193 193 L535 193" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<path d="M208.84947005646654 184 L208.84947005646654 202" fill="none" stroke="#112f43" stroke-width="4"/>
+<text x="649" y="199" fill="#112f43" text-anchor="end" font-size="17" font-weight="600">71.324%</text>
+<text x="36" y="258" fill="#112f43" text-anchor="start" font-size="17" font-weight="400">E1  仅标签监督</text>
+<path d="M193 252 L535 252" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<path d="M352.70186710148266 234 m-5 4 5 -9 5 9 z" fill="white" stroke="#345da8" stroke-width="2"/>
+<path d="M394.36653670685484 246 m-4 -4 h8 v8 h-8 z" fill="white" stroke="#bb6216" stroke-width="2"/>
+<path d="M404.9043628306001 270 m-5 0 5 -5 5 5 -5 5 z" fill="white" stroke="#87569e" stroke-width="2"/>
+<circle cx="383.990922212979" cy="258" r="6.5" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="649" y="258" fill="#112f43" text-anchor="end" font-size="17" font-weight="600">74.909%</text>
+<text x="36" y="317" fill="#112f43" text-anchor="start" font-size="17" font-weight="400">E3  仅分差蒸馏</text>
+<path d="M193 311 L535 311" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<path d="M377.5412571620898 293 m-5 4 5 -9 5 9 z" fill="white" stroke="#345da8" stroke-width="2"/>
+<path d="M373.00517668130146 305 m-4 -4 h8 v8 h-8 z" fill="white" stroke="#bb6216" stroke-width="2"/>
+<path d="M364.3579350180204 329 m-5 0 5 -5 5 5 -5 5 z" fill="white" stroke="#87569e" stroke-width="2"/>
+<circle cx="371.63478962047077" cy="317" r="6.5" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="649" y="317" fill="#112f43" text-anchor="end" font-size="17" font-weight="600">74.656%</text>
+<text x="36" y="376" fill="#112f43" text-anchor="start" font-size="17" font-weight="400">E5  联合监督</text>
+<path d="M193 370 L535 370" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<path d="M412.05690367190306 352 m-5 4 5 -9 5 9 z" fill="white" stroke="#345da8" stroke-width="2"/>
+<path d="M424.0250801674956 364 m-4 -4 h8 v8 h-8 z" fill="white" stroke="#bb6216" stroke-width="2"/>
+<path d="M417.53121542886237 388 m-5 0 5 -5 5 5 -5 5 z" fill="white" stroke="#87569e" stroke-width="2"/>
+<circle cx="417.8710664227534" cy="376" r="6.5" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="649" y="376" fill="#112f43" text-anchor="end" font-size="17" font-weight="600">75.603%</text>
+<text x="36" y="435" fill="#112f43" text-anchor="start" font-size="17" font-weight="400">4B 教师</text>
+<path d="M193 429 L535 429" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<path d="M492.5523463320726 420 L492.5523463320726 438" fill="none" stroke="#112f43" stroke-width="4"/>
+<text x="649" y="435" fill="#112f43" text-anchor="end" font-size="17" font-weight="600">77.131%</text>
+<path d="M855.0 174 L855.0 449" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<text x="855.0" y="478" fill="#486378" text-anchor="middle" font-size="15" font-weight="400">-1</text>
+<path d="M907.5 174 L907.5 449" fill="none" stroke="#486378" stroke-width="1.5"/>
+<text x="907.5" y="478" fill="#486378" text-anchor="middle" font-size="15" font-weight="400">0</text>
+<path d="M960.0 174 L960.0 449" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<text x="960.0" y="478" fill="#486378" text-anchor="middle" font-size="15" font-weight="400">1</text>
+<path d="M1012.5 174 L1012.5 449" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<text x="1012.5" y="478" fill="#486378" text-anchor="middle" font-size="15" font-weight="400">2</text>
+<path d="M1065.0 174 L1065.0 449" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<text x="1065.0" y="478" fill="#486378" text-anchor="middle" font-size="15" font-weight="400">3</text>
+<path d="M1117.5 174 L1117.5 449" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<text x="1117.5" y="478" fill="#486378" text-anchor="middle" font-size="15" font-weight="400">4</text>
+<path d="M1170.0 174 L1170.0 449" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<text x="1170.0" y="478" fill="#486378" text-anchor="middle" font-size="15" font-weight="400">5</text>
+<text x="716" y="224" fill="#112f43" text-anchor="start" font-size="17" font-weight="400">E1 − 0.6B</text>
+<path d="M1043.8579242072979 218 L1147.795256446161 218" fill="none" stroke="#00796f" stroke-width="2.4"/>
+<path d="M1043.8579242072979 211 L1043.8579242072979 225" fill="none" stroke="#00796f" stroke-width="2"/>
+<path d="M1147.795256446161 211 L1147.795256446161 225" fill="none" stroke="#00796f" stroke-width="2"/>
+<circle cx="1095.7002446418671" cy="218" r="6.5" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="1270" y="224" fill="#00796f" text-anchor="end" font-size="17" font-weight="600">+3.585</text>
+<text x="1410" y="224" fill="#112f43" text-anchor="end" font-size="17" font-weight="400">0.00060</text>
+<text x="716" y="318" fill="#112f43" text-anchor="start" font-size="17" font-weight="400">E5 − E1</text>
+<path d="M919.8094430410731 312 L968.8933158812065 312" fill="none" stroke="#00796f" stroke-width="2.4"/>
+<path d="M919.8094430410731 305 L919.8094430410731 319" fill="none" stroke="#00796f" stroke-width="2"/>
+<path d="M968.8933158812065 305 L968.8933158812065 319" fill="none" stroke="#00796f" stroke-width="2"/>
+<circle cx="943.9062953131348" cy="312" r="6.5" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="1270" y="318" fill="#00796f" text-anchor="end" font-size="17" font-weight="600">+0.693</text>
+<text x="1410" y="318" fill="#112f43" text-anchor="end" font-size="17" font-weight="400">0.01780</text>
+<text x="716" y="412" fill="#112f43" text-anchor="start" font-size="17" font-weight="400">E5 − E3</text>
+<path d="M929.3846381703629 406 L985.809938393404 406" fill="none" stroke="#00796f" stroke-width="2.4"/>
+<path d="M929.3846381703629 399 L929.3846381703629 413" fill="none" stroke="#00796f" stroke-width="2"/>
+<path d="M985.809938393404 399 L985.809938393404 413" fill="none" stroke="#00796f" stroke-width="2"/>
+<circle cx="957.1837184936813" cy="406" r="6.5" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="1270" y="412" fill="#00796f" text-anchor="end" font-size="17" font-weight="600">+0.946</text>
+<text x="1410" y="412" fill="#112f43" text-anchor="end" font-size="17" font-weight="400">0.00280</text>
+<path d="M35 501 L1425 501" fill="none" stroke="#dbe4ea" stroke-width="1"/>
+<text x="35" y="538" fill="#486378" text-anchor="start" font-size="16" font-weight="400">深色短线为通用模型。右图横线为按项目分层、按报告配对的逐项 95% 自助法区间。每项比较含三个种子和均值，共 12 项检验做 Holm 校正。</text>
+</g></svg>

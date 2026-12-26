@@ -86,8 +86,8 @@ class Journal:
         self.persist(epoch+1,[],params,optimizer)
 
 
-def verify_fit(name):
-    base=MODELS/name
+def verify_fit(name, *, folder=None):
+    base=MODELS/name if folder is None else folder
     summary=read_json(base/'complete.json')
     protocol=read_json(base/'protocol.json')
     check(summary['name']==name and summary['config_sha256']==digest(CFG) and
@@ -113,11 +113,17 @@ def verify_fit(name):
 
 def fit(arm,seed):
     check(arm in OBJECTIVES and seed in EXP['seeds'],(arm,seed))
+    fit_registered(arm,seed,MODELS/f'{arm}-{seed}')
+
+
+def fit_registered(arm,seed,folder):
+    """Train in the calling experiment's directory, retaining the original v1 guard."""
     name=f'{arm}-{seed}'
-    folder=MODELS/name
+    check(arm in OBJECTIVES and folder.name==name and
+          (folder.parent!=MODELS or seed in EXP['seeds']),folder)
     with lock(folder):
         if (folder/'complete.json').is_file():
-            verify_fit(name)
+            verify_fit(name,folder=folder)
             print('Verified previous run',name)
             return
         print('Starting',name,flush=True)
@@ -156,5 +162,5 @@ def fit(arm,seed):
         save(folder/'complete.json',receipt(start,name=name,start_code=code,hardware=hw,epochs=journal.completed,
              protocol_sha256=sha256_file(folder/'protocol.json'),resumed_seconds=journal.prior_seconds,
              success=config['expected_reports'],failed=0,**peak()))
-        verify_fit(name)
+        verify_fit(name,folder=folder)
         print('All epochs verified',name,flush=True)
