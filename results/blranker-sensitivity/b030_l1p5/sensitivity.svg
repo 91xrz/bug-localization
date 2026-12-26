@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="530" viewBox="0 0 1460 530">
+<title>单路 BLRanker 在开发集上各超参数相对默认值的 MAP@10 差值（百分点）</title>
+<rect width="1460" height="530" fill="white"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, sans-serif">
+<text x="38" y="48" fill="#112f43" text-anchor="start" font-size="27" font-weight="700">单路 BLRanker 训练超参数敏感性</text>
+<text x="510" y="48" fill="#486378" text-anchor="start" font-size="18" font-weight="600">β = 0.30    λ = 1.5</text>
+<text x="38" y="83" fill="#486378" text-anchor="start" font-size="17" font-weight="400">SWE 开发集 400 条   /   完整融合 MAP@10 相对默认配置的变化（百分点）</text>
+<path d="M794 44 m-5 4 5 -9 5 9 z" fill="white" stroke="#345da8" stroke-width="1.8" />
+<text x="809" y="50" fill="#112f43" text-anchor="start" font-size="16" font-weight="400">20261203</text>
+<path d="M941 44 m-4 -4 h8 v8 h-8 z" fill="white" stroke="#c16b14" stroke-width="1.8" />
+<text x="956" y="50" fill="#112f43" text-anchor="start" font-size="16" font-weight="400">20261204</text>
+<path d="M1088 44 m-5 0 5 -5 5 5 -5 5 z" fill="white" stroke="#87569e" stroke-width="1.8" />
+<text x="1103" y="50" fill="#112f43" text-anchor="start" font-size="16" font-weight="400">20261205</text>
+<path d="M1228 44 h36" fill="none" stroke="#00796f" stroke-width="2.6" />
+<circle cx="1246" cy="44" r="6.1" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="1276" y="50" fill="#00796f" text-anchor="start" font-size="17" font-weight="700">三种子均值</text>
+<text x="1415" y="83" fill="#486378" text-anchor="end" font-size="17" font-weight="400">默认配置均值  0.725925</text>
+<text x="72" y="418.0" fill="#486378" text-anchor="end" font-size="15" font-weight="400">−2.50</text>
+<text x="72" y="382.42857142857144" fill="#486378" text-anchor="end" font-size="15" font-weight="400">−2.00</text>
+<text x="72" y="346.8571428571429" fill="#486378" text-anchor="end" font-size="15" font-weight="400">−1.50</text>
+<text x="72" y="311.2857142857143" fill="#486378" text-anchor="end" font-size="15" font-weight="400">−1.00</text>
+<text x="72" y="275.7142857142857" fill="#486378" text-anchor="end" font-size="15" font-weight="400">−0.50</text>
+<text x="72" y="240.14285714285714" fill="#486378" text-anchor="end" font-size="15" font-weight="400">0</text>
+<text x="72" y="204.57142857142858" fill="#486378" text-anchor="end" font-size="15" font-weight="400">+0.50</text>
+<text x="72" y="169.0" fill="#486378" text-anchor="end" font-size="15" font-weight="400">+1.00</text>
+<text x="239.0" y="133" fill="#112f43" text-anchor="middle" font-size="21" font-weight="700">学习率</text>
+<path d="M89 413.0h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M89 377.42857142857144h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M89 341.8571428571429h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M89 306.2857142857143h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M89 270.7142857142857h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M89 235.14285714285714h300" fill="none" stroke="#486378" stroke-width="1.3" stroke-dasharray="5 5"/>
+<path d="M89 199.57142857142858h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M89 164.0h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M126.5 311.12134234546977 L201.5 276.2321872535391 L276.5 235.14285714285714 L351.5 246.3338684901869" fill="none" stroke="#00796f" stroke-width="2.6" />
+<path d="M120.5 385.6249081610736h12 M126.5 385.6249081610736V238.3733597060518 M120.5 238.3733597060518h12" fill="none" stroke="#00796f" stroke-width="1.7" />
+<path d="M108.5 340.3814400164827 m-5 4 5 -9 5 9 z" fill="white" stroke="#345da8" stroke-width="1.8" />
+<path d="M117.5 291.9739645828569 m-4 -4 h8 v8 h-8 z" fill="white" stroke="#c16b14" stroke-width="1.8" />
+<path d="M141.5 301.00862243706973 m-5 0 5 -5 5 5 -5 5 z" fill="white" stroke="#87569e" stroke-width="1.8" />
+<circle cx="126.5" cy="311.12134234546977" r="6.1" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="126.5" y="445" fill="#112f43" text-anchor="middle" font-size="16" font-weight="400">1e−5</text>
+<path d="M195.5 334.17482910201943h12 M201.5 334.17482910201943V220.25222621887724 M195.5 220.25222621887724h12" fill="none" stroke="#00796f" stroke-width="1.7" />
+<path d="M183.5 306.9004368414034 m-5 4 5 -9 5 9 z" fill="white" stroke="#345da8" stroke-width="1.8" />
+<path d="M192.5 250.75692892335556 m-4 -4 h8 v8 h-8 z" fill="white" stroke="#c16b14" stroke-width="1.8" />
+<path d="M216.5 271.0391959958583 m-5 0 5 -5 5 5 -5 5 z" fill="white" stroke="#87569e" stroke-width="1.8" />
+<circle cx="201.5" cy="276.2321872535391" r="6.1" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="201.5" y="445" fill="#112f43" text-anchor="middle" font-size="16" font-weight="400">2e−5</text>
+<circle cx="276.5" cy="235.14285714285714" r="6.1" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="276.5" y="445" fill="#00796f" text-anchor="middle" font-size="16" font-weight="700">5e−5</text>
+<path d="M345.5 301.1467879748046h12 M351.5 301.1467879748046V191.865255138034 M345.5 191.865255138034h12" fill="none" stroke="#00796f" stroke-width="1.7" />
+<path d="M333.5 298.21928350209123 m-5 4 5 -9 5 9 z" fill="white" stroke="#345da8" stroke-width="1.8" />
+<path d="M342.5 234.61670203001816 m-4 -4 h8 v8 h-8 z" fill="white" stroke="#c16b14" stroke-width="1.8" />
+<path d="M366.5 206.1656199384513 m-5 0 5 -5 5 5 -5 5 z" fill="white" stroke="#87569e" stroke-width="1.8" />
+<circle cx="351.5" cy="246.3338684901869" r="6.1" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="351.5" y="445" fill="#112f43" text-anchor="middle" font-size="16" font-weight="400">1e−4</text>
+<text x="561.0" y="133" fill="#112f43" text-anchor="middle" font-size="21" font-weight="700">LoRA 秩</text>
+<path d="M411 413.0h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M411 377.42857142857144h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M411 341.8571428571429h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M411 306.2857142857143h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M411 270.7142857142857h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M411 235.14285714285714h300" fill="none" stroke="#486378" stroke-width="1.3" stroke-dasharray="5 5"/>
+<path d="M411 199.57142857142858h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M411 164.0h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M448.5 253.0775025622024 L523.5 235.14285714285714 L598.5 251.01041894436312 L673.5 282.8480101180684" fill="none" stroke="#00796f" stroke-width="2.6" />
+<path d="M442.5 291.09524877489855h12 M448.5 291.09524877489855V216.68731441981555 M442.5 216.68731441981555h12" fill="none" stroke="#00796f" stroke-width="1.7" />
+<path d="M430.5 280.1299912216868 m-5 4 5 -9 5 9 z" fill="white" stroke="#345da8" stroke-width="1.8" />
+<path d="M439.5 234.63855385110375 m-4 -4 h8 v8 h-8 z" fill="white" stroke="#c16b14" stroke-width="1.8" />
+<path d="M463.5 244.46396261381582 m-5 0 5 -5 5 5 -5 5 z" fill="white" stroke="#87569e" stroke-width="1.8" />
+<circle cx="448.5" cy="253.0775025622024" r="6.1" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="448.5" y="445" fill="#112f43" text-anchor="middle" font-size="16" font-weight="400">4</text>
+<circle cx="523.5" cy="235.14285714285714" r="6.1" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="523.5" y="445" fill="#00796f" text-anchor="middle" font-size="16" font-weight="700">8</text>
+<path d="M592.5 290.73241559586796h12 M598.5 290.73241559586796V212.1295743069053 M592.5 212.1295743069053h12" fill="none" stroke="#00796f" stroke-width="1.7" />
+<path d="M580.5 302.24438235611797 m-5 4 5 -9 5 9 z" fill="white" stroke="#345da8" stroke-width="1.8" />
+<path d="M589.5 257.46766893761423 m-4 -4 h8 v8 h-8 z" fill="white" stroke="#c16b14" stroke-width="1.8" />
+<path d="M613.5 193.31920553935876 m-5 0 5 -5 5 5 -5 5 z" fill="white" stroke="#87569e" stroke-width="1.8" />
+<circle cx="598.5" cy="251.01041894436312" r="6.1" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="598.5" y="445" fill="#112f43" text-anchor="middle" font-size="16" font-weight="400">16</text>
+<path d="M667.5 334.0187713167939h12 M673.5 334.0187713167939V233.43459714921025 M667.5 233.43459714921025h12" fill="none" stroke="#00796f" stroke-width="1.7" />
+<path d="M655.5 394.01726045974 m-5 4 5 -9 5 9 z" fill="white" stroke="#345da8" stroke-width="1.8" />
+<path d="M664.5 230.96577414696017 m-4 -4 h8 v8 h-8 z" fill="white" stroke="#c16b14" stroke-width="1.8" />
+<path d="M688.5 223.56099574750507 m-5 0 5 -5 5 5 -5 5 z" fill="white" stroke="#87569e" stroke-width="1.8" />
+<circle cx="673.5" cy="282.8480101180684" r="6.1" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="673.5" y="445" fill="#112f43" text-anchor="middle" font-size="16" font-weight="400">32</text>
+<text x="883.0" y="133" fill="#112f43" text-anchor="middle" font-size="21" font-weight="700">蒸馏系数 η</text>
+<path d="M733 413.0h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M733 377.42857142857144h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M733 341.8571428571429h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M733 306.2857142857143h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M733 270.7142857142857h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M733 235.14285714285714h300" fill="none" stroke="#486378" stroke-width="1.3" stroke-dasharray="5 5"/>
+<path d="M733 199.57142857142858h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M733 164.0h300" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M770.5 243.86113939855116 L845.5 235.14285714285714 L920.5 219.0196408553504 L995.5 231.30448988093923" fill="none" stroke="#00796f" stroke-width="2.6" />
+<path d="M764.5 275.92312029117204h12 M770.5 275.92312029117204V212.5509177581499 M764.5 212.5509177581499h12" fill="none" stroke="#00796f" stroke-width="1.7" />
+<path d="M752.5 254.46501001690382 m-5 4 5 -9 5 9 z" fill="white" stroke="#345da8" stroke-width="1.8" />
+<path d="M761.5 245.19152170491185 m-4 -4 h8 v8 h-8 z" fill="white" stroke="#c16b14" stroke-width="1.8" />
+<path d="M785.5 231.9268864738354 m-5 0 5 -5 5 5 -5 5 z" fill="white" stroke="#87569e" stroke-width="1.8" />
+<circle cx="770.5" cy="243.86113939855116" r="6.1" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="770.5" y="445" fill="#112f43" text-anchor="middle" font-size="16" font-weight="400">0.0625</text>
+<circle cx="845.5" cy="235.14285714285714" r="6.1" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="845.5" y="445" fill="#00796f" text-anchor="middle" font-size="16" font-weight="700">0.125</text>
+<path d="M914.5 249.81746134937111h12 M920.5 249.81746134937111V187.22636976648303 M914.5 187.22636976648303h12" fill="none" stroke="#00796f" stroke-width="1.7" />
+<path d="M902.5 220.49477094806235 m-5 4 5 -9 5 9 z" fill="white" stroke="#345da8" stroke-width="1.8" />
+<path d="M911.5 207.43780862047151 m-4 -4 h8 v8 h-8 z" fill="white" stroke="#c16b14" stroke-width="1.8" />
+<path d="M935.5 229.1263429975165 m-5 0 5 -5 5 5 -5 5 z" fill="white" stroke="#87569e" stroke-width="1.8" />
+<circle cx="920.5" cy="219.0196408553504" r="6.1" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="920.5" y="445" fill="#112f43" text-anchor="middle" font-size="16" font-weight="400">0.25</text>
+<path d="M989.5 272.86733323960374h12 M995.5 272.86733323960374V190.86564874390564 M989.5 190.86564874390564h12" fill="none" stroke="#00796f" stroke-width="1.7" />
+<path d="M977.5 250.42657312925147 m-5 4 5 -9 5 9 z" fill="white" stroke="#345da8" stroke-width="1.8" />
+<path d="M986.5 217.32828906264868 m-4 -4 h8 v8 h-8 z" fill="white" stroke="#c16b14" stroke-width="1.8" />
+<path d="M1010.5 226.1586074509168 m-5 0 5 -5 5 5 -5 5 z" fill="white" stroke="#87569e" stroke-width="1.8" />
+<circle cx="995.5" cy="231.30448988093923" r="6.1" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="995.5" y="445" fill="#112f43" text-anchor="middle" font-size="16" font-weight="400">0.5</text>
+<text x="1242.5" y="133" fill="#112f43" text-anchor="middle" font-size="21" font-weight="700">训练轮次</text>
+<path d="M1055 413.0h375" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M1055 377.42857142857144h375" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M1055 341.8571428571429h375" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M1055 306.2857142857143h375" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M1055 270.7142857142857h375" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M1055 235.14285714285714h375" fill="none" stroke="#486378" stroke-width="1.3" stroke-dasharray="5 5"/>
+<path d="M1055 199.57142857142858h375" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M1055 164.0h375" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<path d="M1092.5 297.2825680576462 L1167.5 243.52587879629354 L1242.5 235.14285714285714 L1317.5 258.2550358308008 L1392.5 260.57916235211076" fill="none" stroke="#00796f" stroke-width="2.6" />
+<path d="M1086.5 358.57449008125076h12 M1092.5 358.57449008125076V238.44500839581875 M1086.5 238.44500839581875h12" fill="none" stroke="#00796f" stroke-width="1.7" />
+<path d="M1074.5 338.60664626961943 m-5 4 5 -9 5 9 z" fill="white" stroke="#345da8" stroke-width="1.8" />
+<path d="M1083.5 250.86293770682823 m-4 -4 h8 v8 h-8 z" fill="white" stroke="#c16b14" stroke-width="1.8" />
+<path d="M1107.5 302.37812019649084 m-5 0 5 -5 5 5 -5 5 z" fill="white" stroke="#87569e" stroke-width="1.8" />
+<circle cx="1092.5" cy="297.2825680576462" r="6.1" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="1092.5" y="445" fill="#112f43" text-anchor="middle" font-size="16" font-weight="400">1</text>
+<path d="M1161.5 279.6545754978579h12 M1167.5 279.6545754978579V208.0448885200989 M1161.5 208.0448885200989h12" fill="none" stroke="#00796f" stroke-width="1.7" />
+<path d="M1149.5 285.3715918907252 m-5 4 5 -9 5 9 z" fill="white" stroke="#345da8" stroke-width="1.8" />
+<path d="M1158.5 203.93307916122814 m-4 -4 h8 v8 h-8 z" fill="white" stroke="#c16b14" stroke-width="1.8" />
+<path d="M1182.5 241.27296533692888 m-5 0 5 -5 5 5 -5 5 z" fill="white" stroke="#87569e" stroke-width="1.8" />
+<circle cx="1167.5" cy="243.52587879629354" r="6.1" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="1167.5" y="445" fill="#112f43" text-anchor="middle" font-size="16" font-weight="400">2</text>
+<circle cx="1242.5" cy="235.14285714285714" r="6.1" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="1242.5" y="445" fill="#00796f" text-anchor="middle" font-size="16" font-weight="700">3</text>
+<path d="M1311.5 295.90741510005955h12 M1317.5 295.90741510005955V220.85309550804453 M1311.5 220.85309550804453h12" fill="none" stroke="#00796f" stroke-width="1.7" />
+<path d="M1299.5 296.4039328906174 m-5 4 5 -9 5 9 z" fill="white" stroke="#345da8" stroke-width="1.8" />
+<path d="M1308.5 250.24649773103647 m-4 -4 h8 v8 h-8 z" fill="white" stroke="#c16b14" stroke-width="1.8" />
+<path d="M1332.5 228.11467687074773 m-5 0 5 -5 5 5 -5 5 z" fill="white" stroke="#87569e" stroke-width="1.8" />
+<circle cx="1317.5" cy="258.2550358308008" r="6.1" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="1317.5" y="445" fill="#112f43" text-anchor="middle" font-size="16" font-weight="400">4</text>
+<path d="M1386.5 307.65904075767213h12 M1392.5 307.65904075767213V213.99873619717405 M1386.5 213.99873619717405h12" fill="none" stroke="#00796f" stroke-width="1.7" />
+<path d="M1374.5 283.1569235184153 m-5 4 5 -9 5 9 z" fill="white" stroke="#345da8" stroke-width="1.8" />
+<path d="M1383.5 246.18474852738694 m-4 -4 h8 v8 h-8 z" fill="white" stroke="#c16b14" stroke-width="1.8" />
+<path d="M1407.5 252.39581501052768 m-5 0 5 -5 5 5 -5 5 z" fill="white" stroke="#87569e" stroke-width="1.8" />
+<circle cx="1392.5" cy="260.57916235211076" r="6.1" fill="#00796f" stroke="white" stroke-width="1.6"/>
+<text x="1392.5" y="445" fill="#112f43" text-anchor="middle" font-size="16" font-weight="400">5</text>
+<path d="M38 468 H1420" fill="none" stroke="#dbe4ea" stroke-width="1" />
+<text x="38" y="505" fill="#486378" text-anchor="start" font-size="16" font-weight="400">绿色刻度标出默认配置，各种子与自身默认值比较。竖线表示按项目分层、按报告配对的 95% 自助法区间。</text>
+</g></svg>

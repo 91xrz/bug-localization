@@ -6,6 +6,8 @@
 
 ## 从结果开始
 
+[单路 E5 三种子训练超参数实验](results/blranker-sensitivity/README.md)覆盖学习率、LoRA 秩、蒸馏系数和第 1 至 5 轮，共 14 个配置、42 个评估点。按当前报告权重，开发集三种子平均 MAP@10 从默认的 0.725925 提高至 η=0.25 时的 0.728191，13 项比较经 Holm 校正后均未达显著。详见[当前报告权重](results/blranker-sensitivity/b030_l1p5/table.md)和[原冻结权重](results/blranker-sensitivity/table.md)。
+
 [RQ3 补充实验](results/rq3-supplement/README.md)覆盖四种入围宽度、固定前十的七种评分组合、开发集敏感性、融合权重对照、表 7（含 4B 教师）和双种子无缩放训练。E5 相对 E1 的双种子平均 MAP@10 增量在纯 Max 阶段为 1.221 个百分点，在原默认融合权重 `(β=0.25, λ=4)` 下为 0.557 个百分点，在开发集最高点权重 `(β=0.30, λ=1.5)` 下为 0.911 个百分点。所有新增测试零失败，32 份归档输出均已从独立归档重建并比对通过。
 
 [H 与延迟](results/rq3-supplement/width-results.md) · [七种组合](results/rq3-supplement/cached.md) · [开发集热力图 PDF](results/rq3-supplement/validation-heatmap.pdf) · [融合权重对照 (0.30, 1.5)](results/rq3-supplement/fusion/table.md) · [表 7（含 4B 教师）](results/rq3-supplement/README.md#表-7-不同训练目标对-06b-模型的影响及其与-4b-教师的差距) · [各目标 Max 和 Full](results/rq3-supplement/analysis.md) · [超参敏感性说明](docs/blranker-sensitivity.md) · [归档指纹](docs/rq3-supplement.sha256)

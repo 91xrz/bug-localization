@@ -1,12 +1,15 @@
 """The supplement must preserve single-route, seed and report pairing boundaries."""
 import math
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
 from hyrer.single import sensitivity_plan as plan
-from hyrer.single.sensitivity_queue import destination, jobs
+from hyrer.single.sensitivity_queue import available_device, destination, jobs, ready
+from hyrer.single.supervision import lock
 from hyrer.single.sensitivity_report import aggregate
-from hyrer.single.sensitivity_verify import reconstruct, SCORES
+from hyrer.single.sensitivity_verify import ALTERNATE, reconstruct, SCORES
 
 
 class SingleSensitivityTests(unittest.TestCase):
@@ -54,6 +57,20 @@ class SingleSensitivityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             plan.original(20261205)
 
+    def test_queue_does_not_claim_busy_workers_or_idle_devices_with_little_memory(self):
+        with TemporaryDirectory() as root, patch.object(plan, 'CACHE', Path(root)):
+            job = ('train', 'rank_16', 20261204)
+            with lock(destination(*job)):
+                self.assertFalse(ready(*job))
+                self.assertTrue(ready('train', 'rank_16', 20261205))
+            self.assertTrue(ready(*job))
+            self.assertFalse(ready('eval', 'rank_16', 20261204))
+        with patch('hyrer.single.sensitivity_queue.subprocess.check_output',
+                   side_effect=['22000, 2','11000, 0','22000, 90']):
+            self.assertTrue(available_device(0))
+            self.assertFalse(available_device(0))
+            self.assertFalse(available_device(0))
+
     def test_max_ties_and_fusion_ties_preserve_previous_order(self):
         # A and B tie in Max. C subsequently ties B on the fused score.
         m = reconstruct(['a','b','c'], [0.,0.,.25], [1,0,2,1], [0.,3.,2.,3.], [-1.,1.,0.], {'b','x'})
@@ -61,6 +78,13 @@ class SingleSensitivityTests(unittest.TestCase):
         self.assertEqual(m['MAP@10'], .5)
         self.assertEqual(m['Recall@10'], .5)
         self.assertEqual(m['Top1'], 1)
+
+    def test_fusion_replay_reorders_the_same_max_head(self):
+        inputs = (['a','b'], [0.,1.], [0,1], [4.,0.], [0.,0.], {'a'})
+        before, after = reconstruct(*inputs), reconstruct(*inputs, fusion=ALTERNATE)
+        self.assertEqual((before['MAP@10'],after['MAP@10']),(.5,1.))
+        for k in ('Top10','Recall@10','Max_MAP@10'):
+            self.assertEqual(before[k],after[k])
 
     def test_head_is_per_model_and_tail_cannot_enter(self):
         paths = [str(i) for i in range(11)]

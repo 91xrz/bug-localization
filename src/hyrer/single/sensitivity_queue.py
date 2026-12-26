@@ -1,9 +1,11 @@
 """Schedule the three independent seeds on available GPUs, one job per GPU."""
 import argparse
+import fcntl
 import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
+from time import sleep
 
 from hyrer.config import ROOT, read_json
 from .sensitivity_plan import (CACHE, DEFAULT, EXISTING, POINTS, RUNS, SEEDS, checkpoint,
@@ -34,9 +36,25 @@ def destination(kind, name, seed):
 
 
 def ready(kind, name, seed):
-    if kind == 'train':
-        return True
-    return (checkpoint(name, seed).parent/'complete.json').is_file()
+    if kind == 'eval' and not (checkpoint(name, seed).parent/'complete.json').is_file():
+        return False
+    # After a coordinator restart a previous worker may still own its job.
+    lock = destination(kind, name, seed)/'run.lock'
+    if lock.exists():
+        with lock.open() as handle:
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return False
+    return True
+
+
+def available_device(device):
+    # The measured peak is under 5 GiB. Leave ample headroom and respect other workloads.
+    cmd = ['nvidia-smi', '-i', str(device), '--query-gpu=memory.free,utilization.gpu',
+           '--format=csv,noheader,nounits']
+    free, busy = map(int, subprocess.check_output(cmd, text=True).strip().split(','))
+    return free >= 12288 and busy < 15
 
 
 def status():
@@ -76,14 +94,7 @@ def status():
 
 def launch(job, device):
     from .common import utc
-    from .runner import free_device
     kind, name, seed = job
-    if (destination(*job)/'complete.json').exists():
-        return
-    used = subprocess.check_output(['nvidia-smi', '-i', str(device), '--query-gpu=memory.used',
-                                    '--format=csv,noheader,nounits'], text=True)
-    if int(used) >= 600:
-        free_device(device)
     if (destination(*job)/'complete.json').exists():
         return
     log = CACHE/'logs'/f'{kind}-{name}-{seed}.log'
@@ -105,18 +116,25 @@ def schedule(devices):
     with lock(CACHE), ThreadPoolExecutor(max_workers=len(devices)) as pool:
         (CACHE/'logs').mkdir(exist_ok=True)
         pending = [job for job in jobs() if not (destination(*job)/'complete.json').is_file()]
-        available = list(devices)
         active, failed = {}, []
         while pending or active:
-            while available and (job := next((j for j in pending if ready(*j)), None)):
-                pending.remove(job)
-                device = available.pop(0)
-                active[pool.submit(launch, job, device)] = (job, device)
+            pending = [j for j in pending if not (destination(*j)/'complete.json').is_file()]
+            for device in devices:
+                if not pending or any(d == device for _,d in active.values()):
+                    continue
+                job = next((j for j in pending if ready(*j)), None)
+                if job and available_device(device):
+                    pending.remove(job)
+                    active[pool.submit(launch, job, device)] = (job, device)
             if not active:
-                break
-            for future in wait(active, return_when=FIRST_COMPLETED).done:
+                if failed or not pending:
+                    break
+                sleep(30)
+                continue
+            # A busy device cannot reserve a job or hold up a free one.
+            timeout = 30 if pending and len(active) < len(devices) else None
+            for future in wait(active, timeout=timeout, return_when=FIRST_COMPLETED).done:
                 job, device = active.pop(future)
-                available.append(device)
                 if (error := future.exception()) is not None:
                     print('Job failed', job, repr(error), flush=True)
                     failed.append(job)

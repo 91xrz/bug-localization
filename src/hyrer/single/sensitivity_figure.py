@@ -4,6 +4,7 @@ import subprocess
 import sys
 
 from .sensitivity_plan import ROOT, AXES, DEFAULT, REFERENCE, SEEDS
+from .sensitivity_verify import FROZEN, FUSIONS
 
 LABELS = dict(lr='学习率', rank='LoRA 秩', eta='蒸馏系数 η', epoch='训练轮次')
 LR_TEXT = {1e-5:'1e−5', 2e-5:'2e−5', 5e-5:'5e−5', 1e-4:'1e−4'}
@@ -26,7 +27,9 @@ def description(row):
 
 def table(summary, tests):
     by_name = {r['setting']:r for r in summary}
-    lines = ['# 单路 BLRanker 训练超参数敏感性', '',
+    beta, weight = FUSIONS[summary[0]['fusion']]
+    training = 'training.csv' if summary[0]['fusion'] == FROZEN else '../training.csv'
+    lines = [f'# 单路 BLRanker 训练超参数敏感性（β={beta:.2f}、λ={weight:g}）', '',
              'SWE 开发集 400 条。默认配置为学习率 5e−5、LoRA 秩 8、η=0.125、第 3 轮。'
              '每次只改变一个因素，LoRA 始终保持 α/r=2。三列种子均为独立模型的完整融合 MAP@10。', '',
              '![三种子开发集 MAP@10 相对默认配置的变化](sensitivity.svg)', '',
@@ -52,10 +55,10 @@ def table(summary, tests):
                  *(f'{r[k]:.3%}' for k in ('Top1','Top5','Top10','Recall@10'))]
         lines.append('|'+'|'.join(cells)+'|')
     lines.extend(['', '训练损失按当轮每次更新前的 591 条有效报告取均值，仅在损失定义相同的设置之间比较。'
-                  '每个模型独立选择 Max 前十，再用 0.75z + 0.25u + 4p 融合。所有结果仅用于开发集分析。', '',
+                  f'每个模型独立选择 Max 前十，再用 {1-beta:.2f}z + {beta:.2f}u + {weight:g}p 融合。所有结果仅用于开发集分析。', '',
                   '[完整指标](sensitivity.csv) · [单种子](sensitivity-seeds.csv) · '
                   '[逐报告](sensitivity-cases.csv) · [配对检验](sensitivity-paired.csv) · '
-                  '[训练记录](training.csv) · [矢量图](sensitivity.pdf)', ''])
+                  f'[训练记录]({training}) · [矢量图](sensitivity.pdf)', ''])
     return '\n'.join(lines)
 
 
@@ -85,7 +88,9 @@ def figure(summary, tests):
         else:
             shape = ('m-5 4 5 -9 5 9 z', 'm-4 -4 h8 v8 h-8 z', 'm-5 0 5 -5 5 5 -5 5 z')[i]
             path(f'M{x} {y} '+shape, colors[i], 1.8, 'white')
+    beta, weight = FUSIONS[base['fusion']]
     text(38,48,'单路 BLRanker 训练超参数敏感性',27,anchor='start',weight=700)
+    text(510,48,f'β = {beta:.2f}    λ = {weight:g}',18,muted,'start',600)
     text(38,83,f"SWE 开发集 400 条   /   完整融合 MAP@10 相对默认配置的变化（百分点）",17,muted,'start')
     for i, s in enumerate(SEEDS):
         x = 794+i*147
