@@ -1,5 +1,16 @@
-id: blranker-single-v1
+id: blranker-single-e5-b030-l1p5
 seed: 20261203
+
+data:
+  dataset_id: Partha117/swe_bench_formatted
+  dataset_split: test
+  runtime_root: .runtime/blranker
+  split_seed: 20261203
+  split_counts:
+    train: 600
+    validation: 400
+    test: 1294
+
 retrieval:
   model_path: models/Qwen3-Embedding-0.6B
   device: cuda
@@ -14,12 +25,13 @@ retrieval:
   language_overrides: {}
   query_instruction: Given a bug report, retrieve source code that contains the bug and needs to be modified to fix it.
   extensions:
-  - .py
+    - .py
+    - .pyi
   exclude_directories:
-  - .git
-  - .venv
-  - __pycache__
-  - node_modules
+    - .git
+    - .venv
+    - __pycache__
+    - node_modules
   max_file_bytes: 2097152
   backend: local_exact_cosine
   exclude_tests: true
@@ -27,6 +39,7 @@ retrieval:
   prefix_mode: S3
   rerank_prefix_mode: S3
   aggregation_temperature: 0.1
+
 reranking:
   model_path: models/Qwen3-Reranker-0.6B
   device: cuda:0
@@ -38,31 +51,27 @@ reranking:
   chunks_per_file: 3
   evaluation_k: 10
   instruction: Given a bug report, retrieve source code that contains the bug and needs to be modified to fix it.
+
 fusion:
   head: 10
-  joint_weight: 0.25
-  prior_weight: 4.0
-experiment:
-  training: configs/training-single-a.yaml
-  pair_seed: 20261203
-  seeds:
-  - 20261203
-  - 20261204
-  objectives:
-    E1: label
-    E3: kd
-    E5: mixed
-  main: E5-20261203
-  epoch: 3
+  joint_weight: 0.30
+  prior_weight: 1.5
+
+training:
   teacher: models/Qwen3-Reranker-4B
-  capacity:
-  - 0.6B
-  - 4B
-  - 8B
-  prefix_modes:
-  - S3
-  - S0
-  - S1
-  warmups: 3
-  dev_policy: confirm_default_once
-  statistics: configs/evaluation.yaml
+  objective: mixed
+  seed: 20261203
+  pair_seed: 20261203
+  learning_rate: 0.00005
+  eta: 0.125
+  scale: null
+  epochs: 3
+  rank: 8
+  alpha: 16
+  gradient_checkpointing: true
+  gradient_clip: 1.0
+  weight_decay: 0.0
+  accumulate_reports: 4
+  microbatch_tokens: 8192
+  base_batch_size: 16
+  teacher_batch_size: 8
