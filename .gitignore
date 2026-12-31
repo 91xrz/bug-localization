@@ -14,6 +14,7 @@
 # Versioned paper results; ignore any other ad-hoc run folders under results/
 /results/*
 !/results/blranker/
+!/results/embedding/
 !/results/s2-supplement/
 !/results/ghrb-supplement/
 !/results/rq3-supplement/

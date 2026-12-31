@@ -1,5 +1,7 @@
 # BLRanker 与结构感知单路检索
 
+**本分支新增[嵌入模型与测试文件对照](results/embedding/README.md)**。同一批 1,294 条 SWE 报告上，保留测试文件时 CodeXEmbed-400M 的 MAP@10 最高（58.51%）。排除后 Qwen3-Embedding-0.6B 最高（67.73%），与 CodeXEmbed 的差异未达显著。详见[六组排名与离线复核](docs/embedding-study.md)。
+
 本分支用于文件级缺陷定位实验。原始缺陷报告检索最多 50 个非测试源文件，每个文件保留最相关的至多 3 个片段。BLRanker 用同一份 0.6B LoRA 适配器对片段独立评分，再对入围的前 10 个文件合并阅读。预测对象是修复路径，不能据此认定根因。
 
 [中文实验报告](results/blranker/EXPERIMENT_REPORT.md) · [实验进度与实际命令](EXPERIMENT_STATUS.md) · [完整复现说明](docs/blranker-reproduction.md) · [资产复用清单](docs/blranker-reuse.md) · [实验口径说明](docs/blranker-protocol.md)
